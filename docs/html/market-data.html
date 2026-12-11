@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market data - OTT docs</title>
+<meta name="description" content="Where OTT&#x27;s prices come from and how to read them - the quote store, quotes, charts, screens, option chains and pricing, the free data sources and ott fetch.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html" class="on" aria-current="page">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Data</span><span>/</span><span aria-current="page">Market data</span></nav><h1 class="docs-h1">Market data</h1><p class="docs-lede">Where OTT&#x27;s prices come from and how to read them - the quote store, quotes, charts, screens, option chains and pricing, the free data sources and ott fetch.</p><p>OTT works from two kinds of market data:</p>
+<ul>
+<li><strong>The quote store</strong> (<code>&lt;data&gt;/store</code>): quotes with a time, for stocks, crypto pairs and options. <code>ott quote</code>,
+  <code>ott chart</code>, <code>ott screen</code>, <code>ott chain</code>, <code>ott price</code>, the virtual fills and the price alerts all read it. You fill it
+  with <code>ott data import</code> (a CSV file), with the <a href="feeds.html">real time feeds</a>, or by reading the store another
+  program keeps (<code>--db</code>).</li>
+<li><strong>The data sources</strong>: free and keyed web services that <code>ott fetch</code> reads on demand (daily and intraday bars, option
+  chains, short volume and short interest, filings, rates, economic calendars, coins, news). Bars are kept in a local
+  bar cache. The scans, the plans and the tax tools read the same sources.</li>
+</ul>
+<p>Everything on this page is read only: nothing here sends an order.</p>
+<h2 id="the-data-folder">The data folder<a class="anchor" href="#the-data-folder" title="Permanent link">#</a></h2>
+<p>Every command works in one data folder:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>How</th>
+<th>The folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data-dir DIR</code> on the command</td>
+<td><code>DIR</code></td>
+</tr>
+<tr>
+<td><code>OTT_DATA</code> set in the environment</td>
+<td><code>$OTT_DATA</code></td>
+</tr>
+<tr>
+<td>neither</td>
+<td><code>ott_data</code> in your home folder (<code>~/ott_data</code>; Windows: <code>%USERPROFILE%\ott_data</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Options may come before the command (<code>ott --data-dir DIR quote SPY</code>) or after it.</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t3l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t3w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t3l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>export OTT_DATA=~/ott_test
+ott data span
+ott --data-dir ~/ott_test quote SPY</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t3w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$env:OTT_DATA = &quot;$HOME\ott_test&quot;
+ott data span
+ott --data-dir &quot;$HOME\ott_test&quot; quote SPY</code></pre></div></div></div>
+<p>What the market data commands keep there:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;data&gt;/store/</code></td>
+<td>the quote store (DataReel 7.5, OOA's format)</td>
+</tr>
+<tr>
+<td><code>&lt;data&gt;/cache/bars/</code></td>
+<td>the bar cache: every bar <code>ott fetch bars</code> was answered</td>
+</tr>
+<tr>
+<td><code>&lt;data&gt;/sources/</code></td>
+<td>your changes to the data sources' settings (<code>NAME.json</code>) and their order (<code>order.json</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;data&gt;/watchlist.txt</code></td>
+<td>the watch list (one symbol a line, <code>#</code> comments): the data jobs and the feeds follow it</td>
+</tr>
+<tr>
+<td><code>&lt;data&gt;/ref/</code>, <code>&lt;data&gt;/jobs/</code></td>
+<td>the standalone data jobs' files and state</td>
+</tr>
+<tr>
+<td><code>&lt;data&gt;/feed/status.json</code></td>
+<td>the real time feeds' state (<a href="feeds.html">Real time feeds</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT never writes inside a folder named <code>osa_data</code>, <code>oca_data</code> or <code>ooa_data</code>. A <code>--data-dir</code> or <code>--db</code>
+inside one of them stops the command with "... is inside ooa_data: OTT keeps its own data folder".</p>
+</aside>
+<h3 id="reading-another-store-db">Reading another store: --db<a class="anchor" href="#reading-another-store-db" title="Permanent link">#</a></h3>
+<p><code>--db DIR</code> reads quotes from another quote store in place of <code>&lt;data&gt;/store</code>, read only. Use it to look at the store
+a node running OSA, OCA or OOA already keeps, or a second test store, without copying it:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott --db /path/of/another/store quote SPY
+$ ott --db /path/of/another/store chain SPY --exp 2026-12-18</code></pre></div>
+<p>Your virtual account, orders and settings stay in your own data folder.</p>
+<h2 id="standalone-or-on-a-shared-node">Standalone or on a shared node<a class="anchor" href="#standalone-or-on-a-shared-node" title="Permanent link">#</a></h2>
+<p>OTT can run in two ways:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Where quotes come from</th>
+<th>Switch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a shared node (OSA, OCA or OOA run there)</td>
+<td>their data, read where it is (<code>--db</code>), so no feed is paid for twice</td>
+<td>none (the default)</td>
+</tr>
+<tr>
+<td>a standalone node (OTT alone)</td>
+<td>OTT's own data jobs, feeds and sources</td>
+<td><code>OTT_STANDALONE=1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>On a shared node <code>ott jobs run</code> and <code>ott jobs due</code> refuse to run: the other programs already fetch the data. On a
+standalone node they fill <code>&lt;data&gt;/ref/</code> and the bar cache (see <a href="#the-standalone-data-jobs">The standalone data jobs</a>
+below). <code>ott fetch</code> works on either.</p>
+<h2 id="the-quote-store">The quote store<a class="anchor" href="#the-quote-store" title="Permanent link">#</a></h2>
+<h3 id="times-and-at">Times and --at<a class="anchor" href="#times-and-at" title="Permanent link">#</a></h3>
+<p>The store has a "now": the time of its last record. <code>ott quote</code>, <code>ott chart</code>, <code>ott screen</code>, <code>ott chain</code> and <code>ott price</code>
+read the store as of that moment unless you give <code>--at TIME</code>. A TIME is any of:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eastern ISO text</td>
+<td><code>2026-12-08T09:30:00</code> or <code>2026-12-08T09:30</code></td>
+<td>New York time</td>
+</tr>
+<tr>
+<td>UTC ISO text</td>
+<td><code>2026-12-08T14:30:00Z</code></td>
+<td>UTC</td>
+</tr>
+<tr>
+<td>a date</td>
+<td><code>2026-12-08</code></td>
+<td>that day's start (midnight Eastern), so the answer is the day before's last record</td>
+</tr>
+<tr>
+<td>integer nanoseconds</td>
+<td><code>1796740200000000000</code></td>
+<td>UTC, since 1970</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--at</code> answers with the last record <strong>at or before</strong> that moment, so a quote can be older than the time you asked for
+(the output always shows the record's own time).</p>
+<h3 id="test-data-ott-data-synth">Test data: ott data synth<a class="anchor" href="#test-data-ott-data-synth" title="Permanent link">#</a></h3>
+<p><code>ott data synth</code> writes seeded <strong>synthetic</strong> quotes (test data, not market data): an underlying's price every few
+minutes over the session and option quotes around it. The same seed always gives the same file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out FILE.csv</code></td>
+<td>(required)</td>
+<td>the file to write</td>
+</tr>
+<tr>
+<td><code>--underlying SYM</code></td>
+<td><code>SYN</code></td>
+<td>the symbol</td>
+</tr>
+<tr>
+<td><code>--spot P</code></td>
+<td><code>100</code></td>
+<td>the starting price</td>
+</tr>
+<tr>
+<td><code>--vol V</code></td>
+<td><code>0.3</code></td>
+<td>the volatility (0.3 = 30% a year)</td>
+</tr>
+<tr>
+<td><code>--days N</code></td>
+<td><code>5</code></td>
+<td>the number of trading days</td>
+</tr>
+<tr>
+<td><code>--start DATE</code></td>
+<td><code>2026-12-07</code></td>
+<td>the first day</td>
+</tr>
+<tr>
+<td><code>--expiries D,D</code></td>
+<td><code>2026-12-11,2026-12-18</code></td>
+<td>the option expiries</td>
+</tr>
+<tr>
+<td><code>--strikes K,K</code></td>
+<td>a few around the spot</td>
+<td>the option strikes</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td><code>1</code></td>
+<td>the random seed</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="loading-quotes-ott-data-import">Loading quotes: ott data import<a class="anchor" href="#loading-quotes-ott-data-import" title="Permanent link">#</a></h3>
+<p><code>ott data import --csv FILE</code> adds a quotes CSV to the store (<code>--db DIR</code> to load another store). <code>ott data span</code> (or
+<code>ott data</code> alone) prints the store's first and last time and its record count.</p>
+<p>The CSV format is OOA's: a header line, then one record a line. <code>kind</code> is <code>U</code> (an underlying: a stock, ETF, index or
+crypto pair) or <code>O</code> (an option, by its OCC symbol). <code>time</code> is Eastern ISO text or integer nanoseconds UTC. An empty
+field is unknown. Lines starting with <code>#</code> are comments.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>time,kind,symbol,bid,ask,last,bid_size,ask_size,volume,open_interest
+2026-12-08T23:00:00,U,BTC-USD,89990,90010,90000,,,,
+2026-12-09T09:30:00,U,AAPL,195.10,195.14,195.12,300,200,1500,
+2026-12-09T09:30:00,O,AAPL261218C00200000,1.10,1.16,1.12,40,25,310,5200</code></pre></div>
+<p>This is how you bring in your own history: write your quotes in this format and import them.</p>
+<h2 id="quotes-charts-and-screens">Quotes, charts and screens<a class="anchor" href="#quotes-charts-and-screens" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott quote SYMBOL...</code></td>
+<td>the last quote of each stock, crypto pair (<code>BTC-USD</code>) or OCC option: time, last, and bid / ask (options: sizes, volume, open interest)</td>
+</tr>
+<tr>
+<td><code>ott chart SYMBOL [--1m|--5m|--15m|--30m|--1h|--4h|--1d] [--bars N] [--height H] [--json]</code></td>
+<td>the bars built from the store's prints as a text chart (default <code>--5m</code>, 60 bars, 12 rows high)</td>
+</tr>
+<tr>
+<td><code>ott screen gainers|losers [--limit N] [--min-price P]</code></td>
+<td>every underlying's last print against its previous close (or the day's first print when there is no earlier day); default 20 rows</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three take <code>--at TIME</code>. Symbols are not case sensitive (<code>ott quote btc-usd</code> works).</p>
+<p>In the chart, <code>|</code> is a bar's range (high to low) and <code>o</code> its close; the two numbers on the left are the chart's top
+and bottom. The last line is the last bar's open, high, low and close and how many prints it was built from. A bar
+from the store's records has as many prints as the store has records in it, so a store with a record every few
+minutes makes short <code>--1m</code> bars.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/10-quotes-charts.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t5l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t5w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t5l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data synth --out qqq.csv --underlying QQQ --spot 520 --days 3 --seed 2 --strikes 510,520,530 --expiries 2026-12-18
+ott data import --csv spy.csv
+ott data import --csv qqq.csv
+ott data span
+ott quote SPY QQQ SPY261211C00600000
+ott quote SPY --at 2026-12-08T12:00
+ott chart SPY --1h --height 6
+ott chart QQQ --1d --json
+ott screen gainers
+ott screen losers --limit 5 --min-price 550</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t5w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data synth --out qqq.csv --underlying QQQ --spot 520 --days 3 --seed 2 --strikes 510,520,530 --expiries 2026-12-18
+ott data import --csv spy.csv
+ott data import --csv qqq.csv
+ott data span
+ott quote SPY QQQ SPY261211C00600000
+ott quote SPY --at 2026-12-08T12:00
+ott chart SPY --1h --height 6
+ott chart QQQ --1d --json
+ott screen gainers
+ott screen losers --limit 5 --min-price 550
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data synth --out qqq.csv --underlying QQQ --spot 520 --days 3 --seed 2 --strikes 510,520,530 --expiries 2026-12-18
+wrote 273 records to qqq.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott data import --csv qqq.csv
+imported 273 records into ~/ott_data/store (store now 780)
+$ ott data span
+~/ott_data/store: 2026-12-07T09:30:00 ET .. 2026-12-09T16:00:00 ET (780 records)
+$ ott quote SPY QQQ SPY261211C00600000
+2026-12-09T16:00:00  SPY  last 586.48
+2026-12-09T16:00:00  QQQ  last 506.41
+2026-12-09T16:00:00  SPY261211C00600000  bid 1.04 x 50  ask 1.09 x 50  last 1.06  vol 520  oi 1000
+$ ott quote SPY --at 2026-12-08T12:00
+2026-12-08T11:40:00  SPY  last 579.22
+$ ott chart SPY --1h --height 6
+SPY  1h bars: 24, 2026-12-07T09:30:00 .. 2026-12-09T16:00:00 ET
+      603.55                   o|    
+             ooo|           ooo oo   
+                oo|       oo      oo 
+                  oo     o|         o
+                    o  oo|           
+      572.54         oo              
+last bar  open 586.48  high 586.48  low 586.48  close 586.48  (1 prints)
+$ ott chart QQQ --1d --json
+{&quot;schema&quot;:&quot;ott_bars/1&quot;,&quot;symbol&quot;:&quot;QQQ&quot;,&quot;interval&quot;:&quot;1d&quot;,&quot;source&quot;:&quot;store&quot;,&quot;bars&quot;:[[1796653800,520.0,520.0,504.12,505.65,13],[1796740200,501.66,510.19,500.45,503.69,13],[1796826600,501.5,506.41,494.57,506.41,13]]}
+$ ott screen gainers
+gainers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  QQQ           +0.54%  last       506.41  close       503.69
+$ ott screen losers --limit 5 --min-price 550
+losers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  SPY           -1.77%  last       586.48  close       597.03</code></pre></div></div>
+<p>What it shows: two stocks in one store (780 records), the quote at the store's "now" and at an earlier moment (the
+11:40 print is the last at or before 12:00), an hourly chart, the daily bars as JSON, and the screens. The losers
+screen with <code>--min-price 550</code> keeps only underlyings priced at 550 or more.</p>
+<h2 id="option-chains-and-pricing">Option chains and pricing<a class="anchor" href="#option-chains-and-pricing" title="Permanent link">#</a></h2>
+<h3 id="occ-symbols">OCC symbols<a class="anchor" href="#occ-symbols" title="Permanent link">#</a></h3>
+<p>An option is named by its OCC symbol: the root, the expiry as <code>YYMMDD</code>, <code>C</code> or <code>P</code>, and the strike times 1,000 in
+eight digits.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SPY261218C00600000</code></td>
+<td>SPY, 2026-12-18, call, strike 600</td>
+</tr>
+<tr>
+<td><code>AAPL270115P00187500</code></td>
+<td>AAPL, 2027-01-15, put, strike 187.50</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ott quote</code> and <code>ott price</code> take the symbol in this form, in upper or lower case.</p>
+<h3 id="ott-chain">ott chain<a class="anchor" href="#ott-chain" title="Permanent link">#</a></h3>
+<p><code>ott chain TICKER [--exp YYYY-MM-DD] [--rate R] [--at TIME]</code> prints the chain from the store, expiry by expiry and
+strike by strike: each side's bid and ask, its implied volatility and its delta (Black-Scholes on the mid, rate <code>R</code>,
+default 0.04). Without <code>--exp</code> every expiry in the store is shown. A <code>-</code> means no two-sided quote to work from.</p>
+<h3 id="ott-price">ott price<a class="anchor" href="#ott-price" title="Permanent link">#</a></h3>
+<p><code>ott price OCC [--spot S] [--vol V] [--rate R] [--yield Q] [--at TIME]</code> prices one contract two ways:</p>
+<ul>
+<li><strong>Black-Scholes</strong> (European exercise).</li>
+<li><strong>The binomial tree</strong> (Leisen-Reimer), American when the contract is (US equity options are), European otherwise.</li>
+</ul>
+<p>Each line gives the price and the Greeks: delta, gamma, theta per day, vega per volatility point, and rho per rate
+point. The inputs, and where each came from, are on the second line:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spot</td>
+<td><code>--spot</code>, else the underlying's last price in the store (without either the command asks for <code>--spot</code>)</td>
+</tr>
+<tr>
+<td>vol</td>
+<td><code>--vol</code> (0.25 = 25%), else the volatility implied by the quote's mid, else 30% with a note to give <code>--vol</code></td>
+</tr>
+<tr>
+<td>rate</td>
+<td><code>--rate</code>, default 0.04</td>
+</tr>
+<tr>
+<td>yield</td>
+<td><code>--yield</code> (the dividend yield), default 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>An expired contract (at <code>--at</code>) is refused. The binomial price can be higher than Black-Scholes for an American put
+or for a call on a stock that pays a dividend: that is the value of exercising early.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/11-chains-pricing.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t6l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t6w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t6l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott chain SPY --exp 2026-12-18
+ott chain SPY --exp 2026-12-11 --at 2026-12-08T12:00
+ott price SPY261218C00600000
+ott price SPY261218C00600000 --spot 595 --vol 0.25
+ott price SPY261218P00590000 --rate 0.05 --yield 0.013</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t6w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott chain SPY --exp 2026-12-18
+ott chain SPY --exp 2026-12-11 --at 2026-12-08T12:00
+ott price SPY261218C00600000
+ott price SPY261218C00600000 --spot 595 --vol 0.25
+ott price SPY261218P00590000 --rate 0.05 --yield 0.013
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott chain SPY --exp 2026-12-18
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-18  (9 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       9.45      9.84   30.0%  +0.47 |    590.00 |     12.33     12.83   30.0%  -0.53
+       5.74      5.97   30.0%  +0.33 |    600.00 |     18.40     19.15   30.0%  -0.67
+       3.24      3.37   30.0%  +0.21 |    610.00 |     25.69     26.74   30.0%  -0.79
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-08T12:00
+SPY  spot 579.22  as of 2026-12-08T12:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (3 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       2.51      2.61   30.1%  +0.26 |    590.00 |     12.87     13.40   30.1%  -0.74
+       0.82      0.86   30.1%  +0.11 |    600.00 |     20.98     21.84   30.0%  -0.89
+       0.21      0.23   30.1%  +0.03 |    610.00 |     30.17     31.40   30.1%  -0.97
+$ ott price SPY261218C00600000
+SPY261218C00600000  american physical, x100, 2026-12-18 (9 days)
+  spot 586.4800 (the store at 2026-12-09T16:00:00 ET), vol 30.01% (implied by the quote&#x27;s mid), rate 0.0400, yield 0.0000
+  quote: bid 5.74  ask 5.97  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price     5.8550  delta +0.3303  gamma 0.01311  theta/day -0.5769  vega/pt 0.3336  rho/pt +0.0463
+  binomial (American, LR) price     5.8550  delta +0.3307  gamma 0.01315  theta/day -0.5889  vega/pt 0.3336  rho/pt +0.0463
+$ ott price SPY261218C00600000 --spot 595 --vol 0.25
+SPY261218C00600000  american physical, x100, 2026-12-18 (9 days)
+  spot 595.0000 (--spot), vol 25.00% (--vol), rate 0.0400, yield 0.0000
+  quote: bid 5.74  ask 5.97  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price     7.3129  delta +0.4331  gamma 0.01684  theta/day -0.5378  vega/pt 0.3675  rho/pt +0.0617
+  binomial (American, LR) price     7.3129  delta +0.4333  gamma 0.01688  theta/day -0.5520  vega/pt 0.3675  rho/pt +0.0617
+$ ott price SPY261218P00590000 --rate 0.05 --yield 0.013
+SPY261218P00590000  american physical, x100, 2026-12-18 (9 days)
+  spot 586.4800 (the store at 2026-12-09T16:00:00 ET), vol 29.95% (implied by the quote&#x27;s mid), rate 0.0500, yield 0.0130
+  quote: bid 12.33  ask 12.83  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price    12.5800  delta -0.5334  gamma 0.01441  theta/day -0.5754  vega/pt 0.3660  rho/pt -0.0802
+  binomial (American, LR) price    12.6180  delta -0.5355  gamma 0.01455  theta/day -0.5973  vega/pt 0.3656  rho/pt -0.0683</code></pre></div></div>
+<p>Reading it: with the store's own spot and the vol implied by the quote, the model price sits at the quote's mid
+(5.855 between 5.74 and 5.97). With <code>--spot 595 --vol 0.25</code> you ask "what if": the call is worth 7.31. The put with a
+1.3% dividend yield shows the American binomial price above Black-Scholes.</p>
+<h2 id="json-output">JSON output<a class="anchor" href="#json-output" title="Permanent link">#</a></h2>
+<p>These market data commands print JSON with <code>--json</code>, for scripts and the windows:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott chart SYMBOL --json</code></td>
+<td><code>ott_bars/1</code>: <code>{"schema", "symbol", "interval", "source": "store", "bars": [[time, open, high, low, close, prints], ...]}</code>, time in seconds UTC</td>
+</tr>
+<tr>
+<td><code>ott fetch bars SYMBOL --json</code></td>
+<td><code>ott_bars/1</code>, the same shape, <code>source</code> the source that answered, the last field the volume</td>
+</tr>
+<tr>
+<td><code>ott fetch symbols|filings|short-volume|...  --json</code></td>
+<td><code>ott_table/1</code>: <code>{"schema", "table", "source", "columns", "rows"}</code></td>
+</tr>
+<tr>
+<td><code>ott feed status --json</code></td>
+<td><code>ott_feed_status/1</code> (<a href="feeds.html">Real time feeds</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ott quote</code>, <code>ott screen</code>, <code>ott chain</code> and <code>ott price</code> print text only. <code>ott fetch products</code>, <code>book</code> and
+<code>fear-greed</code> print tab-separated rows only.</p>
+<h2 id="the-data-sources">The data sources<a class="anchor" href="#the-data-sources" title="Permanent link">#</a></h2>
+<h3 id="what-is-there">What is there<a class="anchor" href="#what-is-there" title="Permanent link">#</a></h3>
+<p>Free sources come first in every fallback order, keyed ones last. Every request is a read (GET; FINRA's query API
+takes its filters in a read-only POST) over HTTPS with the certificate and host name checked, through one polite
+layer: a minimum gap between two requests to the same source, retries with a doubling back-off on a network error,
+429 or 5xx, and <code>Retry-After</code> honored.</p>
+<p>The limits and terms below are as each provider states them for its free plan (12/2026). They are also in each
+source's settings (<code>ott sources show NAME</code>: <code>limits</code>, <code>terms</code>). The terms are personal use for nearly every one: OTT
+reads for the person running it and redistributes nothing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it gives</th>
+<th>Key</th>
+<th>Free plan limits</th>
+<th>Terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>coinbase</td>
+<td>crypto candles (<code>BTC-USD</code>), 1m to 1d</td>
+<td>none</td>
+<td>about 10 requests a second; 300 candles a request</td>
+<td>market data for your own use</td>
+</tr>
+<tr>
+<td>coinbase_market</td>
+<td>every product's 24 hour snapshot, a pair's order book</td>
+<td>none</td>
+<td>about 10 requests a second</td>
+<td>market data for your own use</td>
+</tr>
+<tr>
+<td>alternative_me</td>
+<td>the crypto Fear &amp; Greed index</td>
+<td>none</td>
+<td>60 requests a minute; changes once a day</td>
+<td>free; credit alternative.me</td>
+</tr>
+<tr>
+<td>nasdaq_trader</td>
+<td>the listed symbols, ETF and test issue flags</td>
+<td>none</td>
+<td>no stated limit; changes once a night</td>
+<td>information only</td>
+</tr>
+<tr>
+<td>nasdaq_screener</td>
+<td>every listed stock's last sale, change, volume, market cap, sector</td>
+<td>none</td>
+<td>no stated limit; one request answers every stock</td>
+<td>personal, non-commercial; no redistribution</td>
+</tr>
+<tr>
+<td>sec_edgar</td>
+<td>the ticker / CIK list, filings, XBRL company facts</td>
+<td>none, but a User-Agent with your name and e-mail is required</td>
+<td>10 requests a second</td>
+<td>SEC fair access policy</td>
+</tr>
+<tr>
+<td>finra</td>
+<td>Reg SHO daily short sale volume</td>
+<td>none</td>
+<td>one file a trading day (after 6 PM ET)</td>
+<td>your own use, credit FINRA</td>
+</tr>
+<tr>
+<td>finra_short_interest</td>
+<td>consolidated short interest, twice a month</td>
+<td>none</td>
+<td>5,000 rows a request</td>
+<td>your own use, credit FINRA</td>
+</tr>
+<tr>
+<td>treasury</td>
+<td>the daily par yield curve</td>
+<td>none</td>
+<td>no stated limit</td>
+<td>public domain</td>
+</tr>
+<tr>
+<td>yfinance</td>
+<td>stock and ETF bars; an option chain (no Greeks)</td>
+<td>none</td>
+<td>unofficial; limited by IP with no stated number</td>
+<td>personal use only</td>
+</tr>
+<tr>
+<td>yahoo_news</td>
+<td>a stock's RSS headlines</td>
+<td>none</td>
+<td>a few times an hour a symbol</td>
+<td>personal, non-commercial</td>
+</tr>
+<tr>
+<td>kraken</td>
+<td>crypto candles (the latest 720)</td>
+<td>none</td>
+<td>about 1 request a second</td>
+<td>market data for your own use</td>
+</tr>
+<tr>
+<td>coingecko</td>
+<td>coin markets: price, change, volume, market cap, rank</td>
+<td>optional <code>coingecko</code></td>
+<td>no key: 5 to 15 a minute; demo key: 30 a minute</td>
+<td>attribution required</td>
+</tr>
+<tr>
+<td>bls</td>
+<td>CPI, payrolls, unemployment, PPI series</td>
+<td>optional <code>bls</code></td>
+<td>no key: 25 queries a day; key: 500 a day</td>
+<td>public domain; cite BLS</td>
+</tr>
+<tr>
+<td>fed_fomc</td>
+<td>the FOMC meetings and minutes days</td>
+<td>none</td>
+<td>once a day at most</td>
+<td>public domain</td>
+</tr>
+<tr>
+<td>bea</td>
+<td>the release schedule; NIPA tables</td>
+<td><code>bea</code> for tables</td>
+<td>100 requests a minute</td>
+<td>public domain; BEA API terms</td>
+</tr>
+<tr>
+<td>census</td>
+<td>the economic indicator calendar; time series</td>
+<td><code>census</code> for series</td>
+<td>a key is required for series</td>
+<td>public domain; credit line required</td>
+</tr>
+<tr>
+<td>rss</td>
+<td>Nasdaq trade halts, SEC and Fed press releases, PR Newswire, any RSS / Atom URL</td>
+<td>none</td>
+<td>a few times an hour a feed</td>
+<td>each publisher's terms</td>
+</tr>
+<tr>
+<td>alpaca</td>
+<td>stock bars from the IEX feed</td>
+<td><code>alpaca_paper</code></td>
+<td>200 requests a minute</td>
+<td>personal use; no redistribution</td>
+</tr>
+<tr>
+<td>fred</td>
+<td>economic series (DGS10, CPIAUCSL, FEDFUNDS)</td>
+<td><code>fred</code></td>
+<td>120 requests a minute</td>
+<td>cite FRED</td>
+</tr>
+<tr>
+<td>finnhub</td>
+<td>the earnings calendar, company news</td>
+<td><code>finnhub</code></td>
+<td>60 calls a minute</td>
+<td>personal, non-commercial</td>
+</tr>
+<tr>
+<td>tiingo</td>
+<td>daily and intraday bars, news</td>
+<td><code>tiingo</code></td>
+<td>50 an hour, 1,000 a day</td>
+<td>personal use; no redistribution</td>
+</tr>
+<tr>
+<td>twelvedata</td>
+<td>stock and crypto bars</td>
+<td><code>twelvedata</code></td>
+<td>8 a minute, 800 a day</td>
+<td>personal, non-commercial</td>
+</tr>
+<tr>
+<td>massive</td>
+<td>stock and crypto bars, news</td>
+<td><code>massive</code></td>
+<td>5 calls a minute, 2 years</td>
+<td>personal, non-commercial</td>
+</tr>
+<tr>
+<td>fmp</td>
+<td>daily bars, the earnings calendar</td>
+<td><code>fmp</code></td>
+<td>250 calls a day</td>
+<td>personal use; no redistribution</td>
+</tr>
+<tr>
+<td>alphavantage</td>
+<td>daily bars (the latest 100 days), earnings, news</td>
+<td><code>alphavantage</code></td>
+<td>25 requests a day</td>
+<td>personal use</td>
+</tr>
+<tr>
+<td>cboe</td>
+<td>delayed option quotes with IV and Greeks</td>
+<td>none</td>
+<td><strong>off by default</strong>: answers browsers only (12/2026)</td>
+<td>personal, non-commercial</td>
+</tr>
+<tr>
+<td>stooq</td>
+<td>daily bars</td>
+<td>none</td>
+<td><strong>off by default</strong>: asks for a browser check (12/2026)</td>
+<td>personal use</td>
+</tr>
+</tbody>
+</table></div>
+<p>A keyed source reads its key from <a href="keys.html">the key database</a> only when it sends a request; without the key it is
+skipped with the reason and the next source in the order answers. The gap OTT keeps between two requests is in
+<code>ott sources list</code> ("one request every N ms").</p>
+<h3 id="ott-sources">ott sources<a class="anchor" href="#ott-sources" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott sources list</code></td>
+<td>every source: its kind (free, keyed, bridge), what it gives, its assets, its request gap and retries, its key; <code>(off)</code> when turned off</td>
+</tr>
+<tr>
+<td><code>ott sources show NAME</code></td>
+<td>one source's whole settings as JSON, with its <code>limits</code> and <code>terms</code></td>
+</tr>
+<tr>
+<td><code>ott sources order [CAPABILITY]</code></td>
+<td>the fallback order of each capability (<code>bars_daily</code>, <code>bars_intraday</code>, <code>option_chain</code>, <code>news</code>, ...)</td>
+</tr>
+<tr>
+<td><code>ott sources order CAPABILITY --set A,B</code></td>
+<td>put these sources first for that capability (<code>&lt;data&gt;/sources/order.json</code>); the rest follow in the built-in order</td>
+</tr>
+<tr>
+<td><code>ott sources order CAPABILITY --reset</code></td>
+<td>back to the built-in order</td>
+</tr>
+<tr>
+<td><code>ott sources test [NAME...]</code></td>
+<td>one small live request to each source named (default: every source that is on)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everything but <code>test</code> works offline:</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/12-sources-offline.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t7l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t7w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t7l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott sources list
+ott sources show finra
+ott sources order bars_daily
+ott sources order bars_daily --set yfinance,coinbase
+ott sources order bars_daily --reset</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t7w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott sources list
+ott sources show finra
+ott sources order bars_daily
+ott sources order bars_daily --set yfinance,coinbase
+ott sources order bars_daily --reset
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott sources list
+coinbase  [free] Coinbase Exchange public market data (crypto candles)
+    bars_daily bars_intraday; crypto; one request every 350 ms, 3 retries
+coinbase_market  [free] Coinbase Advanced Trade public market data (products snapshot, order book)
+    market_products market_book; crypto; one request every 250 ms, 3 retries
+alternative_me  [free] The crypto Fear &amp; Greed index (alternative.me)
+    fear_greed; crypto; one request every 2000 ms, 3 retries
+nasdaq_trader  [free] Nasdaq Trader symbol directory (Nasdaq and other listed symbols)
+    symbols; stock; one request every 1000 ms, 3 retries
+nasdaq_screener  [free] Nasdaq stock screener (every listed stock&#x27;s last sale, change, volume)
+    stock_screener; stock; one request every 2000 ms, 3 retries
+sec_edgar  [free] SEC EDGAR (the ticker / CIK list, company filings, XBRL company facts)
+    symbols filings company_facts; stock; one request every 250 ms, 3 retries
+finra  [free] FINRA Reg SHO daily short sale volume (consolidated NMS)
+    short_volume; stock; one request every 1000 ms, 3 retries
+treasury  [free] US Treasury daily par yield curve rates
+    rates; macro; one request every 1000 ms, 3 retries
+yfinance  [bridge] Yahoo Finance through yfinance (a Python child; stock and ETF bars, option chains)
+    bars_daily bars_intraday option_chain; stock; one request every 1000 ms, 3 retries
+alpaca  [keyed] Alpaca market data, the free plan&#x27;s IEX feed (stock bars)
+    bars_daily bars_intraday; stock; one request every 350 ms, 3 retries; key: ott keys record alpaca_paper
+fred  [keyed] FRED economic data series (St. Louis Fed)
+    series; macro; one request every 600 ms, 3 retries; key: ott keys record fred
+finnhub  [keyed] Finnhub earnings calendar and company news
+    earnings news; stock; one request every 1100 ms, 3 retries; key: ott keys record finnhub
+yahoo_news  [free] Yahoo Finance RSS headlines (a symbol&#x27;s latest news)
+    news; stock; one request every 1500 ms, 3 retries
+kraken  [free] Kraken public market data (crypto candles, the 720 latest)
+    bars_daily bars_intraday; crypto; one request every 1100 ms, 3 retries
+coingecko  [free] CoinGecko coin markets (price, 24 h change, volume, market cap, ATH)
+    crypto_markets; crypto; one request every 4000 ms, 3 retries; key: ott keys record coingecko
+finra_short_interest  [free] FINRA consolidated short interest (twice a month; days to cover)
+    short_interest; stock; one request every 1000 ms, 3 retries
+bls  [free] BLS time series (CPI, payrolls, unemployment, PPI, ...)
+    bls_series; macro; one request every 1000 ms, 3 retries; key: ott keys record bls
+fed_fomc  [free] The Federal Reserve&#x27;s FOMC meeting calendar (rate decisions, minutes)
+    fomc_calendar; macro; one request every 2000 ms, 3 retries
+bea  [free] BEA release schedule (GDP, personal income and outlays, trade) and NIPA tables
+    bea_calendar bea_table; macro; one request every 1000 ms, 3 retries; key: ott keys record bea
+census  [free] Census Bureau economic indicator calendar and time series (retail sales, housing, ...)
+    census_calendar census_series; macro; one request every 1000 ms, 3 retries; key: ott keys record census
+rss  [free] Company and exchange RSS / Atom feeds (trade halts, press releases, investor relations)
+    rss halts; stock crypto macro; one request every 2000 ms, 3 retries
+cboe (off)  [free] Cboe delayed option quotes (15 minutes; bid, ask, IV and the greeks)
+    option_chain; stock; one request every 2000 ms, 3 retries
+stooq (off)  [free] Stooq daily bars (US stocks and ETFs, indexes)
+    bars_daily; stock; one request every 2000 ms, 3 retries
+tiingo  [keyed] Tiingo end-of-day and IEX intraday stock bars, news
+    bars_daily bars_intraday news; stock; one request every 1500 ms, 3 retries; key: ott keys record tiingo
+twelvedata  [keyed] Twelve Data stock and crypto bars
+    bars_daily bars_intraday; stock crypto; one request every 7500 ms, 3 retries; key: ott keys record twelvedata
+massive  [keyed] Massive (formerly Polygon.io) stock and crypto aggregates, news
+    bars_daily bars_intraday news; stock crypto; one request every 12500 ms, 3 retries; key: ott keys record massive
+fmp  [keyed] Financial Modeling Prep daily bars and earnings calendar
+    bars_daily earnings; stock; one request every 1500 ms, 3 retries; key: ott keys record fmp
+alphavantage  [keyed] Alpha Vantage daily bars (the latest 100), earnings calendar, news
+    bars_daily earnings news; stock; one request every 12000 ms, 3 retries; key: ott keys record alphavantage
+settings: ~/ott_data/sources/&lt;name&gt;.json; order: ~/ott_data/sources/order.json
+$ ott sources show finra
+{
+  &quot;assets&quot;: [
+    &quot;stock&quot;
+  ],
+  &quot;backoff_ms&quot;: 1000,
+  &quot;base_url&quot;: &quot;https://cdn.finra.org/equity/regsho/daily&quot;,
+  &quot;caps&quot;: [
+    &quot;short_volume&quot;
+  ],
+  &quot;docs&quot;: &quot;https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files&quot;,
+  &quot;enabled&quot;: true,
+  &quot;key&quot;: &quot;&quot;,
+  &quot;kind&quot;: &quot;free&quot;,
+  &quot;limits&quot;: &quot;one file a trading day (after 6 PM ET); no stated limit&quot;,
+  &quot;min_interval_ms&quot;: 1000,
+  &quot;name&quot;: &quot;finra&quot;,
+  &quot;retries&quot;: 3,
+  &quot;terms&quot;: &quot;FINRA data terms of use (finra.org/finra-data): your own use, credit FINRA&quot;,
+  &quot;timeout_s&quot;: 30,
+  &quot;title&quot;: &quot;FINRA Reg SHO daily short sale volume (consolidated NMS)&quot;,
+  &quot;user_agent&quot;: &quot;ott_public/1 (Open Trading Tools; read only)&quot;
+}
+$ ott sources order bars_daily
+bars_daily: coinbase, yfinance, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage
+$ ott sources order bars_daily --set yfinance,coinbase
+bars_daily: yfinance, coinbase, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage  (order.json)
+$ ott sources order bars_daily --reset
+bars_daily: coinbase, yfinance, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage</code></pre></div></div>
+<p><code>ott sources test</code> needs the network; a keyed source needs its key. Illustrative output (yours differs):</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott sources test coinbase finra sec_edgar
+coinbase  ok    server time 2026-12-08T19:03:48.004Z
+finra  ok    SPY 2026-12-07 short 4021906.644677 of 11562023.472726
+sec_edgar  FAIL  SEC asks for a User-Agent with your name and e-mail: set &quot;user_agent&quot;: ... in &lt;data&gt;/sources/sec_edgar.json</code></pre></div>
+<p>It exits 1 when any source fails.</p>
+<h3 id="changing-a-sources-settings">Changing a source's settings<a class="anchor" href="#changing-a-sources-settings" title="Permanent link">#</a></h3>
+<p>Write <code>&lt;data&gt;/sources/NAME.json</code> with only the settings to change:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;enabled&quot;: false}
+{&quot;min_interval_ms&quot;: 2000, &quot;retries&quot;: 5}
+{&quot;user_agent&quot;: &quot;&lt;your name&gt; &lt;your e-mail address&gt;&quot;}</code></pre></div>
+<p>The settings: <code>enabled</code>, <code>min_interval_ms</code>, <code>retries</code>, <code>backoff_ms</code>, <code>timeout_s</code>, <code>user_agent</code>, <code>base_url</code>, <code>key</code> (the
+key database record), <code>caps</code>, <code>assets</code>, <code>title</code>, <code>docs</code>, <code>limits</code>, <code>terms</code>. Keys starting with <code>_</code> are comments.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> SEC EDGAR sends no request until it has a User-Agent with your name and an e-mail address: put it in
+<code>&lt;data&gt;/sources/sec_edgar.json</code> as above, or store it as the <code>sec_edgar</code> key (password field) with
+<code>ott keys set sec_edgar</code>.</p>
+</aside>
+<p>A source answers only the symbols of its assets: crypto sources take <code>BASE-QUOTE</code> pairs (<code>BTC-USD</code>), stock sources
+take tickers.</p>
+<h2 id="ott-fetch">ott fetch<a class="anchor" href="#ott-fetch" title="Permanent link">#</a></h2>
+<p><code>ott fetch</code> reads the sources in their fallback order and prints what the first one to answer gave. Every kind needs
+the network; nothing is written but the bar cache. The rows go to standard output and a summary line (the source, the
+row count, the sources tried and why they did not answer) to standard error, so a pipe gets only the data.</p>
+<p>Common options: <code>--source NAME</code> asks that source only; <code>--json</code> prints JSON (see <a href="#json-output">JSON output</a>); a keyed
+source takes the key database's unlock options (<code>--key-file</code>, <code>--password-file</code>, <code>--rsa-key</code>; else the password is
+asked with no echo; see <a href="keys.html">Keys</a>).</p>
+<h3 id="bars-and-the-bar-cache">Bars and the bar cache<a class="anchor" href="#bars-and-the-bar-cache" title="Permanent link">#</a></h3>
+<p><code>ott fetch bars SYMBOL [--interval 1d] [--days N | --from D [--to D]] [--source NAME] [--refresh] [--no-cache]
+[--format csv | --json]</code></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--interval</code></td>
+<td><code>1m</code>, <code>5m</code>, <code>15m</code>, <code>1h</code>, <code>6h</code> or <code>1d</code> (default <code>1d</code>); each source has its own subset</td>
+</tr>
+<tr>
+<td><code>--days N</code></td>
+<td>how far back (default 30 for daily bars, 2 for intraday)</td>
+</tr>
+<tr>
+<td><code>--from D --to D</code></td>
+<td>a date range (<code>YYYY-MM-DD</code>; <code>--to</code> defaults to now)</td>
+</tr>
+<tr>
+<td><code>--format csv</code></td>
+<td><code>time,open,high,low,close,volume</code> lines in place of the table</td>
+</tr>
+<tr>
+<td><code>--refresh</code></td>
+<td>ask the sources even when the cache has the range</td>
+</tr>
+<tr>
+<td><code>--no-cache</code></td>
+<td>neither read nor write the cache</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every bar answered is kept in <code>&lt;data&gt;/cache/bars/</code>. A range the cache already holds is answered with no request; a
+range that reaches a bar still open (today's during the session) always asks again for its end. When every source
+fails, the cached bars are shown and the summary says so.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott fetch bars SPY --days 7
+$ ott fetch bars BTC-USD --interval 1h --days 2 --source coinbase
+$ ott fetch bars AAPL --from 2026-01-02 --to 2026-06-30 --format csv &gt; aapl.csv
+$ ott fetch bars NVDA --interval 5m --days 1 --json</code></pre></div>
+<p>Illustrative output (the last two lines of the first command):</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>2026-12-08                 722.79       725.82       719.36       724.33       17939721
+SPY 1d: 6 bars from yfinance (6 fetched); tried: coinbase: not for SPY 1d</code></pre></div>
+<p><code>ott review import-bars FILE</code> puts an <code>ott fetch bars --json</code> answer back in the cache (for a computer with no
+network).</p>
+<h3 id="every-other-kind">Every other kind<a class="anchor" href="#every-other-kind" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it prints</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott fetch symbols</code></td>
+<td>every listed symbol</td>
+<td>nasdaq_trader, sec_edgar</td>
+</tr>
+<tr>
+<td><code>ott fetch filings SYMBOL [--limit N]</code></td>
+<td>the company's recent SEC filings with links</td>
+<td>sec_edgar</td>
+</tr>
+<tr>
+<td><code>ott fetch facts SYMBOL [--concept C]</code></td>
+<td>XBRL company facts: each concept's latest value, or one concept's history (<code>--concept Revenues</code>)</td>
+<td>sec_edgar</td>
+</tr>
+<tr>
+<td><code>ott fetch short-volume [--date D] [--symbol S]</code></td>
+<td>FINRA's daily short sale volume (the latest file, up to 7 days back)</td>
+<td>finra</td>
+</tr>
+<tr>
+<td><code>ott fetch short-interest SYMBOL [--from D]</code>, <code>ott fetch short-interest --date D</code></td>
+<td>consolidated short interest: shares short, the change, days to cover</td>
+<td>finra_short_interest</td>
+</tr>
+<tr>
+<td><code>ott fetch rates [--year Y]</code></td>
+<td>the Treasury par yield curve</td>
+<td>treasury</td>
+</tr>
+<tr>
+<td><code>ott fetch series ID [--limit N]</code></td>
+<td>a FRED series (<code>DGS10</code>, <code>CPIAUCSL</code>, <code>FEDFUNDS</code>)</td>
+<td>fred (key)</td>
+</tr>
+<tr>
+<td><code>ott fetch bls ID [--from YYYY --to YYYY]</code></td>
+<td>a BLS series (<code>CUUR0000SA0</code>, <code>LNS14000000</code>)</td>
+<td>bls</td>
+</tr>
+<tr>
+<td><code>ott fetch bea TABLE [--frequency Q] [--year LAST5]</code></td>
+<td>a BEA NIPA table (<code>T10101</code>)</td>
+<td>bea (key)</td>
+</tr>
+<tr>
+<td><code>ott fetch census DATASET [--category C] [--data-type T] [--adjusted yes]</code></td>
+<td>a Census time series (<code>eits/marts</code>)</td>
+<td>census (key)</td>
+</tr>
+<tr>
+<td><code>ott fetch fomc</code>, <code>bea-calendar</code>, <code>census-calendar</code></td>
+<td>the release calendars: day, time ET, importance</td>
+<td>fed_fomc, bea, census</td>
+</tr>
+<tr>
+<td><code>ott fetch earnings [--from D --to D] [--symbol S]</code></td>
+<td>earnings dates</td>
+<td>finnhub, fmp, alphavantage (keys)</td>
+</tr>
+<tr>
+<td><code>ott fetch news SYMBOL [--source yahoo_news|finnhub|tiingo|massive|alphavantage]</code></td>
+<td>a stock's latest headlines</td>
+<td>yahoo_news free, the rest keyed</td>
+</tr>
+<tr>
+<td><code>ott fetch chain SYMBOL [--expiry D] [--source yfinance|cboe]</code></td>
+<td>an option chain: bid, ask, last, volume, open interest, IV</td>
+<td>yfinance (cboe off by default)</td>
+</tr>
+<tr>
+<td><code>ott fetch coins [--top N] [--vs usd]</code></td>
+<td>coin markets: price, 24 h change, volume, market cap, ATH</td>
+<td>coingecko</td>
+</tr>
+<tr>
+<td><code>ott fetch rss --feed nasdaq_halts|sec_press|fed_press|prnewswire</code>, <code>ott fetch rss --url URL [--symbol S]</code></td>
+<td>an RSS / Atom feed as headlines</td>
+<td>rss</td>
+</tr>
+<tr>
+<td><code>ott fetch halts</code></td>
+<td>Nasdaq's trade halts and resumptions</td>
+<td>rss</td>
+</tr>
+<tr>
+<td><code>ott fetch products [--quote USD]</code></td>
+<td>Coinbase's snapshot of every product (OCA's client)</td>
+<td>coinbase_market</td>
+</tr>
+<tr>
+<td><code>ott fetch book PAIR</code></td>
+<td>a pair's order book summary</td>
+<td>coinbase_market</td>
+</tr>
+<tr>
+<td><code>ott fetch fear-greed</code></td>
+<td>the crypto Fear &amp; Greed index</td>
+<td>alternative_me</td>
+</tr>
+</tbody>
+</table></div>
+<p>The tables are tab-separated with a heading line, so they work with <code>cut</code>, <code>sort</code> and a spreadsheet:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott fetch short-volume --symbol AAPL
+$ ott fetch short-interest GME | tail -2
+$ ott fetch fomc | grep 2026-12
+$ ott fetch chain AAPL --expiry 2027-01-15
+$ ott fetch facts AAPL --concept Revenues
+$ ott fetch coins --top 20 --json</code></pre></div>
+<h2 id="the-standalone-data-jobs">The standalone data jobs<a class="anchor" href="#the-standalone-data-jobs" title="Permanent link">#</a></h2>
+<p>On a standalone node (<code>OTT_STANDALONE=1</code>) the data jobs keep <code>&lt;data&gt;/ref/</code> and the bar cache current:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>What it writes</th>
+<th>When (Eastern time)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>symbols</td>
+<td><code>&lt;data&gt;/ref/symbols.tsv</code></td>
+<td>once a day, weekdays from 07:00</td>
+</tr>
+<tr>
+<td>short_volume</td>
+<td><code>&lt;data&gt;/ref/short_volume/DATE.tsv</code></td>
+<td>once a day, weekdays from 18:30</td>
+</tr>
+<tr>
+<td>rates</td>
+<td><code>&lt;data&gt;/ref/rates/YEAR.tsv</code></td>
+<td>once a day, weekdays from 18:00</td>
+</tr>
+<tr>
+<td>earnings</td>
+<td><code>&lt;data&gt;/ref/earnings.tsv</code>, the next 14 days (finnhub key)</td>
+<td>once a day from 07:00</td>
+</tr>
+<tr>
+<td>bars_daily</td>
+<td>the watch list's daily bars into the bar cache</td>
+<td>once a day from 16:30</td>
+</tr>
+<tr>
+<td>bars_intraday</td>
+<td>the watch list's 5 minute bars (the last 2 days)</td>
+<td>every 30 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ott jobs list</code> shows each job, its schedule and its last result; <code>ott jobs run NAME...</code> or <code>ott jobs run all</code> runs
+them now; <code>ott jobs due</code> runs the ones whose time has come. The process manager's <code>data_jobs</code> job runs <code>ott jobs due</code>
+for you when <code>OTT_STANDALONE=1</code> (<a href="manager-and-alerts.html">Manager and alerts</a>). <code>&lt;data&gt;/jobs.json</code> changes a
+schedule, for example <code>{"bars_intraday": {"every_minutes": 15}, "earnings": {"enabled": false}}</code>.</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t4l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t4w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t4l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>OTT_STANDALONE=1 ott jobs run all
+OTT_STANDALONE=1 ott jobs list</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t4w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$env:OTT_STANDALONE = &quot;1&quot;
+ott jobs run all
+ott jobs list</code></pre></div></div></div>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"no quote store at ..."</strong>: the data folder has no store yet. Import quotes (<code>ott data import --csv FILE</code>), run a
+  feed, or point <code>--db</code> at a store.</li>
+<li><strong>A quote older than you expect</strong>: <code>--at</code> gives the last record at or before that time; the record's own time is
+  printed. Check <code>ott data span</code>.</li>
+<li><strong>A <code>-</code> in a chain</strong>: that side has no two-sided quote at that moment, so there is no IV or delta.</li>
+<li><strong>"vol 30.00% (the default ...)" in <code>ott price</code></strong>: there was no bid and ask to imply a volatility from. Give
+  <code>--vol</code>.</li>
+<li><strong>A source that "FAILs"</strong>: read the reason. A missing key names the <code>ott keys set</code> command; a 429 means the
+  source's limit was reached (OTT backs off and retries, then moves to the next source).</li>
+<li><strong>SEC EDGAR answers nothing</strong>: set your User-Agent first (see above).</li>
+<li><strong>Synthetic data is not market data</strong>: <code>ott data synth</code> is for learning and tests only.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>Store the keys the keyed sources need: <a href="keys.html">Keys</a>.</li>
+<li>Stream live quotes into the store: <a href="feeds.html">Real time feeds</a>.</li>
+<li>Trade against the store: <a href="virtual-trading.html">Virtual trading</a>; options in depth: <a href="options.html">Options</a>.</li>
+<li>Every option of every command: <a href="commands.html">Commands</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="quickstart.html"><small>Previous</small>Quick start</a><a class="next" href="keys.html"><small>Next</small>Keys</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-data-folder">The data folder</a><ul><li><a href="#reading-another-store-db">Reading another store: --db</a></li></ul></li><li><a href="#standalone-or-on-a-shared-node">Standalone or on a shared node</a></li><li><a href="#the-quote-store">The quote store</a><ul><li><a href="#times-and-at">Times and --at</a></li><li><a href="#test-data-ott-data-synth">Test data: ott data synth</a></li><li><a href="#loading-quotes-ott-data-import">Loading quotes: ott data import</a></li></ul></li><li><a href="#quotes-charts-and-screens">Quotes, charts and screens</a></li><li><a href="#option-chains-and-pricing">Option chains and pricing</a><ul><li><a href="#occ-symbols">OCC symbols</a></li><li><a href="#ott-chain">ott chain</a></li><li><a href="#ott-price">ott price</a></li></ul></li><li><a href="#json-output">JSON output</a></li><li><a href="#the-data-sources">The data sources</a><ul><li><a href="#what-is-there">What is there</a></li><li><a href="#ott-sources">ott sources</a></li><li><a href="#changing-a-sources-settings">Changing a source&#x27;s settings</a></li></ul></li><li><a href="#ott-fetch">ott fetch</a><ul><li><a href="#bars-and-the-bar-cache">Bars and the bar cache</a></li><li><a href="#every-other-kind">Every other kind</a></li></ul></li><li><a href="#the-standalone-data-jobs">The standalone data jobs</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

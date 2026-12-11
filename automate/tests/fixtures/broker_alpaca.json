@@ -1,0 +1,12 @@
+{"_what": "recorded Alpaca paper answers for the ott broker tests (made up; no real account)",
+ "answers": [
+  {"path": "/v2/account", "body": {"account_number": "PA00TEST", "status": "ACTIVE", "cash": "20000", "equity": "25000",
+    "last_equity": "25100", "buying_power": "50000", "multiplier": "2", "pattern_day_trader": false, "daytrade_count": 0}},
+  {"path": "/v2/positions", "body": [{"symbol": "F", "qty": "10", "avg_entry_price": "11.50", "asset_class": "us_equity",
+    "market_value": "118", "unrealized_pl": "3"}]},
+  {"path": "/v2/orders", "body": [{"id": "ord-1", "client_order_id": "ott-1", "symbol": "F", "side": "buy", "type": "limit",
+    "status": "new", "qty": "5", "filled_qty": "0", "limit_price": "11.00"}]},
+  {"method": "POST", "path": "/v2/orders", "body": {"id": "ord-2", "client_order_id": "ott-2", "symbol": "F", "side": "buy",
+    "type": "limit", "status": "accepted", "qty": "2", "limit_price": "11.80"}},
+  {"method": "DELETE", "path": "/v2/orders/ord-2", "status": 204, "body": ""}
+ ]}

@@ -1,0 +1,114 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+wrote 195 records to spy.csv
+$ ott data synth --out eth.csv --underlying ETH-USD --spot 3000 --days 3 --seed 2 --expiries 2026-12-01
+wrote 39 records to eth.csv
+$ ott data import --csv spy.csv
+imported 195 records into ~/ott_data/store (store now 195)
+$ ott data import --csv eth.csv
+imported 39 records into ~/ott_data/store (store now 234)
+$ ott order buy SPY 100 --at 2026-12-07T10:00 --yes
+preview (virtual) at 2026-12-07T10:00:00 ET
+  BTO 100 SPY  market  DAY
+  est price 600.30  fees 0.00  cash change -60030.00
+  buying power 100000.00 -> 39970.00
+order #1 filled: filled 100 at 600.30
+$ ott order sell SPY 100 --at 2026-12-07T15:30 --yes
+preview (virtual) at 2026-12-07T15:30:00 ET
+  STC 100 SPY  market  DAY
+  est price -583.0284  fees 0.00  cash change 58302.84
+  buying power 39970.00 -> 98272.84
+order #2 filled: filled 100 at 583.0284
+$ ott order buy SPY 60 --at 2026-12-08T10:00 --yes
+preview (virtual) at 2026-12-08T10:00:00 ET
+  BTO 60 SPY  market  DAY
+  est price 573.5766  fees 0.00  cash change -34414.596
+  buying power 98272.84 -> 63858.244
+order #3 filled: filled 60 at 573.5766
+$ ott order buy SPY 20 --at 2026-12-09T11:00 --yes
+preview (virtual) at 2026-12-09T11:00:00 ET
+  BTO 20 SPY  market  DAY
+  est price 595.6776  fees 0.00  cash change -11913.552
+  buying power 63858.244 -> 51944.692
+order #4 filled: filled 20 at 595.6776
+$ ott order buy ETH-USD 2 --at 2026-12-07T10:00 --yes
+preview (virtual crypto) at 2026-12-07T10:00:00 ET
+  buy 2 ETH-USD  market  GTC
+  est price 3001.50  notional 6003.00  fee 36.018
+  crypto cash 100000.00
+order C1 filled: filled 2 at 3001.50, fee 36.018
+$ ott order sell ETH-USD 2 --at 2026-12-08T15:00 --yes
+preview (virtual crypto) at 2026-12-08T15:00:00 ET
+  sell 2 ETH-USD  market  GTC
+  est price 2885.7864  notional 5771.5728  fee 34.6294
+  crypto cash 93960.982
+order C2 filled: filled 2 at 2885.7864, fee 34.6294
+$ ott order buy ETH-USD 1 --at 2026-12-09T10:00 --yes
+preview (virtual crypto) at 2026-12-09T10:00:00 ET
+  buy 1 ETH-USD  market  GTC
+  est price 2894.6866  notional 2894.6866  fee 17.3681
+  crypto cash 99697.9254
+order C3 filled: filled 1 at 2894.6866, fee 17.3681
+$ ott tax profile --status single --other-income 90000 --state-rate 0.05
+~/ott_data/tax/profile.json (saved)
+  year 2026, filing status single, lot method fifo
+  other ordinary income $90000.00, qualified dividends $0.00, other investment income $0.00
+  gains outside OTT: short $0.00, long $0.00
+  losses carried in: short $0.00, long $0.00
+  deductions standard, state rate 5%
+  IRA accounts: none; wash sale rule on spot crypto off (2026 law)
+$ ott tax report --virtual --year 2026
+Realized 2026: 2 closed lot(s)
+                                 proceeds           cost     wash adj           gain
+  short term (8949 part I)      $64039.78      $66069.02     $1381.73       -$647.51
+  long term (8949 part II)          $0.00          $0.00        $0.00          $0.00
+  Section 1256 (6781)                                                          $0.00  (60% long $0.00 / 40% short $0.00)
+  net: -$647.51
+    virtual: -$345.43
+    virtual-crypto: -$302.07
+
+Wash sales (loss disallowed now; added to the replacement's basis):
+  2026-12-07 sold 60 SPY (lot #1): $1036.30 -> lot #3 SPY bought 2026-12-08 (virtual)
+  2026-12-07 sold 20 SPY (lot #1): $345.43 -> lot #4 SPY bought 2026-12-09 (virtual)
+  total disallowed $1381.73
+Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax lots --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+lot   account      symbol                 side            qty opened            basis        value         gain  term
+3     virtual      SPY                    long             60 2026-12-08    $35450.89    $35188.80     -$262.09  short until 2027-12-09, wash +$1036.30
+4     virtual      SPY                    long             20 2026-12-09    $12258.98    $11729.60     -$529.38  short until 2027-12-10, wash +$345.43
+5     virtual-crypto ETH-USD                long              1 2026-12-09     $2912.05     $2921.60        $9.55  short until 2027-12-10
+unrealized gain on the priced lots: -$781.93 (prices: --prices, --price, --fetch)
+$ ott tax wash ETH-USD --virtual --date 2026-12-09
+CHECK spot crypto: no wash sale rule under 2026 law (crypto_wash_sales off)
+      (any loss sale of ETH-USD in the next 30 days also washes against this buy)
+$ ott tax wash SPY --virtual --date 2027-01-10
+OK    buying SPY on 2027-01-10 washes no recent loss in OTT's records
+      (any loss sale of SPY in the next 30 days also washes against this buy)
+$ ott tax methods SPY 30 --price 590 --virtual --date 2026-12-09
+  fifo: lot #3 x30  short -$25.45, long $0.00, tax -$6.87
+  lifo: lot #4 x20 lot #3 x10  short -$467.47, long $0.00, tax -$126.22
+  hifo: lot #4 x20 lot #3 x10  short -$467.47, long $0.00, tax -$126.22
+  lofo: lot #3 x30  short -$25.45, long $0.00, tax -$6.87
+$ ott tax estimate --virtual --year 2026 --date 2026-12-09
+Tax estimate 2026 (single; tables: IRS Rev. Proc. 2025-32 (tax year 2026, a...)
+  OTT trades: short -$647.51, long $0.00, 1256 $0.00; other ordinary income $90000.00
+  after netting and carryforwards: short -$647.51, long $0.00, net -$647.51
+  net loss: $647.51 against ordinary income; carried to 2027: short $0.00, long $0.00
+  AGI $89352.49, taxable $73252.49 (ordinary $73252.49, long-term + qualified dividends $0.00)
+  long-term rates: 0% on $0.00, 15% on $0.00, 20% on $0.00
+  federal income tax $10827.55, NIIT $0.00, state -$32.38
+  total $10795.17; without OTT's trades $10970.00 -> the trades' tax -$174.83
+  the next dollar: short term 27%, long term 27%
+  wash sales disallowed this year: $1381.73 (in the replacements' basis)
+  trader tax status what-if (475(f) mark-to-market: all ordinary, no wash sales, no $3,000 limit): total $10422.11
+Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax harvest --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+Tax-loss harvest 2026-12-09 (2026): realized short -$647.51, long $0.00, 1256 $0.00
+  goal (offset every net gain plus the loss limit): a loss of $2352.49
+  nothing to sell: no priced lot at a loss
+  WAIT lot #3 SPY (-$262.09): lot #4 (virtual) was bought 2026-12-09: a sale at a loss before 2027-01-09 is a wash sale unless that lot is sold too
+  WAIT lot #4 SPY (-$529.38): lot #3 (virtual) was bought 2026-12-08: a sale at a loss before 2027-01-08 is a wash sale unless that lot is sold too
+Every sale is yours to place by hand. Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax 8949 --virtual --year 2026
+form,part,box,description,date_acquired,date_sold,proceeds,cost,code,adjustment,gain,account,lot
+8949,I,A,100 sh SPY,12/07/2026,12/07/2026,58302.84,60030.00,W,1381.73,-345.43,virtual,1
+8949,I,G,2 ETH-USD,12/07/2026,12/08/2026,5736.94,6039.02,,0.00,-302.07,virtual-crypto,2

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install - OTT docs</title>
+<meta name="description" content="Install OTT from the RPM, the Linux tarball, the Windows installer or zip, or build it from source.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html" class="on" aria-current="page">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Start</span><span>/</span><span aria-current="page">Install</span></nav><h1 class="docs-h1">Install</h1><p class="docs-lede">Install OTT from the RPM, the Linux tarball, the Windows installer or zip, or build it from source.</p><p>OTT ships as source and as packages for Linux and Windows. Every package holds the <code>ott</code> command line, <code>ott-utils</code>,
+the windows, the data files and this documentation.</p>
+<aside class="callout note" role="note">
+<p><strong>Keys need EPDB.</strong> OTT's packages do not include EPDB. To keep API keys in OTT's encrypted key database
+(<code>ott keys</code>), install the EPDB package as well (free, no additional cost, and no cloud service or subscription): the EPDB RPM on Linux, or its Windows installer, which puts
+<code>epdb_auth_tool</code> on the <code>PATH</code>. Everything that needs no key works without it. Every key is kept encrypted:
+OTT ships no plain text keys file (see <a href="keys.html">Keys</a> if you want one anyway).</p>
+</aside>
+<h2 id="linux">Linux<a class="anchor" href="#linux" title="Permanent link">#</a></h2>
+<h3 id="the-rpm-red-hat-enterprise-linux-rocky-alma-fedora">The RPM (Red Hat Enterprise Linux, Rocky, Alma, Fedora)<a class="anchor" href="#the-rpm-red-hat-enterprise-linux-rocky-alma-fedora" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ sudo dnf install ./ott-2026.001-0.beta1.el10.x86_64.rpm
+$ ott version</code></pre></div>
+<p>The RPM installs everything in <code>/opt/ott</code>: the programs in <code>/opt/ott/bin</code>, the shared files and documentation in
+<code>/opt/ott/share/ott</code> (this manual is <code>/opt/ott/share/ott/docs/html/index.html</code>). Outside it there are only the
+<strong>OTT</strong> entries (the launcher, the monitor and this manual) in the desktop menu and their icons. There are no links
+in <code>/usr/bin</code> and no system-wide <code>PATH</code> change: each user puts <code>/opt/ott/bin</code> on their own <code>PATH</code> once, as
+themselves (not with <code>sudo</code>):</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ /opt/ott/bin/ott_add_path
+added /opt/ott/bin to the PATH in /home/you/.bashrc
+open a new terminal, or in this one: export PATH=&quot;$PATH:/opt/ott/bin&quot;</code></pre></div>
+<p><code>ott_add_path</code> adds two lines, marked <code># OTT (Open Trading Tools) PATH</code>, to <code>~/.bashrc</code> (and to <code>~/.zshrc</code>,
+<code>~/.cshrc</code> or <code>~/.tcshrc</code> when you have them). Running it again replaces those lines instead of adding more; <code>ott_add_path --remove</code>
+takes the lines out.</p>
+<h3 id="the-tarball-any-x86_64-linux">The tarball (any x86_64 Linux)<a class="anchor" href="#the-tarball-any-x86_64-linux" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ tar -xzf ott-2026.001-beta1-linux_x86_64.tar.gz
+$ cd ott-2026.001-beta1
+$ sudo ./linux_install.sh</code></pre></div>
+<p><code>linux_install.sh</code> installs the same layout as the RPM: the programs in <code>/opt/ott/bin</code>, the shared files in
+<code>/opt/ott/share/ott</code>, the menu entries and icons in <code>/usr/share</code>; then each user runs <code>/opt/ott/bin/ott_add_path</code>
+as above. Without root, name a folder of your own: <code>./linux_install.sh ~/ott</code> puts the programs in <code>~/ott/bin</code>
+(<code>~/ott/bin/ott_add_path</code> adds that folder to your <code>PATH</code>) and the menu entries in <code>~/.local/share</code> for you alone. <code>sudo ./linux_install.sh --uninstall</code> (or
+<code>./linux_install.sh --uninstall ~/ott</code>) removes it again.</p>
+<h3 id="check-the-download">Check the download<a class="anchor" href="#check-the-download" title="Permanent link">#</a></h3>
+<p>Each package has a <code>.sha256sum</code> file beside it:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ sha256sum -c ott-2026.001-beta1-linux_x86_64.tar.gz.sha256sum
+ott-2026.001-beta1-linux_x86_64.tar.gz: OK</code></pre></div>
+<h2 id="windows">Windows<a class="anchor" href="#windows" title="Permanent link">#</a></h2>
+<h3 id="the-installer">The installer<a class="anchor" href="#the-installer" title="Permanent link">#</a></h3>
+<p>Run <code>ott-2026.001-beta1-windows_x64-setup.exe</code>. It installs for your user alone (no administrator prompt) into
+<code>%LOCALAPPDATA%\Programs\OTT</code> and adds an <strong>OTT</strong> Start menu folder: <strong>OTT Apps</strong> (the launcher), <strong>OTT Monitor</strong>,
+<strong>OTT command prompt</strong> (a prompt with <code>ott</code> on the <code>PATH</code>) and <strong>OTT Documentation</strong> (this manual).</p>
+<h3 id="the-zip">The zip<a class="anchor" href="#the-zip" title="Permanent link">#</a></h3>
+<p>Unzip <code>ott-2026.001-beta1-windows_x64.zip</code> anywhere. The programs are in <code>bin\</code>; they are static builds that need no
+Visual C++ runtime, so they run on a bare Windows 10 or 11. Add <code>bin\</code> to your <code>PATH</code>, or run them from there.</p>
+<div class="code "><div class="code-bar"><span>windows</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Get-FileHash .\ott-2026.001-beta1-windows_x64.zip -Algorithm SHA256
+Expand-Archive .\ott-2026.001-beta1-windows_x64.zip -DestinationPath $HOME\ott
+$env:PATH = &quot;$HOME\ott\ott-2026.001-beta1\bin;$env:PATH&quot;
+ott version</code></pre></div>
+<h2 id="build-from-source">Build from source<a class="anchor" href="#build-from-source" title="Permanent link">#</a></h2>
+<p>You need CMake 3.20 or later, a C++17 compiler (GCC 11+ on Linux, Visual Studio 2022 or 2026 on Windows),
+OpenSSL 3 and PCRE2 on Linux (Windows uses its own TLS, and PCRE2 comes with wxWidgets), and wxWidgets 3.3 for the
+windows (the command line builds without it). DataReel 7.5 and nlohmann/json come with the source. An AI agent can
+walk you through it: see <a href="ai-agents.html">AI agents</a>.</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t1l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t1w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t1l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>git clone &lt;the OTT repository&gt; ott_public
+cd ott_public
+cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
+cmake --build cpp/build -j4
+ctest --test-dir cpp/build --output-on-failure
+cpp/bin/ott version</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t1w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code># in a Visual Studio 2022 developer PowerShell (x64)
+git clone &lt;the OTT repository&gt; ott_public
+cd ott_public
+cmake -S cpp -B cpp\build -DCMAKE_BUILD_TYPE=Release -DwxWidgets_ROOT_DIR=C:\path\to\wxWidgets-3.3
+cmake --build cpp\build --config Release -j4
+ctest --test-dir cpp\build -C Release --output-on-failure
+cpp\bin\ott.exe version</code></pre></div></div></div>
+<p>The programs land in <code>cpp/bin</code>. <code>docs/windows.md</code> and <code>docs/ai/building.md</code> in the source have the build details
+(the static wxWidgets, the static Windows runtime).</p>
+<h2 id="where-ott-keeps-its-files">Where OTT keeps its files<a class="anchor" href="#where-ott-keeps-its-files" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your data (the quote store, the virtual ledger, the journal, settings)</td>
+<td><code>~/ott_data</code></td>
+<td><code>%USERPROFILE%\ott_data</code></td>
+</tr>
+<tr>
+<td>Another data folder</td>
+<td><code>OTT_DATA=DIR</code> or <code>--data-dir DIR</code></td>
+<td><code>$env:OTT_DATA = "DIR"</code> or <code>--data-dir DIR</code></td>
+</tr>
+<tr>
+<td>The keys</td>
+<td>an encrypted database, through <code>ott keys</code> only (see <a href="keys.html">Keys</a>)</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>The launcher's tiles</td>
+<td><code>~/.config/ott/ott_launcher.cfg</code></td>
+<td><code>%USERPROFILE%\.config\ott\ott_launcher.cfg</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>OTT writes only in its own data folder. When OSA, OCA or OOA run on the same computer OTT can read their data, and
+never writes to it.</p>
+<h2 id="uninstall">Uninstall<a class="anchor" href="#uninstall" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RPM</td>
+<td><code>sudo dnf remove ott</code></td>
+</tr>
+<tr>
+<td>Tarball</td>
+<td><code>./linux_install.sh --uninstall</code> from the unpacked folder</td>
+</tr>
+<tr>
+<td>Windows installer</td>
+<td>Settings, Apps, <strong>OTT</strong>, Uninstall</td>
+</tr>
+<tr>
+<td>Zip</td>
+<td>delete the folder</td>
+</tr>
+</tbody>
+</table></div>
+<p>Your data folder is never removed by an uninstall; delete it yourself if you want it gone.</p><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="index.html"><small>Previous</small>OTT documentation</a><a class="next" href="quickstart.html"><small>Next</small>Quick start</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#linux">Linux</a><ul><li><a href="#the-rpm-red-hat-enterprise-linux-rocky-alma-fedora">The RPM (Red Hat Enterprise Linux, Rocky, Alma, Fedora)</a></li><li><a href="#the-tarball-any-x86_64-linux">The tarball (any x86_64 Linux)</a></li><li><a href="#check-the-download">Check the download</a></li></ul></li><li><a href="#windows">Windows</a><ul><li><a href="#the-installer">The installer</a></li><li><a href="#the-zip">The zip</a></li></ul></li><li><a href="#build-from-source">Build from source</a></li><li><a href="#where-ott-keeps-its-files">Where OTT keeps its files</a></li><li><a href="#uninstall">Uninstall</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

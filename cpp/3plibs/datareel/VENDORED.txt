@@ -1,0 +1,6 @@
+DataReel 7.5 (the current release), vendored for ooa_prod.
+Source: git@do-git:datareel/datareel tag 7.5 -> c2d44919a10ba649b133f0d7dffb50b3bf2f894e
+Copied 2026-11-27 with git archive: CMakeLists.txt, LICENSE, READMEs, RELEASE_NOTES_7.5.txt, version.txt, AGENTS.md,
+include/, src/, utils/, docs/ai/ (the same set osa_prod vendors from 7.4).
+Not copied: examples/, tests/, build/, env/, the older release notes.
+Update only to a newer DataReel release tag, never to a branch or beta.

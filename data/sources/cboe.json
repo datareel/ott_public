@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://cdn-api.cboe.com/api/global/delayed_quotes/options",
+  "caps": [
+    "option_chain"
+  ],
+  "docs": "https://www.cboe.com/delayed_quotes/",
+  "enabled": false,
+  "key": "",
+  "kind": "free",
+  "limits": "delayed 15 minutes; no stated limit; its CDN refuses scripted clients as of 12/2026 (off by default)",
+  "min_interval_ms": 2000,
+  "name": "cboe",
+  "retries": 3,
+  "terms": "Cboe website terms of use: personal, non-commercial use; no redistribution",
+  "timeout_s": 30,
+  "title": "Cboe delayed option quotes (15 minutes; bid, ask, IV and the greeks)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

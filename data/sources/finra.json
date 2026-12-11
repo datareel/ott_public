@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://cdn.finra.org/equity/regsho/daily",
+  "caps": [
+    "short_volume"
+  ],
+  "docs": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "one file a trading day (after 6 PM ET); no stated limit",
+  "min_interval_ms": 1000,
+  "name": "finra",
+  "retries": 3,
+  "terms": "FINRA data terms of use (finra.org/finra-data): your own use, credit FINRA",
+  "timeout_s": 30,
+  "title": "FINRA Reg SHO daily short sale volume (consolidated NMS)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

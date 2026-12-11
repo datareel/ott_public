@@ -1,0 +1,33 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott order buy SPY 20 --limit 575 --preview --at 2026-12-07T16:30
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  DAY
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -> 88500.00
+$ ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  GTC
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -> 88500.00
+order #1 filled: filled 20 at 573.5766
+$ ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+preview (virtual) at 2026-12-08T16:30:00 ET
+  STC 20 SPY  limit 600.00  GTC
+  est price -600.00  fees 0.00  cash change 12000.00
+  buying power 88528.468 -> 100528.468
+order #2 filled: filled 20 at 603.2483
+$ ott order list
+  #1    BTO       20 SPY                    limit      GTC    filled          filled 20 avg 573.5766
+  #2    STC       20 SPY                    limit      GTC    filled          filled 20 avg 603.2483
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 100593.434  buying power 100593.434  equity 100593.434
+  realized 593.434  unrealized 0.00  fees 0.00
+  no open positions
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-08T09:30  SPY                    stock         long          20     573.58     603.25     $593.43     1537
+1 closed (1 won, 0 lost), 0 open; net $593.43, fees $0.00; win rate 100%, average win $593.43, average loss $0.00, profit factor n/a (no losing trip), worst drawdown $0.00

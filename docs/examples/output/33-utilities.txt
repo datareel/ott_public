@@ -1,0 +1,128 @@
+$ ott util --list
+usage: ott util NAME [--input VALUE ...] [--tsv|--json]   (ott util NAME --help: its inputs)
+       ott util -i [NAME]   (interactive: pick a calculator and fill in its inputs, as on the OSA site)
+  average_down        Average down  (OSA site average_down.php)
+  price_targets       Take profit and stop loss  (OSA site price_targets.php)
+  day_trade_targets   Day trade targets (+10% / -7%)  (OSA site price_targets.php)
+  percent_change      Percent change  (OSA site percent_change.php)
+  pl_return           Profit / loss return  (OSA site pl_return.php)
+  position_size       Position size  (new)
+  reward_risk         Reward / risk  (new)
+  short_pl            Short sale P/L  (new)
+  fees                Fees and break-even  (new)
+  option              Option calculator  (OOA pricing)
+  payoff              Option payoff at expiry  (OOA)
+  expected_move       Expected move  (new)
+  margin              Margin (Reg T)  (OOA margin)
+  futures             Futures liquidation and funding  (OCA)
+  compound            Compound growth  (new)
+  dca                 Dollar cost average  (new)
+  wash_sale           Wash sale dates  (section 7)
+$ ott util average_down --held 100 --avg 20 --add 100 --price 14 --target 22
+Average down  (OSA site average_down.php)
+  inputs: held 100, avg 20, add 100, price 14, target 22
+  New average cost               $17.00 / share
+  Total shares                   200.00
+  Total cost basis               $3,400.00
+  Cash to add                    $1,400.00
+  Break-even price               $17.00
+  Move to break even - before    +42.86%
+  Move to break even - after     +21.43%
+  At target $22.00 - P/L before  $200.00 (+10.00%)
+  At target $22.00 - P/L after   $1,000.00 (+29.41%)
+  Averaging down lowers your break-even from $20.00 to $17.00 - the price has to rise +21.43% to break even instead of +42.86%.
+  formula: new average = (held x avg + add x price) / (held + add)
+  formula: move to break even = (average / price - 1) x 100
+  formula: P/L at target = (target - average) x shares
+$ ott util price_targets --price 50 --shares 100 --tp "5 10" --sl "3 7"
+Take profit and stop loss  (OSA site price_targets.php)
+  inputs: price 50, shares 100, tp 5 10, sl 3 7
+  Level             Price          Size    Gain / loss
+  Start            $50.00 100.00 shares $5,000.00 cost
+  Take profit +5%  $52.50 100.00 shares        $250.00
+  Take profit +10% $55.00 100.00 shares        $500.00
+  Stop loss -3%    $48.50 100.00 shares       -$150.00
+  Stop loss -7%    $46.50 100.00 shares       -$350.00
+  formula: take profit = price + tp% x price, gain = (take profit - price) x shares
+  formula: stop = price - sl% x price, loss = (stop - price) x shares
+$ ott util position_size --account 25000 --risk 1 --entry 50 --stop 48
+Position size  (new)
+  inputs: account 25000, risk 1, entry 50, stop 48, multiplier 1, decimals 0
+  Side                    long (stop below the entry)
+  Risk budget             $250.00 (1.00% of $25,000.00)
+  Risk per unit           $2.00
+  Size                    125 shares
+  Position value          $6,250.00
+  Percent of the account  25.00%
+  Loss at the stop        $250.00
+  formula: size = floor(account x risk% / (|entry - stop| x multiplier))
+  formula: value = size x entry x multiplier
+$ ott util reward_risk --entry 50 --stop 48 --targets "54 58"
+Reward / risk  (new)
+  inputs: entry 50, stop 48, targets 54 58
+  Target Reward R multiple Win rate to break even
+  $54.00  $4.00      2.00R                 33.33%
+  $58.00  $8.00      4.00R                 20.00%
+  Long: risk $2.00 a unit (4.00% of the entry).
+  formula: R = reward / risk, risk = |entry - stop|
+  formula: break-even win rate = 1 / (1 + R)
+$ ott util percent_change --start 40 --end 50 --tsv
+Starting value	40.00
+Ending value	50.00
+Difference	+10.00
+Percent change	+25.00%
+Ending as % of start	125.00%
+note	From 40.00 to 50.00 is a 25.00% increase.
+extra	Move to get back to the start	-20.00%
+$ ott util short_pl --short 40 --cover 35 --shares 100 --rate 3 --days 10
+Short sale P/L  (new)
+  inputs: short 40, cover 35, shares 100, rate 3, days 10
+  Proceeds of the short             $4,000.00
+  Cost to cover                     $3,500.00
+  Gross P/L                         $500.00
+  Borrow fee                        $3.33 (3.00% a year, 10 days)
+  Net P/L                           $496.67
+  Return on the proceeds            +12.42%
+  Return on the margin (Reg T 50%)  +24.83%
+  Break-even cover price            $39.97
+  A short needs a margin account: Reg T holds the proceeds plus 50% (150%); the loss has no limit if the price rises.
+  formula: P/L = (short - cover) x shares - borrow
+  formula: borrow = shares x short price x rate x days / 360
+$ ott util fees --price 50 --shares 100 --commission 0.65 --sec-rate 27.8 --taf 0.000166
+Fees and break-even  (new)
+  inputs: price 50, shares 100, commission 0.65, per-share 0, sec-rate 27.8, taf 0.000166, taf-cap 0, fee-pct 0
+  Commissions (both sides)       $1.30
+  Percent fees on the buy        $0.00
+  Regulatory fees on the sale    $0.16
+  Round trip cost at break-even  $1.46
+  Break-even sale price          $50.01
+  Move to break even             +0.03%
+  Fee rates change: enter your broker's commission and the current SEC fee rate and FINRA TAF.
+  formula: break-even = (price x shares + buy fees + fixed fees) / (shares x (1 - sale rate))
+  formula: sale rate = SEC rate / 1,000,000 + fee%
+$ ott util compound --start 10000 --rate 1 --periods 12 --add 500
+Compound growth  (new)
+  inputs: start 10000, rate 1, periods 12, add 500
+  Ending value  $17,609.50
+  Put in        $16,000.00
+  Growth        $1,609.50
+  formula: end = start x (1 + r)^n + add x ((1 + r)^n - 1) / r (additions at each period's end)
+$ ott util dca --buys "50:1000 45:1000 40:1000" --price 47
+Dollar cost average  (new)
+  inputs: buys 50:1000 45:1000 40:1000, price 47
+  Buys             3
+  Invested         $3,000.00
+  Units            67.222222
+  Average cost     $44.63
+  Value at $47.00  $3,159.44
+  Return           $159.44 (+5.31%)
+  formula: units = sum of amount / price; average cost = invested / units
+$ ott util wash_sale --date 2026-12-07
+Wash sale dates  (section 7)
+  inputs: date 2026-12-07
+  Sale at a loss                 2026-12-07
+  Window starts                  2026-11-07
+  Window ends                    2027-01-06
+  First buy that keeps the loss  2027-01-07
+  Buying the same or a substantially identical security (options on it included) 30 days before or after the sale defers the loss into the new shares' basis. Not tax advice.
+  formula: window = sale date - 30 days .. sale date + 30 days (61 days)

@@ -1,0 +1,20 @@
+# ----------------------------------------------------------- #
+# Desktop Entry File
+# Produced By: DataReel Software Development Team
+# File Creation Date: 12/08/2026
+# Date Last Modified: 12/08/2026
+# Copyright (c) 2001-2026 DataReel Software Development
+# ----------------------------------------------------------- #
+# OTT Apps (the launcher) in the GNOME menu (share/applications/README.md)
+[Desktop Entry]
+Type=Application
+Name=OTT Apps
+GenericName=Trading tools launcher
+Comment=Open Trading Tools: one tile per OTT window
+Exec=ott_launcher
+Icon=ott
+Terminal=false
+Categories=Office;Finance;
+Keywords=OTT;ocacore;trading;stocks;options;crypto;launcher;
+StartupNotify=true
+StartupWMClass=ott_launcher

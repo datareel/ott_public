@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://feeds.finance.yahoo.com/rss/2.0/headline",
+  "caps": [
+    "news"
+  ],
+  "docs": "https://finance.yahoo.com/rss/",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "no stated limit; read a symbol a few times an hour at most",
+  "min_interval_ms": 1500,
+  "name": "yahoo_news",
+  "retries": 3,
+  "terms": "Yahoo RSS terms: personal, non-commercial use; link to the article",
+  "timeout_s": 30,
+  "title": "Yahoo Finance RSS headlines (a symbol's latest news)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

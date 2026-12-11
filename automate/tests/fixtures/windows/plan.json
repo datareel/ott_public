@@ -1,0 +1,225 @@
+{
+ "schema": "ott_plan/1",
+ "symbol": "ALFA",
+ "sip": {
+  "schema": "ott_scan_sip/1",
+  "session_day": "2026-12-09",
+  "label": "Regular session",
+  "phase": "regular",
+  "inputs": "(test)",
+  "selected": 4,
+  "daytrade": [
+   {
+    "Ticker": "ALFA",
+    "Close": 24.18,
+    "Change": 0.112,
+    "RVOL": 3.4,
+    "SIP_Score": 78.5,
+    "Action": "BUY_PULLBACK",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 23.9,
+    "Stop": 23.1,
+    "Target_1": 25.2,
+    "Target_2": 26.4,
+    "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+   },
+   {
+    "Ticker": "BRVO",
+    "Close": 61.02,
+    "Change": 0.064,
+    "RVOL": 2.1,
+    "SIP_Score": 71.0,
+    "Action": "WATCH",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 60.4,
+    "Stop": 58.9,
+    "Target_1": 63.0,
+    "Target_2": 64.8,
+    "Reasons": "breakout of the 20 day high; news up_lot"
+   }
+  ],
+  "session": [
+   {
+    "Ticker": "ALFA",
+    "Close": 24.18,
+    "Change": 0.112,
+    "RVOL": 3.4,
+    "SIP_Score": 78.5,
+    "Action": "BUY_PULLBACK",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 23.9,
+    "Stop": 23.1,
+    "Target_1": 25.2,
+    "Target_2": 26.4,
+    "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+   },
+   {
+    "Ticker": "BRVO",
+    "Close": 61.02,
+    "Change": 0.064,
+    "RVOL": 2.1,
+    "SIP_Score": 71.0,
+    "Action": "WATCH",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 60.4,
+    "Stop": 58.9,
+    "Target_1": 63.0,
+    "Target_2": 64.8,
+    "Reasons": "breakout of the 20 day high; news up_lot"
+   }
+  ],
+  "shorts": [
+   {
+    "Ticker": "CHRL",
+    "ST_Rank": 1,
+    "Short_Score": 69.0,
+    "Direction": "DOWN",
+    "Squeeze_Risk": "LOW",
+    "Short_Entry": 8.6,
+    "Short_Add": 8.85,
+    "Stop_Cover": 9.05,
+    "Cover_Target_1": 7.9,
+    "Cover_Target_2": 7.5,
+    "Short_Warnings": ""
+   }
+  ],
+  "scored": [
+   {
+    "Ticker": "ALFA",
+    "Close": 24.18,
+    "Change": 0.112,
+    "RVOL": 3.4,
+    "SIP_Score": 78.5,
+    "Action": "BUY_PULLBACK",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 23.9,
+    "Stop": 23.1,
+    "Target_1": 25.2,
+    "Target_2": 26.4,
+    "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+   },
+   {
+    "Ticker": "BRVO",
+    "Close": 61.02,
+    "Change": 0.064,
+    "RVOL": 2.1,
+    "SIP_Score": 71.0,
+    "Action": "WATCH",
+    "Direction": "UP",
+    "Side": "long",
+    "Entry": 60.4,
+    "Stop": 58.9,
+    "Target_1": 63.0,
+    "Target_2": 64.8,
+    "Reasons": "breakout of the 20 day high; news up_lot"
+   },
+   {
+    "Ticker": "CHRL",
+    "Close": 8.44,
+    "Change": -0.081,
+    "RVOL": 2.8,
+    "SIP_Score": 66.2,
+    "Action": "SHORT_FADE",
+    "Direction": "DOWN",
+    "Side": "short",
+    "Entry": 8.6,
+    "Stop": 9.05,
+    "Target_1": 7.9,
+    "Target_2": 7.5,
+    "Reasons": "gap down; below VWAP; SAR flipped down"
+   },
+   {
+    "Ticker": "DLTA",
+    "Close": 133.7,
+    "Change": 0.021,
+    "RVOL": 1.4,
+    "SIP_Score": 52.9,
+    "Action": "NO_TRADE",
+    "Direction": "FLAT",
+    "Side": "long",
+    "Entry": null,
+    "Stop": null,
+    "Target_1": null,
+    "Target_2": null,
+    "Reasons": "no setup: range day"
+   }
+  ],
+  "failed": {},
+  "log": []
+ },
+ "swing": {
+  "schema": "ott_scan_swing/1",
+  "context": {
+   "spy": {
+    "close": 601.2,
+    "sma50": 590.1,
+    "sma200": 560.4,
+    "ret30": 0.021,
+    "ret90": 0.064
+   }
+  },
+  "picks": [
+   {
+    "ticker": "ALFA",
+    "row": {
+     "Score": 74.0,
+     "Rating": "BUY",
+     "Price": 120.1,
+     "Reasons": "uptrend; pullback to the 20 day line",
+     "No_Plan": ""
+    },
+    "plan": {
+     "status": "OPEN",
+     "entry_low": 23.2,
+     "entry_high": 24.0,
+     "entry_by": "2026-12-16",
+     "adds": [
+      {
+       "label": "Add 1",
+       "price": 22.4
+      }
+     ],
+     "stop": 21.6,
+     "stop_text": "a close under the 50 day line",
+     "targets": [
+      {
+       "label": "Sell 1",
+       "price": 26.5,
+       "part": 0.33,
+       "eta": "2027-01-08",
+       "hit": null
+      },
+      {
+       "label": "Sell 2",
+       "price": 28.0,
+       "part": 0.33,
+       "eta": "2027-02-05",
+       "hit": null
+      }
+     ],
+     "time_stop_text": "out by 2027-03-01 if no sell point"
+    },
+    "warnings": [],
+    "error": "",
+    "cone": {
+     "horizons": {
+      "5": {
+       "q10": 22.9,
+       "q90": 26.1
+      },
+      "20": {
+       "q10": 21.5,
+       "q90": 28.4
+      }
+     },
+     "p_t1_first": 0.58
+    }
+   }
+  ]
+ }
+}

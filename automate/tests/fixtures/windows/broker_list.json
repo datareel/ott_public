@@ -1,0 +1,110 @@
+{
+  "schema": "ott_broker_list/1",
+  "brokers": [
+    {
+      "name": "alpaca",
+      "title": "Alpaca",
+      "assets": [
+        "stock",
+        "short",
+        "option"
+      ],
+      "paper": true,
+      "keys": "alpaca_paper (paper), alpaca_live (live)",
+      "how": "Trading API v2 (REST); paper: paper-api.alpaca.markets, live: api.alpaca.markets"
+    },
+    {
+      "name": "schwab",
+      "title": "Schwab",
+      "assets": [
+        "stock",
+        "short",
+        "option"
+      ],
+      "paper": false,
+      "keys": "schwab (app key, secret, refresh token)",
+      "how": "Trader API (OAuth 2: a refresh token from the person's own login, a 30 minute access token); live only"
+    },
+    {
+      "name": "webull",
+      "title": "Webull",
+      "assets": [
+        "stock",
+        "short"
+      ],
+      "paper": true,
+      "keys": "webull_paper (paper), webull_live (live)",
+      "how": "OpenAPI (HMAC-SHA256 signed requests); paper: api.sandbox.webull.com, live: api.webull.com"
+    },
+    {
+      "name": "coinbase",
+      "title": "Coinbase",
+      "assets": [
+        "crypto_spot",
+        "crypto_future"
+      ],
+      "paper": false,
+      "keys": "coinbase_trade (the key name, its EC private key)",
+      "how": "Advanced Trade API (an ES256 JWT a request); live only (Coinbase has no paper account)"
+    }
+  ],
+  "switches": {
+    "alpaca": {
+      "paper": {
+        "stock": true,
+        "short": false,
+        "option": false
+      },
+      "live": {
+        "stock": false,
+        "short": false,
+        "option": false
+      }
+    },
+    "schwab": {
+      "live": {
+        "stock": false,
+        "short": false,
+        "option": false
+      }
+    },
+    "webull": {
+      "paper": {
+        "stock": false,
+        "short": false
+      },
+      "live": {
+        "stock": false,
+        "short": false
+      }
+    },
+    "coinbase": {
+      "live": {
+        "crypto_spot": false,
+        "crypto_future": false
+      }
+    }
+  },
+  "risk": {
+    "schema": "ott_risk/1",
+    "paper": {
+      "max_order_value": 25000.0,
+      "max_loss_trade": 500.0,
+      "max_loss_day": 1500.0,
+      "max_open_positions": 20,
+      "max_position_pct": 25.0,
+      "max_contracts": 20.0,
+      "require_stop": true
+    },
+    "live": {
+      "max_order_value": 1000.0,
+      "max_loss_trade": 50.0,
+      "max_loss_day": 150.0,
+      "max_open_positions": 3,
+      "max_position_pct": 10.0,
+      "max_contracts": 2.0,
+      "require_stop": true
+    }
+  },
+  "shared_keys": false
+}

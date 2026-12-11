@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.bls.gov/publicAPI",
+  "caps": [
+    "bls_series"
+  ],
+  "docs": "https://www.bls.gov/developers/",
+  "enabled": true,
+  "key": "bls",
+  "kind": "free",
+  "limits": "v1 (no key): 25 queries a day, 10 years; v2 (a free key, ott keys set bls): 500 queries a day, 20 years",
+  "min_interval_ms": 1000,
+  "name": "bls",
+  "retries": 3,
+  "terms": "US government data, public domain; BLS asks to be cited",
+  "timeout_s": 30,
+  "title": "BLS time series (CPI, payrolls, unemployment, PPI, ...)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

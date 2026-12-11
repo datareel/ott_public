@@ -1,0 +1,68 @@
+$ printf '%s\n' time,kind,symbol,bid,ask,last,bid_size,ask_size,volume,open_interest 2026-12-08T09:00:00,U,BTC-USD,89990,90010,90000,,,, 2026-12-08T15:00:00,U,BTC-USD,90990,91010,91000,,,, 2026-12-08T21:00:00,U,BTC-USD,92490,92510,92500,,,, 2026-12-09T06:00:00,U,BTC-USD,91790,91810,91800,,,, 2026-12-09T12:00:00,U,BTC-USD,90490,90510,90500,,,, 2026-12-09T16:00:00,U,BTC-USD,89890,89910,89900,,,, > btc.csv
+$ ott data import --csv btc.csv
+imported 6 records into ~/ott_data/store (store now 6)
+$ ott quote BTC-USD
+2026-12-09T16:00:00  BTC-USD  last 89900.00  bid 89890.00  ask 89910.00
+$ ott order buy BTC-USD 0.25 --at 2026-12-08T09:05 --yes
+preview (virtual crypto) at 2026-12-08T09:05:00 ET
+  buy 0.25 BTC-USD  market  GTC
+  est price 90010.00  notional 22502.50  fee 135.015
+  crypto cash 100000.00
+order C1 filled: filled 0.25 at 90010.00, fee 135.015
+$ ott order short BTC-PERP 0.5 --leverage 5 --at 2026-12-08T21:05 --yes
+preview (virtual crypto) at 2026-12-08T21:05:00 ET
+  short 0.5 BTC-PERP  market  GTC  5x
+  est price 92490.00  notional 46245.00  fee 23.1225  initial margin 9249.00
+  crypto cash 77362.485
+order C2 filled: filled 0.5 at 92490.00, fee 23.1225
+  BTC-PERP -0.5 at 92490.00, 5x, margin 9258.215, liquidation price 100914.9364
+$ ott order buy BTC-PERP 0.1 --limit 85000 --at 2026-12-08T21:06 --yes
+preview (virtual crypto) at 2026-12-08T21:06:00 ET
+  buy 0.1 BTC-PERP  limit 85000.00  GTC  5x
+  est price 85000.00  notional 8500.00  fee 4.25
+  crypto cash 68090.3625
+order C3 accepted
+  BTC-PERP -0.5 at 92490.00, 5x, margin 9258.215, liquidation price 100914.9364
+$ ott order sell BTC-USD 0.1 --at 2026-12-09T12:05 --yes
+preview (virtual crypto) at 2026-12-09T12:05:00 ET
+  sell 0.1 BTC-USD  market  GTC
+  est price 90490.00  notional 9049.00  fee 54.294
+  crypto cash 68090.3625
+order C4 filled: filled 0.1 at 90490.00, fee 54.294
+$ ott order cancel C3 --yes
+order C3 cancelled
+$ ott order cover BTC-PERP 0.2 --yes
+preview (virtual crypto) at 2026-12-09T16:00:00 ET
+  cover 0.2 BTC-PERP  market  GTC  5x
+  est price 89910.00  notional 17982.00  fee 8.991
+  crypto cash 77085.0685
+order C5 filled: filled 0.2 at 89910.00, fee 8.991
+  BTC-PERP -0.3 at 92490.00, 5x, margin 5554.929, liquidation price 100914.9364
+$ ott order list
+no stock or option orders
+  C1    buy           0.25 BTC-USD        market     1x GTC filled    filled 0.25 avg 90010.00
+  C2    short          0.5 BTC-PERP       market     5x GTC filled    filled 0.5 avg 92490.00
+  C3    buy            0.1 BTC-PERP       85000.00   5x GTC cancelled filled 0 avg 0.00  cancel requested
+  C4    sell           0.1 BTC-USD        market     1x GTC filled    filled 0.1 avg 90490.00
+  C5    cover          0.2 BTC-PERP       market     5x GTC filled    filled 0.2 avg 89910.00
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 100000.00  buying power 100000.00  equity 100000.00
+  realized 0.00  unrealized 0.00  fees 0.00
+  no open positions
+virtual crypto account, as of 2026-12-09T16:00:00 ET
+  cash 81295.3635  equity 101112.2925  margin held 5554.929
+  realized 564.00  unrealized 760.50  fees 221.4225  funding -9.215
+  symbol         kind                 qty          avg         mark   lev       margin    liq price   unrealized
+  BTC-USD        spot                0.15     90010.00     89900.00                                       -16.50
+  BTC-PERP       perpetual           -0.3     92490.00     89900.00    5x     5554.929  100914.9364       777.00
+$ ott journal 2026-12-09
+2026-12-09T03:00:00  crypto_funding symbol=BTC-PERP qty=-0.5 mark=92500 rate=0.0001 paid=-4.625 margin=9253.625 liquidation_price=100906.5909
+2026-12-09T11:00:00  crypto_funding symbol=BTC-PERP qty=-0.5 mark=91800 rate=0.0001 paid=-4.59 margin=9258.215 liquidation_price=100914.9364
+2026-12-09T12:05:00  crypto_order order_id=4 symbol=BTC-USD action=sell qty=0.1 limit=null leverage=1 tif=GTC tag=
+2026-12-09T12:05:00  crypto_accepted order_id=4
+2026-12-09T12:05:00  crypto_fill order_id=4 symbol=BTC-USD kind=spot action=sell qty=0.1 price=90490 notional=9049 fee=54.294 realized=48 cash=77085.0685 position=0.15
+2026-12-09T16:00:00  crypto_cancelled order_id=3 reason=cancel requested
+2026-12-09T16:00:00  crypto_order order_id=5 symbol=BTC-PERP action=cover qty=0.2 limit=null leverage=5 tif=GTC tag=
+2026-12-09T16:00:00  crypto_accepted order_id=5
+2026-12-09T16:00:00  crypto_fill order_id=5 symbol=BTC-PERP kind=perpetual action=cover qty=0.2 price=89910 leverage=5 fee=8.991 realized=516 margin=5554.929 liquidation_price=100914.9364 cash=81295.3635 position=-0.3

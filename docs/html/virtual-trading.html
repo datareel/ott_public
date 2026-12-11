@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual trading - OTT docs</title>
+<meta name="description" content="Trade stocks, shorts, crypto spot and perpetual futures in OTT&#x27;s virtual accounts - market and limit orders, option stops, margin, positions, the journal and your round trips - with no money at risk.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html" class="on" aria-current="page">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Trading</span><span>/</span><span aria-current="page">Virtual trading</span></nav><h1 class="docs-h1">Virtual trading</h1><p class="docs-lede">Trade stocks, shorts, crypto spot and perpetual futures in OTT&#x27;s virtual accounts - market and limit orders, option stops, margin, positions, the journal and your round trips - with no money at risk.</p><p>The virtual accounts let you practice with realistic fills and no money at risk. Orders fill against the quotes in
+your quote store: buys at the ask, sells at the bid, with size caps and fees. Stocks and options trade in one
+account; crypto trades in a second account of its own, the way a crypto exchange account is separate from a stock
+broker's.</p>
+<p><code>ott order</code> is always virtual. For a broker's paper or live account, use <code>ott broker</code> (<a href="brokers.html">Brokers</a>).
+Options, combos and option margin have their own page: <a href="options.html">Options</a>.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is for data analysis, not financial advice. The examples use synthetic test data, not market data.</p>
+</aside>
+<h2 id="how-the-virtual-account-works">How the virtual account works<a class="anchor" href="#how-the-virtual-account-works" title="Permanent link">#</a></h2>
+<p>The account is a <strong>replay</strong>, not a database you edit. OTT keeps two lists in <code>&lt;data&gt;/virtual/</code>: the orders you
+entered (<code>orders.csv</code>) and the cancels (<code>cancels.csv</code>). Every command that reads the account replays the quote store
+with those lists and rewrites the books (<code>journal.jsonl</code>). The same quotes and the same orders always give the same
+books, byte for byte.</p>
+<p>Three things follow from this:</p>
+<ul>
+<li><strong>The account stands at "now"</strong>: the later of the store's last quote and your last order. A real time feed or a
+  new import moves "now" forward, and working orders fill as the new quotes arrive.</li>
+<li><strong><code>--at TIME</code> places an order at an earlier moment.</strong> The replay then runs every later quote through it, so the
+  confirmation already tells you what happened next. The examples on this page use <code>--at</code> to show a whole trade in a
+  few lines. Orders keep time order: an order cannot be placed before your last one.</li>
+<li><strong>An order's number is its line in <code>orders.csv</code></strong>: <code>#1</code>, <code>#2</code>, ... for stocks and options, <code>C1</code>, <code>C2</code>, ... for
+  crypto.</li>
+</ul>
+<p>TIME is Eastern time (<code>2026-12-08T09:30</code>), UTC (<code>2026-12-08T14:30:00Z</code>), a date, or integer nanoseconds.</p>
+<h2 id="the-account">The account<a class="anchor" href="#the-account" title="Permanent link">#</a></h2>
+<p><code>ott account init</code> sets up both virtual accounts. You can run it before your first order; with no settings, the
+account is a <strong>cash</strong> account with $100,000, and the crypto account has $100,000 of its own.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cash N</code></td>
+<td>the stock and options account's starting cash</td>
+</tr>
+<tr>
+<td><code>--type cash|margin|portfolio</code></td>
+<td>a cash account, a Reg T margin account, or a portfolio margin account (see Margin, below)</td>
+</tr>
+<tr>
+<td><code>--per-contract P</code></td>
+<td>the fee per option contract (0.65 unless set)</td>
+</tr>
+<tr>
+<td><code>--per-share P</code></td>
+<td>the fee per share (0.00 unless set)</td>
+</tr>
+<tr>
+<td><code>--borrow-rate R</code></td>
+<td>the general annual borrow rate for short stock (0.03 = 3%)</td>
+</tr>
+<tr>
+<td><code>--crypto-cash N</code></td>
+<td>the crypto account's starting cash</td>
+</tr>
+<tr>
+<td><code>--reset</code></td>
+<td>moves both old accounts to <code>virtual/reset_&lt;date&gt;_&lt;time&gt;/</code> and starts over</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once an account has orders, <code>account init</code> refuses to change it unless you add <code>--reset</code>. The old orders and journal
+are moved aside, never deleted.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott account init --type margin --cash 50000 --reset</code></pre></div>
+<p><code>ott positions</code> (or plain <code>ott account</code>) shows the account: cash, buying power, equity, realized and unrealized P&amp;L,
+fees, and each open position marked to its last price. The <code>from</code> column says where a mark came from: <code>last</code> (the
+last print), <code>mid</code> (the middle of the bid and ask) or a model price. When the crypto account has orders, it follows.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Settings and books</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the settings (starting cash, type, fees, borrow rate)</td>
+<td><code>&lt;data&gt;/virtual/account.json</code></td>
+</tr>
+<tr>
+<td>stock and option orders, cancels, journal</td>
+<td><code>orders.csv</code>, <code>cancels.csv</code>, <code>journal.jsonl</code></td>
+</tr>
+<tr>
+<td>crypto orders, cancels, journal</td>
+<td><code>crypto_orders.csv</code>, <code>crypto_cancels.csv</code>, <code>crypto_journal.jsonl</code></td>
+</tr>
+<tr>
+<td>the borrow table</td>
+<td><code>&lt;data&gt;/borrow.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Never edit the journals by hand: the next command rebuilds them.</p>
+<h2 id="orders">Orders<a class="anchor" href="#orders" title="Permanent link">#</a></h2>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott order buy|sell|short|cover SYMBOL QTY [--limit P] [--stop P] [--tif DAY|GTC] [--tag T] [--at TIME] [--preview] [--yes]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Stocks</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>buy</code></td>
+<td>buy shares (buy to open; buy to cover when you are short, up to the short size)</td>
+<td>buy to open (BTO)</td>
+</tr>
+<tr>
+<td><code>sell</code></td>
+<td>sell shares you hold (sell to close), never more than the long position</td>
+<td>sell to close (STC)</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>sell short (STO); you must not be long; the short sale rules apply</td>
+<td>sell to open (STO)</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>buy to cover (BTC), never more than the short position</td>
+<td>buy to close (BTC)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shares and contracts are whole numbers. Coins can be fractions (see Crypto, below).</p>
+<h3 id="order-types">Order types<a class="anchor" href="#order-types" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>How you write it</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>market</td>
+<td>no price</td>
+<td>fills at once at the ask (buy) or the bid (sell)</td>
+</tr>
+<tr>
+<td>limit</td>
+<td><code>--limit P</code></td>
+<td>fills when the price reaches P or better; it can fill better than P</td>
+</tr>
+<tr>
+<td>stop</td>
+<td><code>--stop P</code></td>
+<td>options only (stocks and crypto: market or limit)</td>
+</tr>
+<tr>
+<td>stop limit</td>
+<td><code>--stop P --limit L</code></td>
+<td>options only; becomes a limit at L when the stop is touched</td>
+</tr>
+<tr>
+<td>combo</td>
+<td><code>ott order combo LEGS QTY --limit NET</code></td>
+<td>2 to 4 option legs that fill together (<a href="options.html">Options</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Time in force: <code>--tif DAY</code> (the default for stocks and options; the order ends at the 4:00 PM ET close) or
+<code>--tif GTC</code> (good until cancelled). Crypto orders are <code>GTC</code> (the default) or <code>IOC</code>.</p>
+<p><code>--tag T</code> labels an order with your setup or reason (<code>dip</code>, <code>breakout</code>, <code>earnings</code>). Tags carry into the journal and
+<code>ott trades</code> reports your net by tag, so you can see which setups work.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> The virtual account has no bracket, OCO or trailing stop orders, and no stop orders for stocks. Those are
+broker orders: <code>ott broker order ... --class bracket|oco</code> and <code>--trail-percent</code> (<a href="brokers.html">Brokers</a>). In the
+virtual account, plan the exit as a limit order, and watch a stock's stop level with a price alert
+(<code>ott alert add SYMBOL --below P</code>).</p>
+</aside>
+<h3 id="preview-and-confirm">Preview and confirm<a class="anchor" href="#preview-and-confirm" title="Permanent link">#</a></h3>
+<p>Every order is previewed first: the estimated price, the fees, the change in cash, and the buying power before and
+after. An order the engine would reject is not entered, and the preview says why. Then:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You add</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nothing</td>
+<td><code>ott</code> asks <code>[y/N]</code> on the terminal; with no terminal, nothing is entered (exit code 3)</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>the order is entered without asking</td>
+</tr>
+<tr>
+<td><code>--preview</code></td>
+<td>the preview only; nothing is entered</td>
+</tr>
+<tr>
+<td><code>--preview --json</code></td>
+<td>the preview as JSON (<code>ott_preview/1</code>), with the Greeks before and after and, for options, the payoff curve; the order ticket window reads this</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="list-change-and-cancel">List, change and cancel<a class="anchor" href="#list-change-and-cancel" title="Permanent link">#</a></h3>
+<p><code>ott order list</code> shows every order with its state (<code>accepted</code> = working, <code>filled</code>, <code>cancelled</code>, <code>rejected</code>, ...), the
+filled quantity, the average price and any reason. Add <code>--json</code> for <code>ott_orders/1</code>.</p>
+<p><code>ott order cancel ID</code> cancels a working order after asking (<code>--yes</code> skips the question); crypto IDs start with C
+(<code>ott order cancel C3</code>). A filled order cannot be cancelled.</p>
+<p>There is no "replace" for a virtual order: to change one, cancel it and enter a new one. The cancel and the new
+order both keep their place in time, so the replay is still exact.</p>
+<h3 id="example-a-stock-round-trip">Example: a stock round trip<a class="anchor" href="#example-a-stock-round-trip" title="Permanent link">#</a></h3>
+<p>A limit buy below the market that waits for its price, then a limit sell above it. The preview first shows what the
+order would do; the buy is GTC so it lives past the close. It fills at the next morning's open, which gapped below
+the limit (a limit can fill better than its price). The sell fills the day after.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/20-stock-round-trip.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t10l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t10w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t10l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott order buy SPY 20 --limit 575 --preview --at 2026-12-07T16:30
+ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+ott order list
+ott positions
+ott trades all</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t10w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott order buy SPY 20 --limit 575 --preview --at 2026-12-07T16:30
+ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+ott order list
+ott positions
+ott trades all
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott order buy SPY 20 --limit 575 --preview --at 2026-12-07T16:30
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  DAY
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -&gt; 88500.00
+$ ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  GTC
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -&gt; 88500.00
+order #1 filled: filled 20 at 573.5766
+$ ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+preview (virtual) at 2026-12-08T16:30:00 ET
+  STC 20 SPY  limit 600.00  GTC
+  est price -600.00  fees 0.00  cash change 12000.00
+  buying power 88528.468 -&gt; 100528.468
+order #2 filled: filled 20 at 603.2483
+$ ott order list
+  #1    BTO       20 SPY                    limit      GTC    filled          filled 20 avg 573.5766
+  #2    STC       20 SPY                    limit      GTC    filled          filled 20 avg 603.2483
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 100593.434  buying power 100593.434  equity 100593.434
+  realized 593.434  unrealized 0.00  fees 0.00
+  no open positions
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-08T09:30  SPY                    stock         long          20     573.58     603.25     $593.43     1537
+1 closed (1 won, 0 lost), 0 open; net $593.43, fees $0.00; win rate 100%, average win $593.43, average loss $0.00, profit factor n/a (no losing trip), worst drawdown $0.00</code></pre></div></div>
+<p>Read the output this way:</p>
+<ul>
+<li><code>est price 575.00</code> is the preview's estimate at the limit; the fill (<code>573.5766</code>) came later, at a better price.</li>
+<li><code>buying power 100000.00 -&gt; 88500.00</code>: a cash account's buying power is its cash less what working orders hold.</li>
+<li><code>ott trades</code> pairs the buy and the sell into one round trip (flat to flat) and nets it after fees.</li>
+</ul>
+<h2 id="short-selling">Short selling<a class="anchor" href="#short-selling" title="Permanent link">#</a></h2>
+<p>A short sale needs a <strong>margin account</strong> (<code>ott account init --type margin</code> or <code>--type portfolio</code>); a cash account
+refuses it. The engine holds Reg T's 150% for a short: the proceeds plus 50%, and checks maintenance at each close.</p>
+<h3 id="the-borrow-table">The borrow table<a class="anchor" href="#the-borrow-table" title="Permanent link">#</a></h3>
+<p>Before you can short, the shares must be borrowable. OTT keeps a borrow table in <code>&lt;data&gt;/borrow.csv</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>The order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>etb</code></td>
+<td>easy to borrow; pays the general rate (<code>--borrow-rate</code>, 3% a year unless set) or its own rate</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td><code>htb</code></td>
+<td>hard to borrow; pays its own rate (you must give one)</td>
+<td>needs <code>--locate</code>: your acknowledgement of the locate and the fee</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>no shares to borrow</td>
+<td>refused</td>
+</tr>
+</tbody>
+</table></div>
+<p>A symbol not in the table is <code>etb</code>.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott borrow                                  the table and the general rate
+ott borrow set GME htb --rate 0.35          hard to borrow at 35% a year
+ott borrow set XYZ none                     no shares to borrow
+ott borrow rm GME                           back to easy to borrow</code></pre></div>
+<p>A hard-to-borrow short without <code>--locate</code> is refused, with the fee in the message:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott order short SPY 10 --at 2026-12-08T10:00 --yes
+ott: SPY is hard to borrow (fee 30.00% a year): add --locate to confirm the locate and the fee</code></pre></div>
+<h3 id="the-borrow-fee">The borrow fee<a class="anchor" href="#the-borrow-fee" title="Permanent link">#</a></h3>
+<p>At each close, every short position held overnight pays |shares| x the close price x the annual rate x days / 360.
+A Friday close pays three days. Each charge is a <code>borrow_fee</code> line in the journal and a fee in the account. The replay
+charges the rates in the table now (the table keeps no history), so set a rate before you short.</p>
+<h3 id="ssr-rule-201">SSR (rule 201)<a class="anchor" href="#ssr-rule-201" title="Permanent link">#</a></h3>
+<p>When a stock prints 10% or more below the previous close, the short sale restriction holds for the rest of that day
+and all of the next trading day: no market short, and a short limit must be above the bid.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott order short XYZ 10 --yes
+ott: SSR (rule 201) triggered 2026-12-09T10:00:00 ET: 89 is 11.0% below the previous close 100: a short sale must be a limit above the bid</code></pre></div>
+<h3 id="example-a-located-short-and-its-cover">Example: a located short and its cover<a class="anchor" href="#example-a-located-short-and-its-cover" title="Permanent link">#</a></h3>
+<p>A margin account, a hard-to-borrow stock at 35% a year, a limit short with <code>--locate</code>, and a GTC limit to cover lower.
+The position is held over one close, so the journal shows one day of borrow fee.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/21-short-sale.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t11l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t11w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t11l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out xyz.csv --underlying XYZ --spot 25 --days 3 --seed 3 --vol 0.6 --strikes 25
+ott data import --csv xyz.csv
+ott account init --type margin
+ott borrow set XYZ htb --rate 0.35
+ott borrow
+ott order short XYZ 200 --limit 24.50 --at 2026-12-07T09:35 --locate --yes
+ott order cover XYZ 200 --limit 23.60 --tif GTC --at 2026-12-07T12:00 --yes
+ott journal 2026-12-07
+ott positions
+ott trades all</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t11w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out xyz.csv --underlying XYZ --spot 25 --days 3 --seed 3 --vol 0.6 --strikes 25
+ott data import --csv xyz.csv
+ott account init --type margin
+ott borrow set XYZ htb --rate 0.35
+ott borrow
+ott order short XYZ 200 --limit 24.50 --at 2026-12-07T09:35 --locate --yes
+ott order cover XYZ 200 --limit 23.60 --tif GTC --at 2026-12-07T12:00 --yes
+ott journal 2026-12-07
+ott positions
+ott trades all
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out xyz.csv --underlying XYZ --spot 25 --days 3 --seed 3 --vol 0.6 --strikes 25
+wrote 195 records to xyz.csv
+$ ott data import --csv xyz.csv
+imported 195 records into ~/ott_data/store (store now 195)
+$ ott account init --type margin
+virtual margin account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott borrow set XYZ htb --rate 0.35
+XYZ: htb at 35.00% a year
+$ ott borrow
+general (easy to borrow) rate 3.00% a year; symbols not listed are easy to borrow
+  XYZ      htb     35.00%
+$ ott order short XYZ 200 --limit 24.50 --at 2026-12-07T09:35 --locate --yes
+borrow: XYZ (hard to borrow, located), fee 35.00% a year on the short value, charged at each close
+preview (virtual) at 2026-12-07T09:35:00 ET
+  STO 200 XYZ  limit 24.50  DAY
+  est price -24.50  fees 0.00  cash change 4900.00
+  buying power 100000.00 -&gt; 97400.00
+order #1 filled: filled 200 at 24.9875
+$ ott order cover XYZ 200 --limit 23.60 --tif GTC --at 2026-12-07T12:00 --yes
+preview (virtual) at 2026-12-07T12:00:00 ET
+  BTC 200 XYZ  limit 23.60  GTC
+  est price 23.60  fees 0.00  cash change -4720.00
+  buying power 97605.50 -&gt; 100277.50
+order #2 filled: filled 200 at 23.5117
+$ ott journal 2026-12-07
+2026-12-07T09:35:00  order order_id=1 symbol=XYZ stock=true intent=STO side=sell type=limit limit=24.5 qty=200 tif=DAY tag= state=new
+2026-12-07T09:35:00  accepted order_id=1 reserved=2600
+2026-12-07T09:35:00  fill order_id=1 symbol=XYZ stock=true intent=STO qty=200 price=24.9875 fee=0 cash=4997.5 realized=0 bid=0 ask=0 last=25 multiplier=1 filled=200 remaining=0 state=filled position=-200
+2026-12-07T12:00:00  order order_id=2 symbol=XYZ stock=true intent=BTC side=buy type=limit limit=23.6 qty=200 tif=GTC tag= state=new
+2026-12-07T12:00:00  accepted order_id=2 reserved=0
+2026-12-07T16:00:01  borrow_fee symbol=XYZ shares=200 price=23.81 annual_rate=0.35 days=1 fee=4.6297 cash=-4.6297
+$ ott positions
+virtual margin account, as of 2026-12-09T16:00:00 ET
+  cash 100290.5303  buying power 100290.5303  equity 100290.5303
+  realized 295.16  unrealized 0.00  fees 4.6297
+  no open positions
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-07T09:35  XYZ                    stock         short        200      24.99      23.51     $295.16     1435
+1 closed (1 won, 0 lost), 0 open; net $295.16, fees $0.00; win rate 100%, average win $295.16, average loss $0.00, profit factor n/a (no losing trip), worst drawdown $0.00</code></pre></div></div>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> The borrow fee is an account fee: it lowers the account's cash and shows under <code>fees</code> in
+<code>ott positions</code>, but <code>ott trades</code> nets a round trip on its fills, so the trip's net does not include it.</p>
+</aside>
+<h2 id="crypto-spot-and-futures">Crypto: spot and futures<a class="anchor" href="#crypto-spot-and-futures" title="Permanent link">#</a></h2>
+<p>The virtual crypto account has its own cash (<code>--crypto-cash</code>, $100,000 unless set) and its own order numbers (<code>C1</code>,
+<code>C2</code>, ...). It is a replay of the store's crypto quotes with <code>crypto_orders.csv</code>, like the stock account.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>What it trades</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BTC-USD</code></td>
+<td>spot: fractional coins to 8 decimals (<code>0.25</code>, <code>0.00012345</code>); a buy needs the cash, a sell needs the coins; no spot short (trade the future)</td>
+</tr>
+<tr>
+<td><code>BTC-PERP</code></td>
+<td>the perpetual future: long (<code>buy</code>, reduce with <code>sell</code>) or short (<code>short</code>, reduce with <code>cover</code>), with <code>--leverage N</code> from 1 to 20</td>
+</tr>
+<tr>
+<td><code>BTC-20261226</code></td>
+<td>a dated future: cash settled at the mark at 4:00 PM ET on that date</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="fills-and-fees">Fills and fees<a class="anchor" href="#fills-and-fees" title="Permanent link">#</a></h3>
+<ul>
+<li>A market buy fills at the ask and a sell at the bid (with no quote: the last print plus or minus the larger of 0.01
+  and 0.05%). A limit fills when the ask (buy) or the bid (sell) reaches it.</li>
+<li>Spot fees: 0.6% taker (filled at entry), 0.4% maker (a resting limit filled later). Futures: 0.05%.</li>
+<li><code>--tif GTC</code> (the default) or <code>--tif IOC</code> (a limit that does not fill at once is cancelled).</li>
+<li>A future's mark is its own print in the store, else its coin's spot pair (<code>BTC-PERP</code> and <code>BTC-20261226</code> follow
+  <code>BTC-USD</code>).</li>
+</ul>
+<h3 id="leverage-margin-and-liquidation">Leverage, margin and liquidation<a class="anchor" href="#leverage-margin-and-liquidation" title="Permanent link">#</a></h3>
+<p>Futures use isolated margin, one position at a time:</p>
+<ul>
+<li><strong>Initial margin</strong> = notional / leverage, taken from cash into the position.</li>
+<li><strong>Maintenance rate</strong> = 0.5 / leverage.</li>
+<li><strong>Liquidation price</strong>: long (entry x qty - margin) / (qty x (1 - m)); short (entry x qty + margin) / (qty x (1 + m)).
+  When the mark reaches it, the position closes there and the margin left is the liquidation fee.</li>
+<li><strong>Funding</strong>: perpetuals pay every 8 hours (00:00, 08:00 and 16:00 UTC), qty x mark x 0.01%, from the position's
+  margin. When the rate is positive, longs pay shorts. Funding moves the liquidation price.</li>
+<li>Adding to a future keeps its leverage; an order at another leverage is refused. Leave <code>--leverage</code> off to add or
+  reduce at the position's leverage.</li>
+</ul>
+<h3 id="example-spot-a-perpetual-short-a-cancel-and-funding">Example: spot, a perpetual short, a cancel and funding<a class="anchor" href="#example-spot-a-perpetual-short-a-cancel-and-funding" title="Permanent link">#</a></h3>
+<p>The first line writes six hand-made BTC-USD quotes to a CSV (the quote store's format; see
+<a href="market-data.html">Market data</a>). Then: buy a quarter coin, open a 5x perpetual short, rest a limit buy far below the
+market and cancel it, sell part of the spot, and cover part of the short.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/22-crypto-perp.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t12l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t12w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t12l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>printf &#x27;%s\n&#x27; time,kind,symbol,bid,ask,last,bid_size,ask_size,volume,open_interest 2026-12-08T09:00:00,U,BTC-USD,89990,90010,90000,,,, 2026-12-08T15:00:00,U,BTC-USD,90990,91010,91000,,,, 2026-12-08T21:00:00,U,BTC-USD,92490,92510,92500,,,, 2026-12-09T06:00:00,U,BTC-USD,91790,91810,91800,,,, 2026-12-09T12:00:00,U,BTC-USD,90490,90510,90500,,,, 2026-12-09T16:00:00,U,BTC-USD,89890,89910,89900,,,, &gt; btc.csv
+ott data import --csv btc.csv
+ott quote BTC-USD
+ott order buy BTC-USD 0.25 --at 2026-12-08T09:05 --yes
+ott order short BTC-PERP 0.5 --leverage 5 --at 2026-12-08T21:05 --yes
+ott order buy BTC-PERP 0.1 --limit 85000 --at 2026-12-08T21:06 --yes
+ott order sell BTC-USD 0.1 --at 2026-12-09T12:05 --yes
+ott order cancel C3 --yes
+ott order cover BTC-PERP 0.2 --yes
+ott order list
+ott positions
+ott journal 2026-12-09</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t12w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Set-Content -Path btc.csv -Value &#x27;time,kind,symbol,bid,ask,last,bid_size,ask_size,volume,open_interest&#x27;,&#x27;2026-12-08T09:00:00,U,BTC-USD,89990,90010,90000,,,,&#x27;,&#x27;2026-12-08T15:00:00,U,BTC-USD,90990,91010,91000,,,,&#x27;,&#x27;2026-12-08T21:00:00,U,BTC-USD,92490,92510,92500,,,,&#x27;,&#x27;2026-12-09T06:00:00,U,BTC-USD,91790,91810,91800,,,,&#x27;,&#x27;2026-12-09T12:00:00,U,BTC-USD,90490,90510,90500,,,,&#x27;,&#x27;2026-12-09T16:00:00,U,BTC-USD,89890,89910,89900,,,,&#x27;
+ott data import --csv btc.csv
+ott quote BTC-USD
+ott order buy BTC-USD 0.25 --at 2026-12-08T09:05 --yes
+ott order short BTC-PERP 0.5 --leverage 5 --at 2026-12-08T21:05 --yes
+ott order buy BTC-PERP 0.1 --limit 85000 --at 2026-12-08T21:06 --yes
+ott order sell BTC-USD 0.1 --at 2026-12-09T12:05 --yes
+ott order cancel C3 --yes
+ott order cover BTC-PERP 0.2 --yes
+ott order list
+ott positions
+ott journal 2026-12-09
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ printf &#x27;%s\n&#x27; time,kind,symbol,bid,ask,last,bid_size,ask_size,volume,open_interest 2026-12-08T09:00:00,U,BTC-USD,89990,90010,90000,,,, 2026-12-08T15:00:00,U,BTC-USD,90990,91010,91000,,,, 2026-12-08T21:00:00,U,BTC-USD,92490,92510,92500,,,, 2026-12-09T06:00:00,U,BTC-USD,91790,91810,91800,,,, 2026-12-09T12:00:00,U,BTC-USD,90490,90510,90500,,,, 2026-12-09T16:00:00,U,BTC-USD,89890,89910,89900,,,, &gt; btc.csv
+$ ott data import --csv btc.csv
+imported 6 records into ~/ott_data/store (store now 6)
+$ ott quote BTC-USD
+2026-12-09T16:00:00  BTC-USD  last 89900.00  bid 89890.00  ask 89910.00
+$ ott order buy BTC-USD 0.25 --at 2026-12-08T09:05 --yes
+preview (virtual crypto) at 2026-12-08T09:05:00 ET
+  buy 0.25 BTC-USD  market  GTC
+  est price 90010.00  notional 22502.50  fee 135.015
+  crypto cash 100000.00
+order C1 filled: filled 0.25 at 90010.00, fee 135.015
+$ ott order short BTC-PERP 0.5 --leverage 5 --at 2026-12-08T21:05 --yes
+preview (virtual crypto) at 2026-12-08T21:05:00 ET
+  short 0.5 BTC-PERP  market  GTC  5x
+  est price 92490.00  notional 46245.00  fee 23.1225  initial margin 9249.00
+  crypto cash 77362.485
+order C2 filled: filled 0.5 at 92490.00, fee 23.1225
+  BTC-PERP -0.5 at 92490.00, 5x, margin 9258.215, liquidation price 100914.9364
+$ ott order buy BTC-PERP 0.1 --limit 85000 --at 2026-12-08T21:06 --yes
+preview (virtual crypto) at 2026-12-08T21:06:00 ET
+  buy 0.1 BTC-PERP  limit 85000.00  GTC  5x
+  est price 85000.00  notional 8500.00  fee 4.25
+  crypto cash 68090.3625
+order C3 accepted
+  BTC-PERP -0.5 at 92490.00, 5x, margin 9258.215, liquidation price 100914.9364
+$ ott order sell BTC-USD 0.1 --at 2026-12-09T12:05 --yes
+preview (virtual crypto) at 2026-12-09T12:05:00 ET
+  sell 0.1 BTC-USD  market  GTC
+  est price 90490.00  notional 9049.00  fee 54.294
+  crypto cash 68090.3625
+order C4 filled: filled 0.1 at 90490.00, fee 54.294
+$ ott order cancel C3 --yes
+order C3 cancelled
+$ ott order cover BTC-PERP 0.2 --yes
+preview (virtual crypto) at 2026-12-09T16:00:00 ET
+  cover 0.2 BTC-PERP  market  GTC  5x
+  est price 89910.00  notional 17982.00  fee 8.991
+  crypto cash 77085.0685
+order C5 filled: filled 0.2 at 89910.00, fee 8.991
+  BTC-PERP -0.3 at 92490.00, 5x, margin 5554.929, liquidation price 100914.9364
+$ ott order list
+no stock or option orders
+  C1    buy           0.25 BTC-USD        market     1x GTC filled    filled 0.25 avg 90010.00
+  C2    short          0.5 BTC-PERP       market     5x GTC filled    filled 0.5 avg 92490.00
+  C3    buy            0.1 BTC-PERP       85000.00   5x GTC cancelled filled 0 avg 0.00  cancel requested
+  C4    sell           0.1 BTC-USD        market     1x GTC filled    filled 0.1 avg 90490.00
+  C5    cover          0.2 BTC-PERP       market     5x GTC filled    filled 0.2 avg 89910.00
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 100000.00  buying power 100000.00  equity 100000.00
+  realized 0.00  unrealized 0.00  fees 0.00
+  no open positions
+virtual crypto account, as of 2026-12-09T16:00:00 ET
+  cash 81295.3635  equity 101112.2925  margin held 5554.929
+  realized 564.00  unrealized 760.50  fees 221.4225  funding -9.215
+  symbol         kind                 qty          avg         mark   lev       margin    liq price   unrealized
+  BTC-USD        spot                0.15     90010.00     89900.00                                       -16.50
+  BTC-PERP       perpetual           -0.3     92490.00     89900.00    5x     5554.929  100914.9364       777.00
+$ ott journal 2026-12-09
+2026-12-09T03:00:00  crypto_funding symbol=BTC-PERP qty=-0.5 mark=92500 rate=0.0001 paid=-4.625 margin=9253.625 liquidation_price=100906.5909
+2026-12-09T11:00:00  crypto_funding symbol=BTC-PERP qty=-0.5 mark=91800 rate=0.0001 paid=-4.59 margin=9258.215 liquidation_price=100914.9364
+2026-12-09T12:05:00  crypto_order order_id=4 symbol=BTC-USD action=sell qty=0.1 limit=null leverage=1 tif=GTC tag=
+2026-12-09T12:05:00  crypto_accepted order_id=4
+2026-12-09T12:05:00  crypto_fill order_id=4 symbol=BTC-USD kind=spot action=sell qty=0.1 price=90490 notional=9049 fee=54.294 realized=48 cash=77085.0685 position=0.15
+2026-12-09T16:00:00  crypto_cancelled order_id=3 reason=cancel requested
+2026-12-09T16:00:00  crypto_order order_id=5 symbol=BTC-PERP action=cover qty=0.2 limit=null leverage=5 tif=GTC tag=
+2026-12-09T16:00:00  crypto_accepted order_id=5
+2026-12-09T16:00:00  crypto_fill order_id=5 symbol=BTC-PERP kind=perpetual action=cover qty=0.2 price=89910 leverage=5 fee=8.991 realized=516 margin=5554.929 liquidation_price=100914.9364 cash=81295.3635 position=-0.3</code></pre></div></div>
+<p>What to look for:</p>
+<ul>
+<li>The perp short reports its margin and <strong>liquidation price</strong> after each fill, as of now (the replay has already
+  run to the last quote): the margin was 9,249.00 at entry (46,245 / 5) and is 9,258.215 after two funding payments
+  received.</li>
+<li>The journal's <code>crypto_funding</code> lines: <code>paid=-4.625</code> means the short <strong>received</strong> 4.625 (BTC's rate was positive,
+  so longs paid shorts). In <code>ott positions</code>, <code>funding -9.215</code> is the net paid, so a negative number is money in.</li>
+<li><code>realized 564.00</code> is the spot sale's 48.00 plus the partial cover's 516.00; the fees are counted separately.</li>
+</ul>
+<h2 id="margin-cash-reg-t-and-portfolio-margin">Margin: cash, Reg T and portfolio margin<a class="anchor" href="#margin-cash-reg-t-and-portfolio-margin" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Account</th>
+<th><code>--type</code></th>
+<th>What it allows</th>
+<th>Buying power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cash</td>
+<td><code>cash</code></td>
+<td>long stock, long options, covered calls, cash-secured puts</td>
+<td>the cash, less what working orders hold</td>
+</tr>
+<tr>
+<td>Reg T margin</td>
+<td><code>margin</code></td>
+<td>short stock, naked options, spreads and combos with short legs</td>
+<td>50% initial on stock; Reg T's option rules; maintenance checked at each close</td>
+</tr>
+<tr>
+<td>Portfolio margin</td>
+<td><code>portfolio</code></td>
+<td>the same as margin</td>
+<td>a risk-based requirement per underlying (below)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Portfolio margin</strong> works out, for each underlying, the largest loss of its shares and options together across a
+range of moves: -15% to +15% in 3% steps for a stock or a narrow index, -8% to +6% in 2% steps for a broad-based
+index (SPX, NDX, RUT and the like). Each option is valued with Black-Scholes at the implied volatility of its mark,
+with at least $37.50 a contract. This is the method of the OCC's TIMS that brokers start from; a real broker adds its
+own house rules, so OTT's figure is an estimate for practice. A hedged book needs far less than Reg T, and a naked
+position about its 15% move.</p>
+<p>The same orders, each previewed on its own in a fresh $100,000 account (synthetic SPY at 586.48; the buying power
+each one uses):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Cash</th>
+<th>Reg T margin</th>
+<th>Portfolio margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>buy 100 SPY (about $58,677)</td>
+<td>58,677.32</td>
+<td>29,353.32</td>
+<td>8,826.52</td>
+</tr>
+<tr>
+<td>short 100 SPY</td>
+<td>refused (short stock needs a margin account)</td>
+<td>29,353.32</td>
+<td>8,826.52</td>
+</tr>
+<tr>
+<td>short 1 SPY 590 put (cash-secured in a cash account)</td>
+<td>57,767.65</td>
+<td>13,013.25</td>
+<td>7,858.81</td>
+</tr>
+<tr>
+<td>short 1 SPY 610 call, no stock</td>
+<td>refused (naked short call)</td>
+<td>9,715.25</td>
+<td>6,198.85</td>
+</tr>
+<tr>
+<td>600/590 put credit spread</td>
+<td>refused (short legs need a margin account)</td>
+<td>2,321.80</td>
+<td>1,701.22</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="example-a-protective-put-in-a-portfolio-margin-account">Example: a protective put in a portfolio margin account<a class="anchor" href="#example-a-protective-put-in-a-portfolio-margin-account" title="Permanent link">#</a></h3>
+<p>100 shares use 8,826.52 of buying power. A protective put caps the loss, so the requirement drops: buying the put
+<strong>raises</strong> buying power, from 91,173.48 to 97,722.99, even though it costs 1,283.65.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/24-portfolio-margin.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t13l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t13w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t13l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --type portfolio
+ott order buy SPY 100 --yes
+ott order buy SPY261218P00590000 1 --preview
+ott order buy SPY261218P00590000 1 --yes
+ott positions</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t13w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --type portfolio
+ott order buy SPY 100 --yes
+ott order buy SPY261218P00590000 1 --preview
+ott order buy SPY261218P00590000 1 --yes
+ott positions
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott account init --type portfolio
+virtual portfolio account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott order buy SPY 100 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 100 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -58677.32
+  buying power 100000.00 -&gt; 91173.48
+order #1 filled: filled 100 at 586.7732
+$ ott order buy SPY261218P00590000 1 --preview
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 1 SPY261218P00590000  market  DAY
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price 12.83  fees 0.65  cash change -1283.65
+  buying power 91173.48 -&gt; 97722.9862
+$ ott order buy SPY261218P00590000 1 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 1 SPY261218P00590000  market  DAY
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price 12.83  fees 0.65  cash change -1283.65
+  buying power 91173.48 -&gt; 97722.9862
+order #2 filled: filled 1 at 12.83
+$ ott positions
+virtual portfolio account, as of 2026-12-09T16:00:00 ET
+  cash 40039.03  buying power 97722.9862  equity 99945.03
+  realized 0.00  unrealized -54.32  fees 0.65
+  instrument                      qty        basis         mark from            value   unrealized
+  O:SPY261218P00590000              1      1283.00        12.58 mid           1258.00       -25.00
+  S:SPY                           100     58677.32       586.48 last         58648.00       -29.32</code></pre></div></div>
+<h2 id="the-journal">The journal<a class="anchor" href="#the-journal" title="Permanent link">#</a></h2>
+<p><code>ott journal</code> shows the books for a day: orders, accepts, fills, cancels, settlements, borrow fees and, merged in time
+order, the crypto journal's events (named <code>crypto_...</code>) and your notes.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott journal                        today
+ott journal 2026-12-09             one day
+ott journal all                    every day
+ott journal all --events all       also the snapshots and end-of-day lines
+ott journal all --json             ott_journal/1</code></pre></div>
+<p>Each fill line has the order, symbol, intent, quantity, price, fee, cash change, realized P&amp;L, the bid / ask / last
+at the fill, and the position after it.</p>
+<h3 id="notes-lessons-and-loss-reviews">Notes, lessons and loss reviews<a class="anchor" href="#notes-lessons-and-loss-reviews" title="Permanent link">#</a></h3>
+<p>Write down why you took a trade and what you learned. Notes live in <code>&lt;data&gt;/review/notes.jsonl</code>, and the journal, its
+export and the day replay show them.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott journal note &quot;waited for the 5 minute close, good entry&quot; --symbol SPY
+ott journal note &quot;took the gap too early&quot; --kind lesson --symbol SPY
+ott journal note &quot;stop was too tight for the ATR&quot; --kind loss_review --at 2026-12-09T15:30
+ott journal note &quot;NVDA broke out without me&quot; --kind missed --symbol NVDA</code></pre></div>
+<p>Kinds: <code>note</code> (the default), <code>lesson</code>, <code>loss_review</code>, <code>missed</code>. <code>--at</code> sets the note's time (Eastern); without it,
+the note is stamped now.</p>
+<h3 id="export">Export<a class="anchor" href="#export" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott journal export all --csv journal.csv          time, event, symbol, intent, qty, price, fee, realized, order_id, tag, kind, text
+ott journal export 2026-12-09 --csv day.csv</code></pre></div>
+<h2 id="your-round-trips-ott-trades">Your round trips: <code>ott trades</code><a class="anchor" href="#your-round-trips-ott-trades" title="Permanent link">#</a></h2>
+<p><code>ott trades</code> turns the fills into <strong>round trips</strong>: a position from flat to flat, netted after every fee. Then it
+works out what is working:</p>
+<ul>
+<li>each trip: when it opened, the symbol, its kind (stock, option, crypto_spot, crypto_future), long or short, size,
+  entry, exit, net and minutes held (<code>open</code> when it is still on)</li>
+<li>the totals: closed trips (won and lost), open trips, net, fees, win rate, average win, average loss, profit factor
+  (gross wins / gross losses) and the worst drawdown</li>
+<li>with <code>--json</code> (<code>ott_trades/1</code>): also the net by day, symbol, instrument, direction, hour and tag</li>
+</ul>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott trades                 today
+ott trades all             every day (a trip that opened earlier still counts on the day it closes)
+ott trades 2026-12-09
+ott trades all --json
+ott trades export all --csv trips.csv</code></pre></div>
+<p>The CSV has one row per trip: <code>opened, closed, symbol, kind, direction, tag, size, entry, exit, gross, fees, net,
+fills, minutes, open</code>.</p>
+<h3 id="example-two-tagged-trades-a-loss-review-and-the-report">Example: two tagged trades, a loss review and the report<a class="anchor" href="#example-two-tagged-trades-a-loss-review-and-the-report" title="Permanent link">#</a></h3>
+<p>A <code>dip</code> trade that worked, a late <code>breakout</code> that did not, a loss review note, then the day's journal, the round trips
+and both exports.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/23-journal-trades.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t14l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t14w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t14l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+ott order buy SPY 10 --tag breakout --at 2026-12-09T11:45 --yes
+ott order sell SPY 10 --tag breakout --at 2026-12-09T15:55 --yes
+ott journal note &quot;bought the breakout late, after the move&quot; --kind loss_review --symbol SPY --at 2026-12-09T16:05
+ott journal 2026-12-09
+ott trades all
+ott trades export all --csv trips.csv
+ott journal export all --csv journal.csv</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t14w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+ott order buy SPY 10 --tag breakout --at 2026-12-09T11:45 --yes
+ott order sell SPY 10 --tag breakout --at 2026-12-09T15:55 --yes
+ott journal note &quot;bought the breakout late, after the move&quot; --kind loss_review --symbol SPY --at 2026-12-09T16:05
+ott journal 2026-12-09
+ott trades all
+ott trades export all --csv trips.csv
+ott journal export all --csv journal.csv
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  GTC
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -&gt; 88500.00
+order #1 filled: filled 20 at 573.5766
+$ ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+preview (virtual) at 2026-12-08T16:30:00 ET
+  STC 20 SPY  limit 600.00  GTC
+  est price -600.00  fees 0.00  cash change 12000.00
+  buying power 88528.468 -&gt; 100528.468
+order #2 filled: filled 20 at 603.2483
+$ ott order buy SPY 10 --tag breakout --at 2026-12-09T11:45 --yes
+preview (virtual) at 2026-12-09T11:45:00 ET
+  BTO 10 SPY  market  DAY
+  est price 603.7217  fees 0.00  cash change -6037.217
+  buying power 100593.434 -&gt; 94556.217
+order #3 filled: filled 10 at 603.7217
+$ ott order sell SPY 10 --tag breakout --at 2026-12-09T15:55 --yes
+preview (virtual) at 2026-12-09T15:55:00 ET
+  STC 10 SPY  market  DAY
+  est price -589.745  fees 0.00  cash change 5897.45
+  buying power 94556.217 -&gt; 100453.667
+order #4 filled: filled 10 at 589.745
+$ ott journal note &quot;bought the breakout late, after the move&quot; --kind loss_review --symbol SPY --at 2026-12-09T16:05
+noted (loss_review) at 2026-12-09T16:05:00
+$ ott journal 2026-12-09
+2026-12-09T11:07:00  fill order_id=2 symbol=SPY stock=true intent=STC qty=20 price=603.2483 fee=0 cash=12064.966 realized=593.434 bid=0 ask=0 last=603.55 multiplier=1 filled=20 remaining=0 state=filled position=0
+2026-12-09T11:45:00  order order_id=3 symbol=SPY stock=true intent=BTO side=buy type=market limit=null qty=10 tif=DAY tag=breakout state=new
+2026-12-09T11:45:00  accepted order_id=3 reserved=6037.217
+2026-12-09T11:45:00  fill order_id=3 symbol=SPY stock=true intent=BTO qty=10 price=603.7217 fee=0 cash=-6037.217 realized=0 bid=0 ask=0 last=603.42 multiplier=1 filled=10 remaining=0 state=filled position=10
+2026-12-09T15:55:00  order order_id=4 symbol=SPY stock=true intent=STC side=sell type=market limit=null qty=10 tif=DAY tag=breakout state=new
+2026-12-09T15:55:00  accepted order_id=4 reserved=0
+2026-12-09T15:55:00  fill order_id=4 symbol=SPY stock=true intent=STC qty=10 price=589.745 fee=0 cash=5897.45 realized=-139.767 bid=0 ask=0 last=590.04 multiplier=1 filled=10 remaining=0 state=filled position=0
+2026-12-09T16:05:00  note kind=loss_review symbol=SPY text=bought the breakout late, after the move
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-08T09:30  SPY                    stock         long          20     573.58     603.25     $593.43     1537
+2026-12-09T11:45  SPY                    stock         long          10     603.72     589.75    -$139.77      250
+2 closed (1 won, 1 lost), 0 open; net $453.67, fees $0.00; win rate 50%, average win $593.43, average loss -$139.77, profit factor 4.25, worst drawdown $139.77
+$ ott trades export all --csv trips.csv
+wrote 2 round trips to trips.csv
+$ ott journal export all --csv journal.csv
+wrote 13 journal entries to journal.csv</code></pre></div></div>
+<p>With one win of 593.43 and one loss of 139.77, the profit factor is 593.43 / 139.77 = 4.25 and the worst drawdown is
+the one loss. Note the journal for 2026-12-09 starts with the sell of the <code>dip</code> trade: that order was entered the day
+before and filled on this day.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> With no losing trip yet, the profit factor prints as <code>n/a (no losing trip)</code>: there is nothing to divide
+by. Read it once you have both wins and losses.</p>
+</aside>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"order not entered"</strong>: the preview found a problem (buying power, a sell larger than the position, a short in a
+  cash account, a naked call in a cash account). The message says which; nothing was written.</li>
+<li><strong>Exit code 3</strong>: you ran an order with no terminal and without <code>--yes</code>, so it was not confirmed.</li>
+<li><strong>"--at is before the last order"</strong>: orders keep time order. Use a later <code>--at</code>, or <code>ott account init --reset</code> to
+  start over.</li>
+<li><strong>A DAY order placed after the close</strong> expires at once (<code>day order expired at the close</code>). Use <code>--tif GTC</code> for an
+  order meant for the next day.</li>
+<li><strong>A sell that is larger than the position is refused.</strong> To go from long to short, sell to flat, then <code>short</code>.</li>
+<li><strong><code>--mode paper</code> or <code>--mode live</code> on <code>ott order</code> is refused</strong>: <code>ott order</code> is virtual only. Paper and live orders
+  go through <code>ott broker order</code> (<a href="brokers.html">Brokers</a>).</li>
+<li><strong>The account changes after an import.</strong> New quotes can fill working orders; that is the replay doing its job.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>Option chains, combos and spreads: <a href="options.html">Options</a>.</li>
+<li>Paper trading at Alpaca and the live switches: <a href="brokers.html">Brokers</a>.</li>
+<li>The order ticket and positions windows: <a href="windows.html">The windows</a>.</li>
+<li>Labels, the scoreboard and the day replay: <a href="review.html">Review</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="feeds.html"><small>Previous</small>Real time feeds</a><a class="next" href="options.html"><small>Next</small>Options</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#how-the-virtual-account-works">How the virtual account works</a></li><li><a href="#the-account">The account</a></li><li><a href="#orders">Orders</a><ul><li><a href="#order-types">Order types</a></li><li><a href="#preview-and-confirm">Preview and confirm</a></li><li><a href="#list-change-and-cancel">List, change and cancel</a></li><li><a href="#example-a-stock-round-trip">Example: a stock round trip</a></li></ul></li><li><a href="#short-selling">Short selling</a><ul><li><a href="#the-borrow-table">The borrow table</a></li><li><a href="#the-borrow-fee">The borrow fee</a></li><li><a href="#ssr-rule-201">SSR (rule 201)</a></li><li><a href="#example-a-located-short-and-its-cover">Example: a located short and its cover</a></li></ul></li><li><a href="#crypto-spot-and-futures">Crypto: spot and futures</a><ul><li><a href="#fills-and-fees">Fills and fees</a></li><li><a href="#leverage-margin-and-liquidation">Leverage, margin and liquidation</a></li><li><a href="#example-spot-a-perpetual-short-a-cancel-and-funding">Example: spot, a perpetual short, a cancel and funding</a></li></ul></li><li><a href="#margin-cash-reg-t-and-portfolio-margin">Margin: cash, Reg T and portfolio margin</a><ul><li><a href="#example-a-protective-put-in-a-portfolio-margin-account">Example: a protective put in a portfolio margin account</a></li></ul></li><li><a href="#the-journal">The journal</a><ul><li><a href="#notes-lessons-and-loss-reviews">Notes, lessons and loss reviews</a></li><li><a href="#export">Export</a></li></ul></li><li><a href="#your-round-trips-ott-trades">Your round trips: ott trades</a><ul><li><a href="#example-two-tagged-trades-a-loss-review-and-the-report">Example: two tagged trades, a loss review and the report</a></li></ul></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to syn.csv
+$ ott data import --csv syn.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott alert add SPY --above 605
+alert #1: SPY above 605.00
+$ ott alert add SPY --below 590
+alert #2: SPY below 590.00
+$ ott alert check --at 2026-12-09T16:00
+1 alert(s) fired at 2026-12-09T16:00:00 ET
+  #2   SPY                    below       590.00  fired  set 2026-12-09T14:28:19, fired 2026-12-09T16:00:00 at 586.48
+$ ott alert list
+  #1   SPY                    above       605.00  active set 2026-12-09T14:28:19
+  #2   SPY                    below       590.00  fired  set 2026-12-09T14:28:19, fired 2026-12-09T16:00:00 at 586.48
+$ ott alert rm 1
+removed alert #1
+$ ott watchlist add SPY NVDA BTC-USD
+default: 3 symbol(s)
+$ ott watchlist add AMD MU --list chips
+chips: 2 symbol(s)
+$ ott watchlist lists
+default  (3)  ~/ott_data/watchlist.txt
+chips  (2)  ~/ott_data/watchlists/chips.txt
+$ ott watchlist --list chips
+chips (~/ott_data/watchlists/chips.txt): 2 symbol(s)
+  AMD
+  MU
+$ ott order buy SPY261211C00600000 2 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 2 SPY261211C00600000  market  DAY
+  leg BTO 2 SPY261211C00600000  est 1.09  (bid 1.04 / ask 1.09)
+  est price 1.09  fees 1.30  cash change -219.30
+  buying power 100000.00 -> 99780.70
+order #1 filled: filled 2 at 1.09
+$ ott watch positions
+[normal] SPY261211C00600000 expires 2026-12-11 -- long option: sell it before the close or it expires (worthless if out of the money)  [ott positions]

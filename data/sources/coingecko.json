@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.coingecko.com/api/v3",
+  "caps": [
+    "crypto_markets"
+  ],
+  "docs": "https://docs.coingecko.com/v3.0.1/reference/coins-markets",
+  "enabled": true,
+  "key": "coingecko",
+  "kind": "free",
+  "limits": "no key: about 5 to 15 calls a minute; a free demo key (ott keys set coingecko): 30 a minute, 10,000 a month",
+  "min_interval_ms": 4000,
+  "name": "coingecko",
+  "retries": 3,
+  "terms": "CoinGecko API terms: attribution to CoinGecko required on the free plans",
+  "timeout_s": 30,
+  "title": "CoinGecko coin markets (price, 24 h change, volume, market cap, ATH)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

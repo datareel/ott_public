@@ -1,0 +1,41 @@
+$ ott data synth --out xyz.csv --underlying XYZ --spot 25 --days 3 --seed 3 --vol 0.6 --strikes 25
+wrote 195 records to xyz.csv
+$ ott data import --csv xyz.csv
+imported 195 records into ~/ott_data/store (store now 195)
+$ ott account init --type margin
+virtual margin account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott borrow set XYZ htb --rate 0.35
+XYZ: htb at 35.00% a year
+$ ott borrow
+general (easy to borrow) rate 3.00% a year; symbols not listed are easy to borrow
+  XYZ      htb     35.00%
+$ ott order short XYZ 200 --limit 24.50 --at 2026-12-07T09:35 --locate --yes
+borrow: XYZ (hard to borrow, located), fee 35.00% a year on the short value, charged at each close
+preview (virtual) at 2026-12-07T09:35:00 ET
+  STO 200 XYZ  limit 24.50  DAY
+  est price -24.50  fees 0.00  cash change 4900.00
+  buying power 100000.00 -> 97400.00
+order #1 filled: filled 200 at 24.9875
+$ ott order cover XYZ 200 --limit 23.60 --tif GTC --at 2026-12-07T12:00 --yes
+preview (virtual) at 2026-12-07T12:00:00 ET
+  BTC 200 XYZ  limit 23.60  GTC
+  est price 23.60  fees 0.00  cash change -4720.00
+  buying power 97605.50 -> 100277.50
+order #2 filled: filled 200 at 23.5117
+$ ott journal 2026-12-07
+2026-12-07T09:35:00  order order_id=1 symbol=XYZ stock=true intent=STO side=sell type=limit limit=24.5 qty=200 tif=DAY tag= state=new
+2026-12-07T09:35:00  accepted order_id=1 reserved=2600
+2026-12-07T09:35:00  fill order_id=1 symbol=XYZ stock=true intent=STO qty=200 price=24.9875 fee=0 cash=4997.5 realized=0 bid=0 ask=0 last=25 multiplier=1 filled=200 remaining=0 state=filled position=-200
+2026-12-07T12:00:00  order order_id=2 symbol=XYZ stock=true intent=BTC side=buy type=limit limit=23.6 qty=200 tif=GTC tag= state=new
+2026-12-07T12:00:00  accepted order_id=2 reserved=0
+2026-12-07T16:00:01  borrow_fee symbol=XYZ shares=200 price=23.81 annual_rate=0.35 days=1 fee=4.6297 cash=-4.6297
+$ ott positions
+virtual margin account, as of 2026-12-09T16:00:00 ET
+  cash 100290.5303  buying power 100290.5303  equity 100290.5303
+  realized 295.16  unrealized 0.00  fees 4.6297
+  no open positions
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-07T09:35  XYZ                    stock         short        200      24.99      23.51     $295.16     1435
+1 closed (1 won, 0 lost), 0 open; net $295.16, fees $0.00; win rate 100%, average win $295.16, average loss $0.00, profit factor n/a (no losing trip), worst drawdown $0.00

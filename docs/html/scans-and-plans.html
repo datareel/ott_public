@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scans and plans - OTT docs</title>
+<meta name="description" content="Find day trades, swing trades, long holds and coins in play with OSA&#x27;s and OCA&#x27;s own methods, then check one symbol with its plan, forecast cone, patterns, indicators and news.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html" class="on" aria-current="page">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Analysis</span><span>/</span><span aria-current="page">Scans and plans</span></nav><h1 class="docs-h1">Scans and plans</h1><p class="docs-lede">Find day trades, swing trades, long holds and coins in play with OSA&#x27;s and OCA&#x27;s own methods, then check one symbol with its plan, forecast cone, patterns, indicators and news.</p><p>OTT finds trades with the same methods OSA (stocks), OCA (crypto) and OOA (options) use. Each method was ported
+on its own and only went in once it gave the same answers as its source on the same inputs. A <strong>scan</strong> looks at
+many symbols and lists the best; a <strong>plan</strong> command looks at one symbol in depth. Nothing here places an order:
+every trade is yours to place, virtual (<a href="virtual-trading.html">Virtual trading</a>) or through a broker
+(<a href="brokers.html">Brokers</a>).</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> Not financial advice. The scans and plans are the methods' answers on public market data. A plan is a
+set of levels, not a promise, and the examples on this page use synthetic test data, not market data.</p>
+</aside>
+<h2 id="which-command-for-which-trade">Which command for which trade<a class="anchor" href="#which-command-for-which-trade" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Command</th>
+<th>Method</th>
+<th>Time frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Today's stocks in play (day trades, long and short)</td>
+<td><code>ott scan sip</code></td>
+<td>OSA's SIP</td>
+<td>minutes to the close</td>
+</tr>
+<tr>
+<td>Swing trades</td>
+<td><code>ott scan swing</code></td>
+<td>OSA's TAM</td>
+<td>days to months</td>
+</tr>
+<tr>
+<td>Long holds</td>
+<td><code>ott scan long</code></td>
+<td>OSA's FAM</td>
+<td>months to years</td>
+</tr>
+<tr>
+<td>Coins in play (crypto day trades and swings)</td>
+<td><code>ott scan cip</code></td>
+<td>OCA's CIP</td>
+<td>hours to days</td>
+</tr>
+<tr>
+<td>One stock: day view and swing plan</td>
+<td><code>ott plan SYMBOL</code></td>
+<td>SIP + TAM</td>
+<td></td>
+</tr>
+<tr>
+<td>One coin</td>
+<td><code>ott cip PAIR</code></td>
+<td>OCA's CIP</td>
+<td></td>
+</tr>
+<tr>
+<td>Where the price may be in 5 to 60 minutes</td>
+<td><code>ott cone SYMBOL</code></td>
+<td>OSA's SIP cone</td>
+<td>intraday</td>
+</tr>
+<tr>
+<td>Candlestick and chart patterns</td>
+<td><code>ott patterns SYMBOL</code></td>
+<td>OSA's detectors</td>
+<td>1, 5, 15 minute and daily</td>
+</tr>
+<tr>
+<td>The indicators behind the scores</td>
+<td><code>ott technicals SYMBOL</code></td>
+<td>OCA's CIP indicators</td>
+<td>any interval</td>
+</tr>
+<tr>
+<td>Rated headlines</td>
+<td><code>ott news [SYMBOL ...]</code></td>
+<td>OSA's news rules</td>
+<td>the last 48 hours</td>
+</tr>
+<tr>
+<td>Today's biggest moves in your quote store</td>
+<td><code>ott screen gainers|losers</code></td>
+<td></td>
+<td>the store</td>
+</tr>
+<tr>
+<td>An options plan for a stock</td>
+<td><code>ott options SYMBOL</code></td>
+<td>OOA</td>
+<td>see <a href="options.html">Options</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every scan and plan command reads bars from the data sources (<a href="market-data.html">Market data</a>) through the bar
+cache (<code>&lt;data&gt;/cache/bars/</code>), so a second run asks only for the new bars. <code>--source NAME</code> asks one source only; <code>--source cache</code> reads the bar cache alone and asks nothing (offline, as the example below does).
+<code>--json</code> prints the answer as JSON (the windows read it), with progress lines on standard error.</p>
+<h2 id="offline-or-online">Offline or online<a class="anchor" href="#offline-or-online" title="Permanent link">#</a></h2>
+<p>Most of these commands need live data: they ask the data sources for today's bars, screens and headlines. Two
+commands can replay a <strong>past moment</strong> from bars you already have, so they also run offline:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Needs the network</th>
+<th>Offline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott scan sip</code>, <code>swing</code>, <code>long</code>, <code>cip</code>, <code>ott plan</code>, <code>ott cip</code>, <code>ott technicals</code>, <code>ott news</code>, <code>ott options</code></td>
+<td>yes</td>
+<td>no (<code>ott scan sip --inputs DIR</code> reruns a saved inputs folder offline)</td>
+</tr>
+<tr>
+<td><code>ott cone</code>, <code>ott patterns</code></td>
+<td>for today</td>
+<td>yes, with <code>--day</code> and <code>--at</code> and the bars in the bar cache</td>
+</tr>
+<tr>
+<td><code>ott screen</code></td>
+<td>no</td>
+<td>yes: it reads the quote store</td>
+</tr>
+<tr>
+<td><code>ott watchlist</code>, <code>watchlist add|rm|lists</code></td>
+<td>no</td>
+<td>yes (<code>--quotes</code> and <code>--json</code> read daily bars)</td>
+</tr>
+</tbody>
+</table></div>
+<p>To fill the bar cache by hand, save an <code>ott fetch bars SYMBOL --json</code> answer (or an <code>ott chart SYMBOL --json</code>
+answer from the quote store) and load it with <code>ott review import-bars FILE</code>. The example below does this with
+synthetic quotes.</p>
+<h2 id="stocks-in-play-ott-scan-sip">Stocks in play: <code>ott scan sip</code><a class="anchor" href="#stocks-in-play-ott-scan-sip" title="Permanent link">#</a></h2>
+<p>OSA's whole stocks in play run: the selection, OSA's score for each stock, the day trade list, the short day trade
+list and every scored stock best first.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott scan sip                        # OSA&#x27;s free screen picks the stocks
+$ ott scan sip NVDA AMD MU            # the run on the stocks you name
+$ ott scan sip --top 10 --save        # keep OSA&#x27;s stage and report files
+$ ott scan sip --record               # keep the picks for the scoreboard (Review)
+$ ott scan sip --inputs ~/ott_data/scans/sip/inputs/STAMP   # rerun a saved inputs folder (offline)</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TICKER ...</code></td>
+<td>run on these stocks instead of the screen</td>
+</tr>
+<tr>
+<td><code>--candidates N</code></td>
+<td>how many of the screen's best stocks to take (OSA's default 50)</td>
+</tr>
+<tr>
+<td><code>--gainers N</code></td>
+<td>up to N more stocks up 2% or more (20)</td>
+</tr>
+<tr>
+<td><code>--top N</code></td>
+<td>how many scored rows to print (15)</td>
+</tr>
+<tr>
+<td><code>--save</code></td>
+<td>OSA's stage and report files to <code>&lt;data&gt;/scans/sip/&lt;day&gt;_&lt;phase&gt;/</code></td>
+</tr>
+<tr>
+<td><code>--record</code></td>
+<td>keep the picks for <code>ott review</code> (<a href="review.html">Review</a>)</td>
+</tr>
+<tr>
+<td><code>--events FILE</code></td>
+<td>write the hits as manager events (<a href="manager-and-alerts.html">The manager and alerts</a>)</td>
+</tr>
+<tr>
+<td><code>--inputs DIR</code></td>
+<td>run on an inputs folder instead of gathering one</td>
+</tr>
+<tr>
+<td><code>--source NAME</code>, <code>--json</code></td>
+<td>one data source; the answer as JSON (<code>ott_scan_sip/1</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>With no tickers, the Nasdaq screener gives every listed stock in one request. OSA's pre-screen keeps stocks of $1
+and up with 1 million shares traded or more, drops ETFs, and orders them by its pre-score. Each picked stock's
+daily (1 year) and 5 minute (5 day) bars are read, with SPY, QQQ and SOXX for the market regime. The inputs are kept
+in <code>&lt;data&gt;/scans/sip/inputs/&lt;stamp&gt;/</code>, so you can run the same inputs again later.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT gathers the bars, the screen and the price measures. Finviz Elite, the Yahoo screens, the company
+profile (float, short interest) and the news are not in OTT's SIP inputs yet, so the scores lean on the bars.</p>
+</aside>
+<h3 id="what-the-output-means">What the output means<a class="anchor" href="#what-the-output-means" title="Permanent link">#</a></h3>
+<p>The first line names the session, its phase (<code>regular</code> in market hours) and how many stocks were selected,
+scored and failed. Then:</p>
+<p><strong>Day trades (OSA's day list)</strong> - the long day trades, best first. Outside regular hours a second list, <strong>This
+session's list</strong>, follows.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#</code></td>
+<td>the rank on OSA's day list</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>the day trade score</td>
+</tr>
+<tr>
+<td><code>dir</code></td>
+<td>the direction OSA reads (UP, DOWN, ...)</td>
+</tr>
+<tr>
+<td><code>risk</code></td>
+<td>the collapse risk: how likely the move gives back its gains</td>
+</tr>
+<tr>
+<td><code>entry</code></td>
+<td>the entry style (for example a pullback entry or a breakout)</td>
+</tr>
+<tr>
+<td><code>buy</code></td>
+<td>the price to start buying</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>the price to add to the position</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>the stop: get out if the price trades here</td>
+</tr>
+<tr>
+<td><code>target 1</code>, <code>target 2</code></td>
+<td>where to sell part, then the rest</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td>the time window for the entry</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Short day trades</strong> - sell short at <code>short</code>, add at <code>add</code>, buy to cover at <code>stop</code> if it goes wrong, and cover at
+<code>cover 1</code> and <code>cover 2</code>. <code>squeeze</code> is the short squeeze risk; <code>warnings</code> are OSA's short warnings. A short needs a
+margin account and shares to borrow.</p>
+<p><strong>Scored, best first</strong> - every scored stock, long and short:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score</code></td>
+<td>OSA's SIP score</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>OSA's verdict (for example BUY_PULLBACK or WATCH)</td>
+</tr>
+<tr>
+<td><code>dir</code>, <code>side</code></td>
+<td>the direction and the side of the trade (long or short)</td>
+</tr>
+<tr>
+<td><code>close</code>, <code>change</code></td>
+<td>the last price and the change from the previous close</td>
+</tr>
+<tr>
+<td><code>rvol</code></td>
+<td>relative volume: today's volume against a normal day so far</td>
+</tr>
+<tr>
+<td><code>entry</code>, <code>stop</code>, <code>target 1</code></td>
+<td>the plan's levels</td>
+</tr>
+<tr>
+<td><code>reasons</code></td>
+<td>why the stock scored as it did</td>
+</tr>
+</tbody>
+</table></div>
+<p>Failed stocks (no bars, a short history) are listed last.</p>
+<h2 id="swing-trades-ott-scan-swing">Swing trades: <code>ott scan swing</code><a class="anchor" href="#swing-trades-ott-scan-swing" title="Permanent link">#</a></h2>
+<p>OSA's TAM swing trade model on closed daily bars. With no tickers, TAM's pool comes from the Nasdaq screen: $10 and
+up, a $2B market cap, $20M traded a day, the most traded first (<code>--pool N</code>, 60).</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott scan swing
+$ ott scan swing AAPL MSFT NVDA --top 10
+$ ott scan swing --record</code></pre></div>
+<p>The score is out of 100: trend 30, momentum against SPY 25, setup 25, room to the 52 week high 20. The rating is
+BUY, PULLBACK, WATCH or AVOID. The output starts with SPY's context (its close, the 50 and 200 day averages and the
+30 and 90 day change). Then each BUY or PULLBACK stock gets a plan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ticker, rating, score, price, status</td>
+<td>"in the buy zone now" or "waiting for the buy zone"</td>
+</tr>
+<tr>
+<td><code>buy LOW - HIGH by DATE</code></td>
+<td>the buy range and the last day to buy in it</td>
+</tr>
+<tr>
+<td>the add levels</td>
+<td>two average-down prices</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>the stop price and how it is checked</td>
+</tr>
+<tr>
+<td>the sell points</td>
+<td>three targets, the part of the position to sell at each, and the expected date</td>
+</tr>
+<tr>
+<td>the time stop</td>
+<td>when to get out if nothing happens</td>
+</tr>
+<tr>
+<td>the cone</td>
+<td>OSA's class cone: the 80% range 1, 3, 5, 10 and 20 trading days out, and the odds Sell 1 comes before the stop</td>
+</tr>
+<tr>
+<td><code>why</code>, <code>warning</code></td>
+<td>the reasons, and any sell warnings</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Every stock, best score first</strong> lists the rest with the reason each has no plan. <code>--top N</code> (20) sets how many.</p>
+<h2 id="long-holds-ott-scan-long">Long holds: <code>ott scan long</code><a class="anchor" href="#long-holds-ott-scan-long" title="Permanent link">#</a></h2>
+<p>OSA's FAM long hold model. It needs long price history (1,900 days of daily bars, 300 at least) and each company's
+fundamentals. With no tickers, FAM's pool is the Nasdaq screen's largest companies: $5 and up, a $10B market cap,
+$10M traded (<code>--pool N</code>, 120). ETFs and funds are skipped.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott scan long
+$ ott scan long KO PG JNJ
+$ ott scan long --refresh          # read the fundamentals again (the cache keeps them 72 hours)
+$ ott scan long --no-elite         # do not ask Finviz Elite even with a key</code></pre></div>
+<p>The score is fundamentals 50, value 20, health 30. A toxic company (reverse splits, negative equity, a short cash
+runway, a low Altman Z'' score, under $1) never gets a plan. Each BUY or ACCUMULATE company gets the same kind of
+plan as a swing trade, with an accumulation zone instead of a buy range, a weekly-close stop, and a class cone 5, 10,
+20, 40 and 60 trading days out. The fundamentals come from Yahoo's company profile and, with a Finviz Elite key in
+<code>ott keys</code>, from Finviz first; they are cached in <code>&lt;data&gt;/cache/fam/fundamentals/</code>.</p>
+<h2 id="coins-in-play-ott-scan-cip-and-ott-cip">Coins in play: <code>ott scan cip</code> and <code>ott cip</code><a class="anchor" href="#coins-in-play-ott-scan-cip-and-ott-cip" title="Permanent link">#</a></h2>
+<p>OCA's coins in play run on the live crypto market (Coinbase's snapshot of every product, the order book of each day
+trade pick, and the Fear &amp; Greed index).</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott scan cip
+$ ott scan cip SOL-USD DOGE-USD --candidates 20 --save
+$ ott cip SOL-USD</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PAIR ...</code></td>
+<td>analyze these pairs too (BTC and ETH always are)</td>
+</tr>
+<tr>
+<td><code>--candidates N</code></td>
+<td>analyze the N most active coins (40)</td>
+</tr>
+<tr>
+<td><code>--no-book</code></td>
+<td>skip the order book check</td>
+</tr>
+<tr>
+<td><code>--save</code></td>
+<td>OCA's report files to <code>&lt;data&gt;/scans/cip/&lt;stamp&gt;/</code></td>
+</tr>
+<tr>
+<td><code>--top N</code>, <code>--record</code>, <code>--events FILE</code>, <code>--json</code></td>
+<td>as for <code>scan sip</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The screen keeps USD pairs with $1M of 24 hour volume and drops stablecoins and wrapped coins. The output has three
+parts:</p>
+<ul>
+<li><strong>Day trade top 10</strong>: rank, pair, score, risk, entry style, <code>buy</code>, <code>add</code>, <code>stop</code>, <code>target 1</code>, <code>target 2</code>, and the
+  market's peak hours. OCA says when to be out by.</li>
+<li><strong>Candidates, best first</strong> (long and short; the swing plan): the score (activity up to 60, setup up to 40), the
+  action (for example <code>SHORT WATCH</code>), the direction, the side, the close, the 1, 4 and 24 hour change, the entry,
+  stop and target 1, and the reasons.</li>
+<li><strong>Gainers 24h</strong>: the biggest 24 hour gainers.</li>
+</ul>
+<p><code>ott cip PAIR</code> prints one coin's whole CIP row from 30 days of hourly bars: its measures, score, direction, swing
+plan and reasons.</p>
+<h2 id="one-stock-ott-plan">One stock: <code>ott plan</code><a class="anchor" href="#one-stock-ott-plan" title="Permanent link">#</a></h2>
+<p><code>ott plan SYMBOL</code> runs SIP on the one stock (its day trade view) and TAM (its swing plan) and prints both, under
+<code>== SYMBOL: the day trade view</code> and <code>== SYMBOL: the swing plan</code>. For a coin, use <code>ott cip PAIR</code>.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott plan NVDA
+$ ott plan NVDA --json</code></pre></div>
+<h2 id="the-forecast-cone-ott-cone">The forecast cone: <code>ott cone</code><a class="anchor" href="#the-forecast-cone-ott-cone" title="Permanent link">#</a></h2>
+<p>OSA's SIP forecast cone: where the price may be 5, 15, 30 and 60 minutes after the last closed 5 minute bar.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--buy P</code>, <code>--t1 P</code>, <code>--t2 P</code>, <code>--t3 P</code>, <code>--stop P</code></td>
+<td>your levels; printed with the cone</td>
+</tr>
+<tr>
+<td><code>--atr-pct N</code>, <code>--score N</code></td>
+<td>the stock's ATR % (blended into the volatility) and day trade score</td>
+</tr>
+<tr>
+<td><code>--model F [--calibration F]</code></td>
+<td>a forecast model osa_prod fitted (read only, under 7 days old)</td>
+</tr>
+<tr>
+<td><code>--day YYYY-MM-DD --at HH:MM</code></td>
+<td>a past moment (US Eastern)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The columns are the price quantiles: 10% of outcomes below the first number, 25%, the median, 75% and 90%. <code>P(up)</code>
+is the odds the price is higher. The worst dip line is the drop to expect in the next hour. Without <code>--model</code>, the
+cone is OSA's baseline: the normal quantiles of the stock's own 5 minute volatility, so <code>P(up)</code> is 50%. With a
+model, the quantiles come from the model, and so do the odds Sell 1 (<code>--t1</code>) comes before <code>--stop</code> and the odds of a
+new high of the day.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> The free bar sources have no pre or post market bars, so outside 9:30-16:00 the cone starts from the
+regular session's last bar.</p>
+</aside>
+<h2 id="patterns-ott-patterns">Patterns: <code>ott patterns</code><a class="anchor" href="#patterns-ott-patterns" title="Permanent link">#</a></h2>
+<p>OSA's candlestick and chart pattern detectors on the day's 1 minute bars (resampled to 5 and 15 minutes) and the
+daily bars.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--tf 1m,5m,15m</code></td>
+<td>the time frames</td>
+</tr>
+<tr>
+<td><code>--lookback N</code> / <code>--all</code></td>
+<td>patterns in the last N bars (3) / the whole day</td>
+</tr>
+<tr>
+<td><code>--no-daily</code></td>
+<td>skip the daily bars</td>
+</tr>
+<tr>
+<td><code>--patterns-dir DIR</code></td>
+<td>osa_prod's <code>var/patterns</code> folder (read only): the back test verdicts</td>
+</tr>
+<tr>
+<td><code>--general-rules</code></td>
+<td>use the general rules too for the entry, stop and target</td>
+</tr>
+<tr>
+<td><code>--day YYYY-MM-DD --at HH:MM</code></td>
+<td>a past moment (the free sources keep about 7 days of 1 minute bars)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row is one pattern: the time frame, the bar's time, the pattern, its direction, the <strong>verdict</strong>, its score, the
+price, the pattern's level, its own stop and target, and the session phase. The verdict comes from OSA's back tests:
+<strong>EDGE</strong> (a tested edge, scored by its lift), <strong>NEUTRAL</strong> (tested, no edge) or <strong>UNTESTED</strong>. Without
+<code>--patterns-dir</code> every verdict is UNTESTED. The <code>candles</code> line is OSA's check of the last 12 one minute bars: close
+over VWAP, holding the first low, the last bar's relative volume, and higher lows.</p>
+<h2 id="the-cone-and-patterns-offline">The cone and patterns offline<a class="anchor" href="#the-cone-and-patterns-offline" title="Permanent link">#</a></h2>
+<p>This example makes five days of synthetic SPY quotes, turns them into 5 and 1 minute bars with <code>ott chart --json</code>,
+loads those into the bar cache, and runs the cone and the pattern detectors at 15:00 on the last day. It also shows
+the store's gainers and a watch list.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/30-cone-patterns.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t19l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t19w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t19l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 5 --start 2026-12-03 --seed 1 --strikes 600
+ott data import --csv syn.csv
+ott screen gainers
+ott chart SPY --5m --bars 0 --json &gt; spy5m.json
+ott chart SPY --1m --bars 0 --json &gt; spy1m.json
+ott review import-bars spy5m.json
+ott review import-bars spy1m.json
+ott cone SPY --day 2026-12-09 --at 15:00 --buy 607 --t1 612 --stop 603 --source cache
+ott patterns SPY --day 2026-12-09 --at 15:00 --no-daily --all --source cache
+ott watchlist add SPY NVDA AMD --list day
+ott watchlist --list day</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t19w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 5 --start 2026-12-03 --seed 1 --strikes 600
+ott data import --csv syn.csv
+ott screen gainers
+ott chart SPY --5m --bars 0 --json | Set-Content -Path spy5m.json
+ott chart SPY --1m --bars 0 --json | Set-Content -Path spy1m.json
+ott review import-bars spy5m.json
+ott review import-bars spy1m.json
+ott cone SPY --day 2026-12-09 --at 15:00 --buy 607 --t1 612 --stop 603 --source cache
+ott patterns SPY --day 2026-12-09 --at 15:00 --no-daily --all --source cache
+ott watchlist add SPY NVDA AMD --list day
+ott watchlist --list day
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 5 --start 2026-12-03 --seed 1 --strikes 600
+wrote 325 records to syn.csv
+$ ott data import --csv syn.csv
+imported 325 records into ~/ott_data/store (store now 325)
+$ ott screen gainers
+gainers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  SPY           +3.80%  last       605.13  close       582.99
+$ ott chart SPY --5m --bars 0 --json &gt; spy5m.json
+$ ott chart SPY --1m --bars 0 --json &gt; spy1m.json
+$ ott review import-bars spy5m.json
+imported 65 5m bars of SPY into the bar cache
+$ ott review import-bars spy1m.json
+imported 65 1m bars of SPY into the bar cache
+$ ott cone SPY --day 2026-12-09 --at 15:00 --buy 607 --t1 612 --stop 603 --source cache
+SPY forecast cone (OSA SIP, baseline: the normal quantiles of its own volatility): from 608.1 at 2026-12-09 15:00 ET (the regular session), 5 minute volatility 0.44%
+  minutes        10%        25%     median        75%        90%    P(up)
+  5            604.7      606.3      608.1      609.9      611.5      50%
+  15           602.2        605      608.1      611.2      614.1      50%
+  30           599.8      603.7      608.1      612.5      616.5      50%
+  60           596.4      601.9      608.1      614.4      620.1      50%
+  worst dip to expect in the next 60 minutes: 1.02%
+  levels: buy 607, Sell 1 612, stop 603
+Not financial advice: OSA&#x27;s cone on public market data; a range of outcomes, not a promise.
+$ ott patterns SPY --day 2026-12-09 --at 15:00 --no-daily --all --source cache
+SPY patterns (OSA&#x27;s detectors) 2026-12-09, 11 one minute bars to 14:55 ET; every bar of each time frame (no patterns folder: every verdict UNTESTED; --patterns-dir)
+  tf   time     pattern                    dir     verdict    score     price     level      stop    target  phase
+  1m   10:02    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  5m   10:00    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  15m  10:00    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  candles (last 12 one minute bars): VWAP pass, hold pass, RVOL fail, higher lows pass
+Not financial advice: OSA&#x27;s pattern detectors on public market data; a pattern is a setup, not a promise.
+$ ott watchlist add SPY NVDA AMD --list day
+day: 3 symbol(s)
+$ ott watchlist --list day
+day (~/ott_data/watchlists/day.txt): 3 symbol(s)
+  SPY
+  NVDA
+  AMD</code></pre></div></div>
+<p>The synthetic quotes come every half hour, so the "1 minute" bars are sparse and the cone's volatility is rough;
+with real bars from the data sources the same commands give OSA's real reading.</p>
+<h2 id="indicators-ott-technicals">Indicators: <code>ott technicals</code><a class="anchor" href="#indicators-ott-technicals" title="Permanent link">#</a></h2>
+<p>OCA's CIP indicators on any symbol's bars: SMA 50 and 200, EMA 9 and 20, VWAP, Parabolic SAR, MACD and its signal,
+RSI 14, ADX 14 with +DI and -DI, and ATR 14.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott technicals BTC-USD                      # hourly bars, the last 5 shown
+$ ott technicals AAPL --interval 1d --bars 10
+$ ott technicals ETH-USD --interval 15m --days 10</code></pre></div>
+<p><code>--interval</code> is 1m, 5m, 15m, 1h (the default), 6h or 1d. By default it reads enough history for SMA 200 (60 days of
+hourly bars, 450 of daily). Intraday bars use the Eastern day's VWAP; daily bars a rolling 20 bar VWAP. In the
+<code>sar</code> column, <code>up</code> or <code>dn</code> is the SAR trend. A <code>-</code> means not enough bars yet for that indicator.</p>
+<h2 id="news-ott-news">News: <code>ott news</code><a class="anchor" href="#news-ott-news" title="Permanent link">#</a></h2>
+<p>The latest headlines about each stock, rated by OSA's news rules.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott news NVDA AMD
+$ ott news                      # the default watch list&#x27;s and your holdings&#x27; stocks
+$ ott news NVDA --hot           # only what passes OSA&#x27;s hot list test
+$ ott news NVDA --hours 24 --limit 10 --all</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rating</th>
+<th>Score</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>explode</td>
+<td>+3</td>
+<td>a story that can make the stock jump</td>
+</tr>
+<tr>
+<td>up_lot</td>
+<td>+2</td>
+<td>a strong positive story</td>
+</tr>
+<tr>
+<td>up_little</td>
+<td>+1</td>
+<td>a mild positive story</td>
+</tr>
+<tr>
+<td>down_little</td>
+<td>-1</td>
+<td>a mild negative story</td>
+</tr>
+<tr>
+<td>down_lot</td>
+<td>-2</td>
+<td>a strong negative story</td>
+</tr>
+<tr>
+<td>dumped</td>
+<td>-3</td>
+<td>a story that can make the stock collapse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each item shows its time (Eastern), the rating, the rule that matched and its confidence, the catalyst tags in
+brackets, then the headline and publisher. The same story from two sources is one item. By default only items about
+the company are listed (its ticker or name in the headline), the newest <code>--limit</code> (20) of the last <code>--hours</code> (48);
+<code>--all</code> adds the ones that only mention it.</p>
+<p><strong>The hot list test.</strong> A strong item is <strong>HOT</strong> when the rating is explode, up_lot, down_lot or dumped, about this
+company, with a confidence of 0.5 or more, seen within 4 hours, on a stock of $0.01 or more trading 300,000 shares a
+day or more on average. A HOT line says to check the stock now with <code>ott plan</code> and <code>ott patterns</code>. A strong item
+that fails says why (<code>not hot: ...</code>). An up_little item of a reacting kind (a contract, an FDA filing, a raised price
+target, a beat, a buyback) is a reaction watch for 30 minutes. <code>--hot</code> lists only what passes.</p>
+<p>The headlines come from Yahoo's RSS (free) and Finnhub with a key; <code>--source</code> picks one of them, or Tiingo, Massive or
+Alpha Vantage. OTT uses each rule's own confidence (OSA calibrates its own over time).</p>
+<h2 id="screens-ott-screen">Screens: <code>ott screen</code><a class="anchor" href="#screens-ott-screen" title="Permanent link">#</a></h2>
+<p><code>ott screen gainers|losers</code> reads your quote store, not the network: every underlying's last price against its
+previous close (or the day's first print when there is no earlier day).</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott screen gainers --limit 10 --min-price 5
+$ ott screen losers --at 2026-12-08T16:00</code></pre></div>
+<p>For the market's movers, the manager's gainers watcher reads the Nasdaq screen (<code>ott watch gainers</code>,
+<a href="manager-and-alerts.html">The manager and alerts</a>).</p>
+<h2 id="watch-lists-as-scan-input">Watch lists as scan input<a class="anchor" href="#watch-lists-as-scan-input" title="Permanent link">#</a></h2>
+<p>The watch lists are plain text files, one symbol a line, <code>#</code> for comments: <code>default</code> is <code>&lt;data&gt;/watchlist.txt</code>, and
+named lists are <code>&lt;data&gt;/watchlists/NAME.txt</code>.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott watchlist add NVDA AMD MU --list chips
+$ ott watchlist lists
+$ ott watchlist --list chips</code></pre></div>
+<p>The default list feeds <code>ott news</code> (with no symbol), the manager's watchers and the data jobs. The scans take
+tickers on the command line, so to scan a list, pass its symbols:</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t18l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t18w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t18l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott scan swing $(grep -v &#x27;^#&#x27; ~/ott_data/watchlists/chips.txt)
+ott scan sip $(grep -v &#x27;^#&#x27; ~/ott_data/watchlist.txt) --top 10</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t18w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott scan swing (Get-Content $HOME\ott_data\watchlists\chips.txt | Where-Object { $_ -and $_ -notmatch &#x27;^#&#x27; })
+ott scan sip (Get-Content $HOME\ott_data\watchlist.txt | Where-Object { $_ -and $_ -notmatch &#x27;^#&#x27; }) --top 10</code></pre></div></div></div>
+<p>To run scans on a schedule and get the hits as alerts, use the manager's scan jobs
+(<a href="manager-and-alerts.html">The manager and alerts</a>). The scanner and plan windows show the same answers
+(<a href="windows.html">The windows</a>).</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>A scan is a starting point.</strong> Check the stock with <code>ott plan</code>, <code>ott patterns</code> and <code>ott news</code> before you trade,
+  and size the trade with <code>ott util position_size</code> (<a href="utilities.html">Utilities</a>).</li>
+<li><strong>Data gaps lower the scores.</strong> A stock with no bars or a short history fails or scores low; the failures are
+  listed at the end.</li>
+<li><strong>Free sources have limits.</strong> A full <code>scan sip</code> or <code>scan cip</code> makes many bar requests the first time; later runs
+  use the bar cache. See <a href="market-data.html">Market data</a> for each source's limits.</li>
+<li><strong>Keep the picks</strong> with <code>--record</code> if you want to know later how a method did: <a href="review.html">Review</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="brokers.html"><small>Previous</small>Brokers</a><a class="next" href="review.html"><small>Next</small>Review</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#which-command-for-which-trade">Which command for which trade</a></li><li><a href="#offline-or-online">Offline or online</a></li><li><a href="#stocks-in-play-ott-scan-sip">Stocks in play: ott scan sip</a><ul><li><a href="#what-the-output-means">What the output means</a></li></ul></li><li><a href="#swing-trades-ott-scan-swing">Swing trades: ott scan swing</a></li><li><a href="#long-holds-ott-scan-long">Long holds: ott scan long</a></li><li><a href="#coins-in-play-ott-scan-cip-and-ott-cip">Coins in play: ott scan cip and ott cip</a></li><li><a href="#one-stock-ott-plan">One stock: ott plan</a></li><li><a href="#the-forecast-cone-ott-cone">The forecast cone: ott cone</a></li><li><a href="#patterns-ott-patterns">Patterns: ott patterns</a></li><li><a href="#the-cone-and-patterns-offline">The cone and patterns offline</a></li><li><a href="#indicators-ott-technicals">Indicators: ott technicals</a></li><li><a href="#news-ott-news">News: ott news</a></li><li><a href="#screens-ott-screen">Screens: ott screen</a></li><li><a href="#watch-lists-as-scan-input">Watch lists as scan input</a></li><li><a href="#pitfalls">Pitfalls</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

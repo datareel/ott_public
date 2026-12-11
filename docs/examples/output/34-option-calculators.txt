@@ -1,0 +1,82 @@
+$ ott util option --spot 600 --strike 610 --days 30 --vol 20
+Option calculator  (OOA pricing)
+  inputs: spot 600, strike 610, days 30, vol 20, rate 4, yield 0, right call
+  Black-Scholes (European)           10.1821
+  Binomial (American, LR 201 steps)  10.1821
+  Delta                              0.4199
+  Gamma                              0.0114
+  Theta a day                        -0.2506
+  Vega a vol point                   0.6723
+  Rho a rate point                   0.1987
+  One contract (x100)                $1,018.21
+  formula: Black-Scholes-Merton with a continuous yield; Leisen-Reimer binomial tree for early exercise
+  formula: t = days / 365; OOA's pricing code (cpp/ott_engine/bsm.h, binomial.h, iv.h)
+$ ott util option --spot 600 --strike 610 --days 30 --price 6.50
+Option calculator  (OOA pricing)
+  inputs: spot 600, strike 610, days 30, vol 30, rate 4, yield 0, right call, price 6.50
+  Implied vol (from $6.50)           14.47%
+  Black-Scholes (European)           6.5000
+  Binomial (American, LR 201 steps)  6.5000
+  Delta                              0.3827
+  Gamma                              0.0153
+  Theta a day                        -0.1827
+  Vega a vol point                   0.6563
+  Rho a rate point                   0.1834
+  One contract (x100)                $650.00
+  formula: Black-Scholes-Merton with a continuous yield; Leisen-Reimer binomial tree for early exercise
+  formula: t = days / 365; OOA's pricing code (cpp/ott_engine/bsm.h, binomial.h, iv.h)
+$ ott util option --spot 600 --strike 590 --days 30 --vol 20 --right put
+Option calculator  (OOA pricing)
+  inputs: spot 600, strike 590, days 30, vol 20, rate 4, yield 0, right put
+  Black-Scholes (European)           8.4438
+  Binomial (American, LR 201 steps)  8.5255
+  Delta                              -0.3523
+  Gamma                              0.0108
+  Theta a day                        -0.1888
+  Vega a vol point                   0.6386
+  Rho a rate point                   -0.1807
+  One contract (x100)                $844.38
+  formula: Black-Scholes-Merton with a continuous yield; Leisen-Reimer binomial tree for early exercise
+  formula: t = days / 365; OOA's pricing code (cpp/ott_engine/bsm.h, binomial.h, iv.h)
+$ ott util payoff --legs "buy call 600 12.40, sell call 620 4.90"
+Option payoff at expiry  (OOA)
+  inputs: legs buy call 600 12.40, sell call 620 4.90
+  Max profit   $1,250.00
+  Max loss     -$750.00
+  Break-even   $607.50
+  Net premium  -$750.00 (debit)
+  Price at expiry       P/L
+  $0.00            -$750.00
+  $600.00          -$750.00
+  $620.00         $1,250.00
+  $930.00         $1,250.00
+  formula: P/L at expiry = sum of legs: option (intrinsic - premium) x 100 x contracts, stock (price - entry) x shares
+  formula: the P/L is straight between strikes: break-evens are where it crosses 0
+$ ott util expected_move --price 600 --iv 20 --days 30
+Expected move  (new)
+  inputs: price 600, iv 20, days 30
+  One standard deviation move  $34.40 (5.73%)
+  68% range                    $565.60 to $634.40
+  95% range (two)              $531.19 to $668.81
+  formula: move = price x IV x sqrt(days / 365)
+$ ott util margin --price 50 --shares 200 --side short
+Margin (Reg T)  (OOA margin)
+  inputs: price 50, shares 200, side short, initial 50
+  Short proceeds          $10,000.00
+  Initial requirement     $15,000.00 (150.00% of the proceeds)
+  Your margin             $5,000.00
+  Maintenance call price  $57.69 (+15.38%)
+  Reg T: 50% initial; FINRA's minimum maintenance is 25% long, 30% short (brokers often ask more).
+  formula: call price = proceeds x (1 + initial) / (shares x (1 + maintenance))
+$ ott util futures --entry 90000 --leverage 5 --qty 0.5 --side short --funding 0.01 --hours 24
+Futures liquidation and funding  (OCA)
+  inputs: entry 90000, leverage 5, qty 0.5, side short, maint-fraction 0.5, funding 0.01, hours 24, fee-pct 0.05
+  Notional               $45,000.00
+  Initial margin         $9,000.00 (5x)
+  Maintenance rate       10.00%
+  Liquidation price      $98,181.82 (+9.09%)
+  Funding over 24 hours  $13.50 received
+  Round trip fees        $45.00
+  Funding: longs pay shorts when the rate is positive, every 8 hours. At the liquidation price the whole margin is lost.
+  formula: margin = entry x qty / leverage, maintenance rate m = maint-fraction / leverage
+  formula: liquidation (long) = (entry x qty - margin) / (qty x (1 - m)); (short) = (entry x qty + margin) / (qty x (1 + m))

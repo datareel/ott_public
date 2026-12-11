@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.kraken.com/0/public",
+  "caps": [
+    "bars_daily",
+    "bars_intraday"
+  ],
+  "docs": "https://docs.kraken.com/api/docs/rest-api/get-ohlc-data",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "public endpoints: about 1 request a second per IP; OHLC answers the 720 latest candles",
+  "min_interval_ms": 1100,
+  "name": "kraken",
+  "retries": 3,
+  "terms": "Kraken terms of service: market data for your own use",
+  "timeout_s": 30,
+  "title": "Kraken public market data (crypto candles, the 720 latest)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

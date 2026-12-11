@@ -1,0 +1,98 @@
+{
+ "schema": "ott_news/1",
+ "time": "2026-12-09T14:30:00",
+ "hours": 48,
+ "symbols": [
+  {
+   "symbol": "ALFA",
+   "company": "Alfa Test Corp",
+   "sources": [
+    "test"
+   ],
+   "price": 24.18,
+   "avg_volume": 1200000,
+   "items": [
+    {
+     "time": "2026-12-09T13:05:00",
+     "title": "Alfa Test Corp wins a large contract (test headline)",
+     "source": "test",
+     "for_symbol": {
+      "rating": "up_lot",
+      "rule": "contract win",
+      "conf": 0.8,
+      "score": 2
+     },
+     "hot": {
+      "hot": true
+     },
+     "publisher": "Test Wire",
+     "url": "https://example.com/test-story-0",
+     "summary": "A made-up story for the window tests."
+    },
+    {
+     "time": "2026-12-08T09:10:00",
+     "title": "Alfa Test Corp to present at a conference (test headline)",
+     "source": "test",
+     "for_symbol": {
+      "rating": "up_little",
+      "rule": "conference",
+      "conf": 0.4,
+      "score": 1
+     },
+     "hot": {
+      "hot": false,
+      "why": "not new"
+     },
+     "publisher": "Test Wire",
+     "url": "https://example.com/test-story-1",
+     "summary": "A made-up story for the window tests."
+    }
+   ]
+  },
+  {
+   "symbol": "BRVO",
+   "company": "Bravo Test Inc",
+   "sources": [
+    "test"
+   ],
+   "price": 8.4,
+   "avg_volume": 3100000,
+   "only_mentioned": 0,
+   "items": [
+    {
+     "time": "2026-12-09T14:02:00Z",
+     "title": "Bravo Test Inc cuts its outlook (test headline)",
+     "publisher": "Test Wire",
+     "url": "https://example.com/brvo",
+     "summary": "Guidance below the street.",
+     "for_symbol": {
+      "rating": "down_lot",
+      "rule": "guidance cut",
+      "conf": 0.7,
+      "score": -2
+     },
+     "hot": {
+      "hot": true
+     }
+    },
+    {
+     "time": "2026-12-09T11:40:00Z",
+     "title": "Bravo Test Inc names a new CFO (test headline)",
+     "publisher": "Test Wire",
+     "url": "https://example.com/brvo2",
+     "summary": "",
+     "for_symbol": {
+      "rating": "neutral",
+      "rule": "no rule (neutral)",
+      "conf": 0.1,
+      "score": 0
+     },
+     "hot": {
+      "hot": false,
+      "why": "not a hot rating"
+     }
+    }
+   ]
+  }
+ ]
+}

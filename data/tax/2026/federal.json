@@ -1,0 +1,23 @@
+{
+  "year": 2026,
+  "source": "IRS Rev. Proc. 2025-32 (tax year 2026, as amended by P.L. 119-21): section 3.01 tables 1-4, section 3.03, section 3.14; NIIT and the capital loss limit are fixed by statute (26 U.S.C. 1411, 1211(b)), not indexed",
+  "checked": "2026-12-08: brackets, 0%/15% amounts and standard deductions read from the Rev. Proc. 2025-32 text",
+  "brackets": {
+    "single": [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [null, 0.37]],
+    "mfj":    [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [null, 0.37]],
+    "mfs":    [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [384350, 0.35], [null, 0.37]],
+    "hoh":    [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [256200, 0.32], [640600, 0.35], [null, 0.37]]
+  },
+  "standard_deduction": {"single": 16100, "mfj": 32200, "mfs": 16100, "hoh": 24150},
+  "ltcg": {
+    "rate_15": 0.15,
+    "rate_20": 0.20,
+    "single": {"zero_max": 49450, "fifteen_max": 545500},
+    "mfj":    {"zero_max": 98900, "fifteen_max": 613700},
+    "mfs":    {"zero_max": 49450, "fifteen_max": 306850},
+    "hoh":    {"zero_max": 66200, "fifteen_max": 579600}
+  },
+  "niit": {"rate": 0.038, "threshold": {"single": 200000, "mfj": 250000, "mfs": 125000, "hoh": 200000}},
+  "capital_loss_limit": {"single": 3000, "mfj": 3000, "mfs": 1500, "hoh": 3000},
+  "section_1256": {"long_term": 0.60}
+}

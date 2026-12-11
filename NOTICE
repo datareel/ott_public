@@ -1,0 +1,54 @@
+ocacore (Open Crypto Analysis core) and Open Trading Tools (OTT)
+Copyright (C) 2022-2026 DataReel Software Development
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. The full license text is in the file LICENSE.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details.
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU GPL VERSION 3
+---------------------------------------------------------
+The following terms supplement the GNU GPL version 3 as permitted by its
+section 7. They do not restrict any right granted by the GNU GPL.
+
+7(a) Additional disclaimer - not financial advice.
+Any program included in this distribution is only for data analysis.
+Output data should never be interpreted as any kind of financial advice.
+By using this software you are assuming the entire risk of interpreting
+the output data and agree that any financial loss or gain you incur is
+exclusively based on your interpretation and implementation. The authors
+and copyright holders cannot be held accountable for your financial loss
+or be given credit for your financial gain. Before making any financial
+decisions please consult a professional financial advisor, broker, or
+other licensed financial professional. This disclaimer is in addition to,
+and does not limit, sections 15 and 16 of the GNU GPL.
+
+7(b) Preservation of notices.
+Each copy of this program, in source or object code form, must keep this
+NOTICE file (or an equivalent "Legal Notices" display in an interactive
+user interface) intact, including the disclaimer in 7(a).
+
+7(c) Modified versions.
+A modified version must be marked in reasonable ways as different from
+the original version and must not be presented as an official ocacore or
+OTT release.
+
+7(e) Names and logos.
+Under section 7(e), this License grants no right to use the names
+"ocacore", "Open Crypto Analysis", "Open Stock Analysis", "OSA", "Open
+Options Analysis", "OOA", "Open Trading Tools", "OTT", "DataReel" or
+"EPDB" (whether or not registered), or their logos, to name, endorse or
+promote a modified version, except as needed to describe the origin of
+the work and to reproduce the content of this NOTICE file. These names
+are not registered trademarks. Other product and company names belong to
+their respective owners.
+
+THIRD-PARTY COMPONENTS
+----------------------
+This distribution contains or links to software under other licenses.
+See THIRD_PARTY_NOTICES.txt.

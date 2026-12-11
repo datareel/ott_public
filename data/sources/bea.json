@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://apps.bea.gov/api/data",
+  "caps": [
+    "bea_calendar",
+    "bea_table"
+  ],
+  "docs": "https://apps.bea.gov/api/",
+  "enabled": true,
+  "key": "bea",
+  "kind": "free",
+  "limits": "schedule: a web page, once a day at most; API (a free UserID, ott keys set bea): 100 requests, 100 MB and 30 errors a minute (over: locked out an hour)",
+  "min_interval_ms": 1000,
+  "name": "bea",
+  "retries": 3,
+  "terms": "US government data, public domain; BEA API terms of service (apps.bea.gov/API/_pdf/bea_api_tos.pdf)",
+  "timeout_s": 30,
+  "title": "BEA release schedule (GDP, personal income and outlays, trade) and NIPA tables",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

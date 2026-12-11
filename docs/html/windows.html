@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The windows - OTT docs</title>
+<meta name="description" content="The OTT launcher and every desktop window - the order ticket, positions, chain, chart, scanner, plan, journal, trades, review, taxes, alerts, brokers, monitor and settings - and the options they share.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html" class="on" aria-current="page">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Automation</span><span>/</span><span aria-current="page">The windows</span></nav><h1 class="docs-h1">The windows</h1><p class="docs-lede">The OTT launcher and every desktop window - the order ticket, positions, chain, chart, scanner, plan, journal, trades, review, taxes, alerts, brokers, monitor and settings - and the options they share.</p><p>OTT's windows are the same tools as the <code>ott</code> command line, drawn on the desktop. Each window runs the <code>ott</code> program
+next to it with <code>--json</code>, in the background, and draws the answer. A window computes nothing of its own, so a window
+and the command line always agree: what the chain window shows is what <code>ott options SPY --chain --json</code> prints.</p>
+<p>The windows run on Linux and on Windows (the same programs, built with wxWidgets). They place orders in one place
+only, the order ticket, and only after asking you.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is for data analysis, not financial advice. You decide and place every trade.</p>
+</aside>
+<p>The pictures on this page were drawn from test data (synthetic quotes and made-up names such as ALFA and BRVO), not
+market data.</p>
+<h2 id="the-launcher">The launcher<a class="anchor" href="#the-launcher" title="Permanent link">#</a></h2>
+<p>The launcher shows a tile for each window, grouped by color: <strong>Trade</strong> (blue), <strong>Analyze</strong> (orange), <strong>Review</strong>
+(green) and <strong>Monitor</strong> (purple). Click a tile to start its window. Right-click a tile for its log and command; hover
+for its description.</p>
+<figure class="shot"><img src="images/window_launcher.png" alt="The launcher: one tile a window" loading="lazy"><figcaption>The launcher: one tile a window</figcaption></figure>
+<ul>
+<li>The dot on a tile is green while a window the launcher started is running, grey when it can start, and red when it
+  cannot (hover says why).</li>
+<li>Windows start detached: closing the launcher leaves them open. Their output goes to
+  <code>~/.cache/ott_launcher/&lt;name&gt;.log</code> (<strong>Logs</strong> opens the folder).</li>
+<li><strong>Add...</strong> adds a tile for any program; <strong>Edit config</strong> opens the tile file, <strong>Reload</strong> reads it again.</li>
+</ul>
+<p>Start it from the desktop menu (Linux: <strong>OTT Apps</strong> in the OTT menu; Windows: <strong>OTT Apps</strong> in the Start menu's OTT
+folder) or from a terminal:</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t29l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t29w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t29l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott_launcher
+ott_launcher --list        # the tiles, with no window
+ott_launcher --check       # check that every tile&#x27;s program is there</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t29w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott_launcher.exe
+ott_launcher.exe --list
+ott_launcher.exe --check</code></pre></div></div></div>
+<p>The tiles come from <code>~/.config/ott/ott_launcher.cfg</code> (<code>%USERPROFILE%\.config\ott\ott_launcher.cfg</code> on Windows),
+copied from the example file on the first run. Each tile is a short block:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>[OTT Cockpit]
+command = {bin}/ott_cockpit
+description = The day at a glance: every account, the positions, orders, today&#x27;s fills, the manager&#x27;s health
+group = Trade
+label = COCK</code></pre></div>
+<p><code>{bin}</code> is the launcher's own folder, <code>{home}</code> your home folder, <code>{data}</code> the data folder. <code>--config=FILE</code> (or the
+<code>OTT_LAUNCHER_CONFIG</code> variable) uses another file. The Settings window edits this file too (the <code>launcher</code>
+setting).</p>
+<h2 id="options-every-window-takes">Options every window takes<a class="anchor" href="#options-every-window-takes" title="Permanent link">#</a></h2>
+<p>Every window (except the Monitor, below) takes the same options, written <code>--name=value</code> or <code>--name value</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data-dir=DIR</code></td>
+<td>the OTT data folder (default <code>$OTT_DATA</code>, else <code>~/ott_data</code>); passed on to <code>ott</code></td>
+</tr>
+<tr>
+<td><code>--symbol=T</code></td>
+<td>the symbol to show first (Utilities: the calculator to open; Settings: the setting to open)</td>
+</tr>
+<tr>
+<td><code>--source=NAME</code></td>
+<td>the data source to ask first; <code>--source=store</code> makes the chart read the quote store (offline)</td>
+</tr>
+<tr>
+<td><code>--legs=BTO:OCC*1|STO:OCC*1</code></td>
+<td>the ticket and the chain: an option combo to start with</td>
+</tr>
+<tr>
+<td><code>--account=BROKER:paper</code> / <code>BROKER:live</code></td>
+<td>the ticket: the account to start on (virtual by default)</td>
+</tr>
+<tr>
+<td><code>--day=YYYY-MM-DD</code></td>
+<td>the day to show first (the replay, the journal)</td>
+</tr>
+<tr>
+<td><code>--page=NAME</code></td>
+<td>the page to show first (the Alerts window: <code>feed</code>, <code>prices</code>, <code>rules</code>; the Scoreboard: <code>compare</code>)</td>
+</tr>
+<tr>
+<td><code>--snapshot=FILE.png</code></td>
+<td>draw the window once it has its data, save it as a PNG and exit (the tests; these pictures)</td>
+</tr>
+<tr>
+<td><code>--answers=DIR</code></td>
+<td>read each command's answer from <code>DIR/&lt;command&gt;.json</code> instead of running <code>ott</code> (the tests)</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>the options</td>
+</tr>
+</tbody>
+</table></div>
+<p><kbd>F1</kbd> or <strong>About</strong> shows a window's About box. Windows open each other on the selected symbol: the scanner's
+<strong>Plan</strong> and <strong>Chart</strong>, the plan's <strong>Chart</strong>, <strong>Ticket</strong> and <strong>Options</strong>, the chain's <strong>Ticket</strong>.</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t30l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t30w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t30l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott_ticket --symbol=SPY
+ott_chart --symbol=SPY --source=store
+ott_chain --symbol=SPY --legs=&#x27;BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1&#x27;
+ott_alerts --page=rules
+ott_journal --day=2026-12-09 --data-dir=$HOME/ott_paper</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t30w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott_ticket.exe --symbol=SPY
+ott_chart.exe --symbol=SPY --source=store
+ott_chain.exe --symbol=SPY &quot;--legs=BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1&quot;
+ott_alerts.exe --page=rules
+ott_journal.exe --day=2026-12-09 --data-dir=$HOME\ott_paper</code></pre></div></div></div>
+<h2 id="how-a-window-gets-its-data">How a window gets its data<a class="anchor" href="#how-a-window-gets-its-data" title="Permanent link">#</a></h2>
+<p>When a window refreshes, it runs a command such as:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott --data-dir DIR positions --json
+ott --data-dir DIR order buy SPY 10 --preview --json
+ott --data-dir DIR scan sip --json</code></pre></div>
+<p>and draws the JSON answer (each answer names its format, for example <code>ott_preview/1</code>). The <code>ott</code> program is looked for
+next to the window first, then on the <code>PATH</code>. Errors from <code>ott</code> show in the window's status line at the bottom.</p>
+<p>Two things follow from this:</p>
+<ul>
+<li>Anything a window shows, you can get as text or JSON from the command line, for a script or a spreadsheet. The
+  table of windows below lists the commands each one runs.</li>
+<li>A window that reads market data (the scanner, the plan, the chain, the vol surface, news) needs the network and
+  your data source keys, exactly as the command does. The windows over your own data (positions, journal, trades,
+  taxes, settings) work offline.</li>
+</ul>
+<p>Some windows refresh on their own: the Cockpit and the Alerts window every 30 seconds, the Watch lists every
+2 minutes, the News window every 5 minutes, the Monitor every 2 seconds. The others refresh with <strong>Refresh</strong>.</p>
+<h2 id="trade">Trade<a class="anchor" href="#trade" title="Permanent link">#</a></h2>
+<h3 id="cockpit">Cockpit<a class="anchor" href="#cockpit" title="Permanent link">#</a></h3>
+<p><code>ott_cockpit</code>: the day at a glance. Cards for the stock and option account, the crypto account, today's fills and
+the process manager's health; below, the positions, the working orders and today's fills. Buttons open the Ticket,
+Chart, Positions and Monitor windows. It runs <code>positions</code>, <code>order list</code>, <code>journal today</code> and <code>manager status</code>.</p>
+<figure class="shot"><img src="images/window_cockpit.png" alt="The cockpit: both virtual accounts, today and the manager" loading="lazy"><figcaption>The cockpit: both virtual accounts, today and the manager</figcaption></figure>
+<h3 id="positions">Positions<a class="anchor" href="#positions" title="Permanent link">#</a></h3>
+<p><code>ott_positions</code>: the open positions with the average price, the mark, the value and the unrealized P&L; the equity
+over time from the journal; and the closing fills with their realized P&amp;L and fees. It runs <code>positions --json</code> and
+<code>journal all</code>.</p>
+<figure class="shot"><img src="images/window_positions.png" alt="Positions, equity over time and the closing fills" loading="lazy"><figcaption>Positions, equity over time and the closing fills</figcaption></figure>
+<h3 id="order-ticket">Order ticket<a class="anchor" href="#order-ticket" title="Permanent link">#</a></h3>
+<p><code>ott_ticket</code>: one order. A stock, an option, a coin or a crypto future, or a 2 to 4 leg option combo (tick
+<strong>Multi-leg option combo</strong>, then fill the legs).</p>
+<ol>
+<li>Fill in the symbol, the action, the quantity and the type (market, limit, stop), and optionally a time in force,
+   leverage (crypto futures), a tag (your note, used later by the review).</li>
+<li><strong>Preview</strong> runs <code>ott order ... --preview --json</code>: the estimated price, fees, the cash change, the buying power
+   before and after, the Greeks before and after, and the payoff at expiry for options. Nothing is placed.</li>
+<li><strong>Place...</strong> asks first, then runs the same order with <code>--yes</code> in the virtual account.</li>
+</ol>
+<figure class="shot"><img src="images/window_ticket.png" alt="The order ticket: an option preview with its payoff" loading="lazy"><figcaption>The order ticket: an option preview with its payoff</figcaption></figure>
+<p>A combo shows its net price and payoff. When the engine would reject the order, the preview says why in red and
+<strong>Place...</strong> stays off; here a debit spread needs a margin account (<code>ott account init --type margin</code>):</p>
+<figure class="shot"><img src="images/window_ticket_combo.png" alt="A two-leg combo the engine would reject in a cash account" loading="lazy"><figcaption>A two-leg combo the engine would reject in a cash account</figcaption></figure>
+<p>The <strong>Account</strong> choice sends the order to a broker instead of the virtual account. The preview then runs
+<code>ott broker order ... --preview --json</code>: it shows the exact request that would be sent and the <strong>risk gate's</strong> answer,
+and sends nothing. The extra fields are for broker orders: <strong>Risk stop</strong> (the planned stop the gate needs),
+<strong>Order class</strong> (simple, bracket, oco), <strong>Take profit</strong>, <strong>Stop loss</strong> and <strong>Trail</strong>. <strong>Place...</strong> opens only when the
+gate passes, and asks before it sends.</p>
+<figure class="shot"><img src="images/window_ticket_broker.png" alt="A bracket order previewed on a broker&#x27;s paper account" loading="lazy"><figcaption>A bracket order previewed on a broker&#x27;s paper account</figcaption></figure>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> With a <strong>live</strong> account chosen, <strong>Place LIVE...</strong> sends a real order with real money, after two
+questions. Live trading is off for every broker and asset until you turn it on in the Brokers window (or with
+<code>ott broker enable</code>), and every live order still has to pass the risk gate. Practise in the virtual account and on
+Alpaca's paper account first. See <a href="brokers.html">Brokers</a>.</p>
+</aside>
+<h3 id="brokers">Brokers<a class="anchor" href="#brokers" title="Permanent link">#</a></h3>
+<p><code>ott_brokers</code>: every broker switch by broker, mode (paper, live) and asset (stock, option, short, crypto...), all off at
+first; the risk limits; and, after <strong>Read account</strong>, the broker account's positions and open orders, and the log of
+every write sent or refused. <strong>Enable</strong> and <strong>Disable</strong> turn the selected switch on or off. Turning a <strong>live</strong> switch
+on asks you to type a confirmation phrase (such as <code>LIVE alpaca stock</code>). <strong>Cancel order</strong> cancels the selected open
+order after a question. <strong>HALT</strong> is the kill switch: every switch of every broker off at once, with no question
+(<code>broker halt</code>). It runs <code>broker list --json</code>, <code>broker log --json</code>, <code>broker account|positions|orders BROKER --json</code>
+and <code>broker halt</code>.</p>
+<figure class="shot"><img src="images/window_brokers.png" alt="The broker switches: Alpaca paper stock on, every live switch off" loading="lazy"><figcaption>The broker switches: Alpaca paper stock on, every live switch off</figcaption></figure>
+<h3 id="alerts">Alerts<a class="anchor" href="#alerts" title="Permanent link">#</a></h3>
+<p><code>ott_alerts</code>: three pages.</p>
+<ul>
+<li><strong>The manager's feed</strong>: every event the watchers raised that day, its priority, where it was sent, and why a low one
+  was not (quiet hours, low priority, a mute). <strong>Mute</strong> and <strong>Unmute</strong> take the symbol box.</li>
+<li><strong>Price alerts</strong>: add (symbol, above or below, price) and remove.</li>
+<li><strong>Rules</strong>: the alert rules editor. <strong>New rule</strong>, <strong>Edit</strong> (or double-click), <strong>Enable / Disable</strong>, <strong>Remove</strong>: which
+  events go to which channels, with what minimum priority and cooldown.</li>
+</ul>
+<p>It runs <code>alerts list --json</code>, <code>alert list --json</code>, <code>alerts rules --json</code> and <code>alerts rule set|enable|disable|rm</code>.
+The rules are described in <a href="manager-and-alerts.html">Manager and alerts</a>.</p>
+<figure class="shot"><img src="images/window_alerts.png" alt="The alerts feed: where each event went, and why not" loading="lazy"><figcaption>The alerts feed: where each event went, and why not</figcaption></figure>
+<figure class="shot"><img src="images/window_alerts_rules.png" alt="The rules editor" loading="lazy"><figcaption>The rules editor</figcaption></figure>
+<h2 id="analyze">Analyze<a class="anchor" href="#analyze" title="Permanent link">#</a></h2>
+<h3 id="option-chain">Option chain<a class="anchor" href="#option-chain" title="Permanent link">#</a></h3>
+<p><code>ott_chain</code>: calls and puts by strike for one expiry: bid, ask, IV, delta, volume and open interest, with the price,
+OOA's flow read and its lean on top. Double-click a call or a put to add it to the <strong>position builder</strong> on the right,
+which shows the legs, the net debit or credit, the position delta and the payoff at expiry. <strong>Ticket</strong> hands the
+legs to the order ticket. It runs <code>options SYMBOL --chain --json</code>.</p>
+<figure class="shot"><img src="images/window_chain.png" alt="The chain with a call spread in the position builder" loading="lazy"><figcaption>The chain with a call spread in the position builder</figcaption></figure>
+<h3 id="vol-surface">Vol surface<a class="anchor" href="#vol-surface" title="Permanent link">#</a></h3>
+<p><code>ott_vol</code>: implied volatility by strike and expiry as a heat map (the line marks the price), each expiry's smile, and
+the term structure. The cards give the at-the-money IV with the 1 standard deviation move it implies, whether the
+term structure is normal or inverted, and the skew. It runs the same <code>options SYMBOL --chain --json</code>.</p>
+<figure class="shot"><img src="images/window_vol.png" alt="The vol surface: heat map, smiles and term structure" loading="lazy"><figcaption>The vol surface: heat map, smiles and term structure</figcaption></figure>
+<h3 id="watch-lists">Watch lists<a class="anchor" href="#watch-lists" title="Permanent link">#</a></h3>
+<p><code>ott_watch</code>: each watch list's symbols with the last close, the change, the volume and a 10-day spark line. <strong>New
+list</strong>, <strong>Add</strong>, <strong>Remove</strong>; <strong>Plan</strong>, <strong>Chart</strong> and <strong>Chain</strong> open those windows on the selected symbol. The default
+list is the one the manager's watchers read. It runs <code>watchlist --json</code> and <code>watchlist add|rm</code>.</p>
+<figure class="shot"><img src="images/window_watch.png" alt="Watch lists with their 10-day spark lines" loading="lazy"><figcaption>Watch lists with their 10-day spark lines</figcaption></figure>
+<h3 id="news">News<a class="anchor" href="#news" title="Permanent link">#</a></h3>
+<p><code>ott_headlines</code>: the latest headlines for a stock (or, with the symbol box empty, the watch list and your holdings),
+each rated by OSA's news rules (explode, up_lot, up_little, neutral, down_little, down_lot, dumped), with the rule
+that matched, its confidence and whether it passes the hot list test. <strong>Hot only</strong> keeps those; <strong>Open link</strong> opens
+the story; <strong>Plan</strong> opens the plan window. It runs <code>news [SYMBOL] --json</code>. (The program is <code>ott_headlines</code> because
+<code>ott_news</code> is a library's name.)</p>
+<figure class="shot"><img src="images/window_headlines.png" alt="Headlines rated by OSA&#x27;s news rules" loading="lazy"><figcaption>Headlines rated by OSA&#x27;s news rules</figcaption></figure>
+<h3 id="utilities">Utilities<a class="anchor" href="#utilities" title="Permanent link">#</a></h3>
+<p><code>ott_utilities</code>: every calculator of <code>ott util</code> (average down, take profit and stop loss, position size, reward to
+risk, option payoff, expected move, margin, futures liquidation, wash sale dates...): fill in the boxes and
+<strong>Calculate</strong> for the answers, the table and the formula. It runs <code>util --list --json</code> and <code>util NAME ... --json</code>, and
+needs no data folder. See <a href="utilities.html">Utilities</a>.</p>
+<figure class="shot"><img src="images/window_utilities.png" alt="The calculators" loading="lazy"><figcaption>The calculators</figcaption></figure>
+<h3 id="chart">Chart<a class="anchor" href="#chart" title="Permanent link">#</a></h3>
+<p><code>ott_chart</code>: candles at 1, 5, 15 or 30 minutes, 1 or 4 hours, or daily; volume; EMA 9 and 20; the plan's levels
+(SIP entry, stop and targets, or CIP's for a coin); OSA's forecast cone; and a crosshair with the bar's values. Each
+part has a check box. It runs <code>fetch bars</code> (or <code>chart --json</code> with <code>--source=store</code>), <code>plan</code>, <code>cip</code> and <code>cone</code>.</p>
+<figure class="shot"><img src="images/window_chart.png" alt="A 5 minute chart from the quote store with EMA 9 and 20" loading="lazy"><figcaption>A 5 minute chart from the quote store with EMA 9 and 20</figcaption></figure>
+<h3 id="scanner">Scanner<a class="anchor" href="#scanner" title="Permanent link">#</a></h3>
+<p><code>ott_scanner</code>: OSA's SIP day trades and shorts, TAM swing plans, FAM long holds and OCA's coins in play, picked in
+the <strong>Scan</strong> box; the symbols box limits the run to the names you type. The table has the action, direction, score,
+entry, stop and targets, and the reasons; below it, every field of the selected row. <strong>Plan</strong> and <strong>Chart</strong> open on
+the selected symbol. It runs <code>scan sip|swing|long|cip --json</code>. See <a href="scans-and-plans.html">Scans and plans</a>.</p>
+<figure class="shot"><img src="images/window_scanner.png" alt="The SIP day trade scan" loading="lazy"><figcaption>The SIP day trade scan</figcaption></figure>
+<h3 id="plan">Plan<a class="anchor" href="#plan" title="Permanent link">#</a></h3>
+<p><code>ott_plan</code>: one symbol from every angle, with cards on top and a page each: the day trade (OSA SIP), the swing plan
+(OSA TAM), the options plan (OOA: the lean, the flow and defined risk ideas) and the news. A coin shows its CIP row.
+It runs <code>plan</code>, <code>options</code>, <code>news</code> and <code>cip</code>.</p>
+<figure class="shot"><img src="images/window_plan.png" alt="One stock&#x27;s day trade, swing, options and news view" loading="lazy"><figcaption>One stock&#x27;s day trade, swing, options and news view</figcaption></figure>
+<h2 id="review">Review<a class="anchor" href="#review" title="Permanent link">#</a></h2>
+<h3 id="journal">Journal<a class="anchor" href="#journal" title="Permanent link">#</a></h3>
+<p><code>ott_journal</code>: one day's orders, fills, refusals, cancels, expiries and notes, the realized P&amp;L and the fees; every
+field of the selected entry below. <strong>Show</strong> filters the rows, the symbol box filters by symbol. <strong>Add note</strong> keeps a
+note, lesson, loss review or missed trade with the journal (<code>ott journal note</code>); <strong>Replay</strong>, <strong>Trades</strong> and <strong>Flow</strong>
+open those windows. It runs <code>journal all --json</code>.</p>
+<figure class="shot"><img src="images/window_journal.png" alt="A day&#x27;s journal: orders, fills and a cancel" loading="lazy"><figcaption>A day&#x27;s journal: orders, fills and a cancel</figcaption></figure>
+<h3 id="trades">Trades<a class="anchor" href="#trades" title="Permanent link">#</a></h3>
+<p><code>ott_trades</code>: the round trips (flat to flat, net after every fee), the win rate, average win and loss, profit factor
+and worst drawdown, the equity curve over the closed trips, and the net by day, symbol, instrument, direction, hour or
+tag (<strong>Net by</strong>). It runs <code>trades DAY|all --json</code>. See <a href="review.html">Review</a>.</p>
+<figure class="shot"><img src="images/window_trades.png" alt="Round trips and what works" loading="lazy"><figcaption>Round trips and what works</figcaption></figure>
+<h3 id="trader-flow">Trader flow<a class="anchor" href="#trader-flow" title="Permanent link">#</a></h3>
+<p><code>ott_flow</code>: one lane per symbol over a day, with your orders (rings), fills (triangles), refusals and cancels
+(crosses); drag the <strong>Replay</strong> slider or press <strong>Play</strong> to watch the day build up; the event log below. It runs
+<code>journal all --json</code>.</p>
+<figure class="shot"><img src="images/window_flow.png" alt="One lane a symbol: orders, fills and cancels over the day" loading="lazy"><figcaption>One lane a symbol: orders, fills and cancels over the day</figcaption></figure>
+<h3 id="scoreboard">Scoreboard<a class="anchor" href="#scoreboard" title="Permanent link">#</a></h3>
+<p><code>ott_scoreboard</code>: each method's picks scored once they are labelled: the hit rate (a target before the stop), the
+average R, MFE and MAE by method, side and asset; how the picks ended; the missed wins; your own trades by tag.
+<strong>Label now</strong> labels the finished picks on their bars. <strong>Show: Compare</strong> puts your closed trades next to OSA's,
+OCA's and OOA's virtual and paper trades by strategy and <strong>Period</strong> (day, week, month, all). It runs
+<code>review scoreboard --json</code>, <code>review label</code> and <code>compare --json</code>.</p>
+<figure class="shot"><img src="images/window_scoreboard.png" alt="The scoreboard before the picks are labelled" loading="lazy"><figcaption>The scoreboard before the picks are labelled</figcaption></figure>
+<h3 id="replay">Replay<a class="anchor" href="#replay" title="Permanent link">#</a></h3>
+<p><code>ott_replay</code>: a past day on a clock. One lane a symbol with the picks (picked, filled, out), your orders and fills
+and your notes; the slider and <strong>Play</strong>; the events below. <strong>Rerun SIP</strong> runs OSA's SIP again on the day's saved
+inputs to compare. It runs <code>replay DAY --json [--rerun]</code>.</p>
+<figure class="shot"><img src="images/window_replay.png" alt="A day replayed: the picks, a missed-trade note and your fills" loading="lazy"><figcaption>A day replayed: the picks, a missed-trade note and your fills</figcaption></figure>
+<h3 id="taxes">Taxes<a class="anchor" href="#taxes" title="Permanent link">#</a></h3>
+<p><code>ott_taxes</code>: the realized gains by Form 8949 part (and Section 1256), the year's tax estimate, the open and closed
+lots, the wash sales, the harvest list and the <strong>Wash check</strong> (would buying this now wash a recent loss?).
+<strong>Import...</strong> reads a broker's trades CSV. It runs <code>tax report|estimate|lots|harvest|wash --json</code>. Planning
+estimates only, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
+<figure class="shot"><img src="images/window_taxes.png" alt="The realized gains and the estimate" loading="lazy"><figcaption>The realized gains and the estimate</figcaption></figure>
+<h2 id="monitor">Monitor<a class="anchor" href="#monitor" title="Permanent link">#</a></h2>
+<h3 id="settings">Settings<a class="anchor" href="#settings" title="Permanent link">#</a></h3>
+<p><code>ott_settings</code>: every settings file (account, manager, alerts, watch, tax profile, sources, watch list, borrow table,
+launcher) in an editor. <strong>Save</strong> checks the file with the loader that reads it before it saves, and keeps the
+version before; the history below lists the older versions with a line diff against the current one, and
+<strong>Restore</strong> puts the selected one back. It runs <code>settings list|show|set|history|diff|restore</code>.</p>
+<figure class="shot"><img src="images/window_settings.png" alt="An alert setting changed, with the older version&#x27;s diff" loading="lazy"><figcaption>An alert setting changed, with the older version&#x27;s diff</figcaption></figure>
+<h3 id="monitor-the-process-manager">Monitor (the process manager)<a class="anchor" href="#monitor-the-process-manager" title="Permanent link">#</a></h3>
+<p><code>ott_monitor</code>: the process manager's window. The top line shows whether the manager runs, the market session and
+the channels, with <strong>Start</strong>, <strong>Stop</strong>, <strong>Reload settings</strong> and <strong>Test alert</strong>. The jobs list has <strong>Run now</strong>,
+<strong>Pause</strong> and <strong>Resume</strong> (double-click a job for its log). The alert feed shows the newest first ("show low" adds
+the logged-only ones); double-click an event to see it and put its follow-up command, such as <code>ott plan NVDA</code>, on the
+clipboard.</p>
+<p>A tray icon shows the state: green running, red a problem open, grey stopped. Closing the window keeps it in the
+tray; <strong>Quit</strong> ends the window, never the manager. It runs <code>manager status --json</code>. The Monitor takes only
+<code>--data-dir DIR</code>. See <a href="manager-and-alerts.html">Manager and alerts</a>.</p>
+<h2 id="all-the-windows">All the windows<a class="anchor" href="#all-the-windows" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th>Program</th>
+<th>Group</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Launcher</td>
+<td><code>ott_launcher</code></td>
+<td></td>
+<td>the tiles</td>
+</tr>
+<tr>
+<td>Cockpit</td>
+<td><code>ott_cockpit</code></td>
+<td>Trade</td>
+<td><code>positions</code>, <code>order list</code>, <code>journal today</code>, <code>manager status</code></td>
+</tr>
+<tr>
+<td>Positions</td>
+<td><code>ott_positions</code></td>
+<td>Trade</td>
+<td><code>positions --json</code>, <code>journal all</code></td>
+</tr>
+<tr>
+<td>Brokers</td>
+<td><code>ott_brokers</code></td>
+<td>Trade</td>
+<td><code>broker list|log|account|positions|orders --json</code>, <code>broker enable|disable|cancel</code></td>
+</tr>
+<tr>
+<td>Order ticket</td>
+<td><code>ott_ticket</code></td>
+<td>Trade</td>
+<td><code>order ... --preview --json</code>, <code>order ... --yes</code>, <code>broker order ... --preview --json</code></td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td><code>ott_alerts</code></td>
+<td>Trade</td>
+<td><code>alerts list --json</code>, <code>alert list --json</code>, <code>alerts rules --json</code>, <code>alerts rule ...</code></td>
+</tr>
+<tr>
+<td>Option chain</td>
+<td><code>ott_chain</code></td>
+<td>Analyze</td>
+<td><code>options SYM --chain --json</code></td>
+</tr>
+<tr>
+<td>Vol surface</td>
+<td><code>ott_vol</code></td>
+<td>Analyze</td>
+<td><code>options SYM --chain --json</code></td>
+</tr>
+<tr>
+<td>Watch lists</td>
+<td><code>ott_watch</code></td>
+<td>Analyze</td>
+<td><code>watchlist --json</code>, <code>watchlist add|rm</code></td>
+</tr>
+<tr>
+<td>News</td>
+<td><code>ott_headlines</code></td>
+<td>Analyze</td>
+<td><code>news [SYM] --json</code></td>
+</tr>
+<tr>
+<td>Utilities</td>
+<td><code>ott_utilities</code></td>
+<td>Analyze</td>
+<td><code>util --list --json</code>, <code>util NAME ... --json</code></td>
+</tr>
+<tr>
+<td>Chart</td>
+<td><code>ott_chart</code></td>
+<td>Analyze</td>
+<td><code>fetch bars</code> or <code>chart --json</code>, <code>plan</code>, <code>cip</code>, <code>cone</code></td>
+</tr>
+<tr>
+<td>Scanner</td>
+<td><code>ott_scanner</code></td>
+<td>Analyze</td>
+<td><code>scan sip|swing|long|cip --json</code></td>
+</tr>
+<tr>
+<td>Plan</td>
+<td><code>ott_plan</code></td>
+<td>Analyze</td>
+<td><code>plan</code>, <code>options</code>, <code>news</code>, <code>cip</code></td>
+</tr>
+<tr>
+<td>Journal</td>
+<td><code>ott_journal</code></td>
+<td>Review</td>
+<td><code>journal all --json</code>, <code>journal note</code></td>
+</tr>
+<tr>
+<td>Trades</td>
+<td><code>ott_trades</code></td>
+<td>Review</td>
+<td><code>trades DAY|all --json</code></td>
+</tr>
+<tr>
+<td>Trader flow</td>
+<td><code>ott_flow</code></td>
+<td>Review</td>
+<td><code>journal all --json</code></td>
+</tr>
+<tr>
+<td>Scoreboard</td>
+<td><code>ott_scoreboard</code></td>
+<td>Review</td>
+<td><code>review scoreboard --json</code>, <code>review label</code>, <code>compare --json</code></td>
+</tr>
+<tr>
+<td>Replay</td>
+<td><code>ott_replay</code></td>
+<td>Review</td>
+<td><code>replay DAY --json [--rerun]</code></td>
+</tr>
+<tr>
+<td>Taxes</td>
+<td><code>ott_taxes</code></td>
+<td>Review</td>
+<td><code>tax report|estimate|lots|harvest|wash --json</code></td>
+</tr>
+<tr>
+<td>Settings</td>
+<td><code>ott_settings</code></td>
+<td>Monitor</td>
+<td><code>settings list|show|set|history|diff|restore</code></td>
+</tr>
+<tr>
+<td>Monitor</td>
+<td><code>ott_monitor</code></td>
+<td>Monitor</td>
+<td><code>manager status --json</code>, <code>manager start|stop|...</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"the ott program is not next to this window".</strong> The windows look for <code>ott</code> in their own folder, then on the
+  <code>PATH</code>. Keep the programs together (as every package installs them).</li>
+<li><strong>A window is empty or shows an error in its status line.</strong> Run the command it names in a terminal with the same
+  <code>--data-dir</code>; the command line gives the full message (a missing key, no network, an empty quote store).</li>
+<li><strong>Two data folders.</strong> A window started with <code>--data-dir</code> reads that folder; one started from the launcher reads
+  <code>$OTT_DATA</code> or <code>~/ott_data</code>. Check the folder before you trust the numbers.</li>
+<li><strong>The windows do not appear on Linux.</strong> They need a desktop session (Wayland or X11). Over SSH, use the command line.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>The manager behind the Monitor and Alerts windows: <a href="manager-and-alerts.html">Manager and alerts</a>.</li>
+<li>Every command the windows run: <a href="commands.html">Command reference</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="manager-and-alerts.html"><small>Previous</small>Manager and alerts</a><a class="next" href="commands.html"><small>Next</small>Command reference</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-launcher">The launcher</a></li><li><a href="#options-every-window-takes">Options every window takes</a></li><li><a href="#how-a-window-gets-its-data">How a window gets its data</a></li><li><a href="#trade">Trade</a><ul><li><a href="#cockpit">Cockpit</a></li><li><a href="#positions">Positions</a></li><li><a href="#order-ticket">Order ticket</a></li><li><a href="#brokers">Brokers</a></li><li><a href="#alerts">Alerts</a></li></ul></li><li><a href="#analyze">Analyze</a><ul><li><a href="#option-chain">Option chain</a></li><li><a href="#vol-surface">Vol surface</a></li><li><a href="#watch-lists">Watch lists</a></li><li><a href="#news">News</a></li><li><a href="#utilities">Utilities</a></li><li><a href="#chart">Chart</a></li><li><a href="#scanner">Scanner</a></li><li><a href="#plan">Plan</a></li></ul></li><li><a href="#review">Review</a><ul><li><a href="#journal">Journal</a></li><li><a href="#trades">Trades</a></li><li><a href="#trader-flow">Trader flow</a></li><li><a href="#scoreboard">Scoreboard</a></li><li><a href="#replay">Replay</a></li><li><a href="#taxes">Taxes</a></li></ul></li><li><a href="#monitor">Monitor</a><ul><li><a href="#settings">Settings</a></li><li><a href="#monitor-the-process-manager">Monitor (the process manager)</a></li></ul></li><li><a href="#all-the-windows">All the windows</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

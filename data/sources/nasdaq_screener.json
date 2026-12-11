@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.nasdaq.com/api/screener/stocks",
+  "caps": [
+    "stock_screener"
+  ],
+  "docs": "https://www.nasdaq.com/market-activity/stocks/screener",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "no stated limit; one request answers every listed stock (read it every few minutes at most)",
+  "min_interval_ms": 2000,
+  "name": "nasdaq_screener",
+  "retries": 3,
+  "terms": "nasdaq.com terms of use: personal, non-commercial use; no redistribution",
+  "timeout_s": 60,
+  "title": "Nasdaq stock screener (every listed stock's last sale, change, volume)",
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36"
+}

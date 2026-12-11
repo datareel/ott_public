@@ -1,0 +1,21 @@
+$ ott account init --type margin --cash 50000 --per-contract 0.50 --borrow-rate 0.04
+virtual margin account: starting cash 50000.00, fees 0.50 a contract, 0.00 a share, borrow 4.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott settings show account
+{
+  "mode": "virtual",
+  "starting_cash": "50000",
+  "type": "margin",
+  "per_contract": "0.5",
+  "per_share": "0",
+  "borrow_rate": 0.04,
+  "crypto_cash": "100000"
+}
+$ ott borrow set GME htb --rate 0.25
+GME: htb at 25.00% a year
+$ ott borrow
+general (easy to borrow) rate 4.00% a year; symbols not listed are easy to borrow
+  GME      htb     25.00%
+$ ott settings show borrow
+symbol,status,annual_rate
+GME,htb,0.25

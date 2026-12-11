@@ -1,0 +1,25 @@
+{
+  "assets": [
+    "stock",
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.massive.com",
+  "caps": [
+    "bars_daily",
+    "bars_intraday",
+    "news"
+  ],
+  "docs": "https://massive.com/docs/rest/stocks/aggregates/custom-bars",
+  "enabled": true,
+  "key": "massive",
+  "kind": "keyed",
+  "limits": "Basic (free) plan: 5 calls a minute, 2 years of history, end-of-day data",
+  "min_interval_ms": 12500,
+  "name": "massive",
+  "retries": 3,
+  "terms": "Massive terms of service: personal, non-commercial use on the free plan",
+  "timeout_s": 30,
+  "title": "Massive (formerly Polygon.io) stock and crypto aggregates, news",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

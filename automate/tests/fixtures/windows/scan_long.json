@@ -1,0 +1,56 @@
+{
+ "schema": "ott_scan_long/1",
+ "context": {
+  "spy": {
+   "close": 601.2,
+   "sma200": 560.4,
+   "ret1y": 0.14
+  }
+ },
+ "picks": [
+  {
+   "ticker": "GOLF",
+   "row": {
+    "Score": 81.0,
+    "Rating": "ACCUMULATE",
+    "Price": 95.4,
+    "Reasons": "fundamentals 8/10; revenue up 3 years",
+    "No_Plan": ""
+   },
+   "plan": {
+    "status": "WAITING",
+    "entry_low": 88.0,
+    "entry_high": 92.0,
+    "entry_by": "2026-12-16",
+    "adds": [
+     {
+      "label": "Add 1",
+      "price": 114.2
+     }
+    ],
+    "stop": 80.0,
+    "stop_text": "a close under the 50 day line",
+    "targets": [
+     {
+      "label": "Sell 1",
+      "price": 131.0,
+      "part": 0.33,
+      "eta": "2027-01-08",
+      "hit": null
+     },
+     {
+      "label": "Sell 2",
+      "price": 139.5,
+      "part": 0.33,
+      "eta": "2027-02-05",
+      "hit": null
+     }
+    ],
+    "time_stop_text": "out by 2027-03-01 if no sell point"
+   },
+   "warnings": [],
+   "error": "",
+   "cone": null
+  }
+ ]
+}

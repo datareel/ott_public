@@ -1,0 +1,25 @@
+{
+  "assets": [
+    "stock",
+    "crypto",
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "",
+  "caps": [
+    "rss",
+    "halts"
+  ],
+  "docs": "https://www.rssboard.org/rss-specification",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "each feed's own; read a feed a few times an hour at most",
+  "min_interval_ms": 2000,
+  "name": "rss",
+  "retries": 3,
+  "terms": "each publisher's terms: headlines and links for your own use; read the article on its site",
+  "timeout_s": 30,
+  "title": "Company and exchange RSS / Atom feeds (trade halts, press releases, investor relations)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

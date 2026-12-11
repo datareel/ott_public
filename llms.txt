@@ -1,0 +1,29 @@
+# OTT (Open Trading Tools)
+
+> OTT is a manual set of trading tools for stocks, crypto and options: the `ott` command line, `ott-utils` and desktop windows, in C++17 on DataReel 7.5 (GPL-3.0-or-later), for Linux and Windows. Quotes, charts, option chains and pricing, scans and trade plans (day, swing, long, coins in play, options), virtual trading with realistic fills (stocks, shorts, options, crypto spot and perpetual futures, cash / Reg T / portfolio margin), broker paper trading, live trading off until a person turns it on behind a risk gate, a process manager with alerts, review and tax tools. Not financial advice.
+
+Build with CMake (`cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build cpp/build -j4`), test with `ctest --test-dir cpp/build`. Keys go only into OTT's encrypted key database through `ott keys set NAME`, typed by a person, and are never printed. Tests use a scratch data folder (`OTT_DATA`). A person approves every step that changes something; an agent never sends a broker order on its own (AGENTS.md).
+
+## Guides
+
+- [AGENTS.md](AGENTS.md): rules for AI-assisted work, what is where, the shortest path, changing the code
+- [Building](docs/ai/building.md): tools, the CMake build on Linux and Windows, tests, packages
+- [Setting up](docs/ai/setup.md): install, the data folder, first run with no keys, the launcher, the process manager
+- [Connecting market data](docs/ai/data-connections.md): the free sources and their limits, keys, drsecrets, real time feeds, standalone
+- [Connecting a broker](docs/ai/brokers.md): paper at Alpaca first, the risk gate, the switches, what an agent may do
+- [Tests and upgrades](docs/ai/testing-and-upgrades.md): the suites, the docs check, updating an install, DataReel upgrades
+- [Troubleshooting](docs/ai/troubleshooting.md): read-only checks, problems by area, when to stop and ask
+
+## Reference
+
+- [README](README.md): what OTT is, the folders, the license
+- [User manual](docs/manual/00-index.md): every feature, with runnable examples (built into docs/html; online at https://ocacore.com/tools/docs/)
+- [Command reference](docs/manual/90-commands.md): every `ott` command and option, the exit codes, the `--json` schemas
+- [Configuration](docs/manual/91-config.md): the data folder, environment variables, settings files
+- [CLI notes](docs/cli.md): the maintainers' command table with real output
+- [Data sources](docs/data_sources.md): each source's API, limits, terms and key
+- [NOTICE](NOTICE): the additional terms and the scope of the license
+
+## Optional
+
+- [llms-full.txt](llms-full.txt): AGENTS.md and every guide in one file

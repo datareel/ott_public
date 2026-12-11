@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real time feeds - OTT docs</title>
+<meta name="description" content="Stream live crypto and stock quotes and poll option chains into the quote store with ott feed run, check them with ott feed status, and let the process manager keep them running.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html" class="on" aria-current="page">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Data</span><span>/</span><span aria-current="page">Real time feeds</span></nav><h1 class="docs-h1">Real time feeds</h1><p class="docs-lede">Stream live crypto and stock quotes and poll option chains into the quote store with ott feed run, check them with ott feed status, and let the process manager keep them running.</p><p><code>ott feed run</code> keeps each symbol's latest quote as it changes and writes the changed ones into the quote store every
+few seconds. Everything that reads the store then sees live prices: <code>ott quote</code>, <code>ott chart</code>, <code>ott chain</code>, the
+virtual fills, the price alerts, the watchers and the windows.</p>
+<p>A feed is <strong>read only</strong>: it sends only its subscribe message (and Alpaca's sign-in message). It never places an
+order.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> Every command on this page needs the network, so none is run in the examples and no output is shown as
+real. On a node where OSA, OCA or OOA already stream quotes, read their store with <code>--db</code> instead of running a
+second feed (<a href="market-data.html#standalone-or-on-a-shared-node">Market data</a>).</p>
+</aside>
+<h2 id="the-feeds">The feeds<a class="anchor" href="#the-feeds" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Follows</th>
+<th>Key</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coinbase_ws</code></td>
+<td>crypto pairs (<code>--pairs BTC-USD,ETH-USD</code>): bid, ask, the last trade and its side, the 24 h volume</td>
+<td>none</td>
+<td>Coinbase Exchange's public WebSocket ticker, one connection</td>
+</tr>
+<tr>
+<td><code>alpaca_ws</code></td>
+<td>stocks (<code>--stocks AAPL,SPY</code>): quotes and trades from IEX</td>
+<td><code>alpaca_paper</code> (<a href="keys.html">Keys</a>)</td>
+<td>Alpaca's free market data stream (the IEX feed), one connection</td>
+</tr>
+<tr>
+<td><code>option_poll</code></td>
+<td>the option chains of <code>--options SPY,QQQ</code>: bid, ask, last, volume, open interest</td>
+<td>the chain source's</td>
+<td>asks the <code>option_chain</code> sources in their order every <code>--option-every</code> seconds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The option poll is not a stream: it reads a whole chain each time, from the first <code>option_chain</code> source that answers
+(yfinance by default; Cboe's free quotes, off by default, are 15 minutes delayed). See <code>ott sources order option_chain</code>.</p>
+<h2 id="ott-feed-run">ott feed run<a class="anchor" href="#ott-feed-run" title="Permanent link">#</a></h2>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott feed run [--pairs P1,P2] [--stocks S1,S2] [--options U1,U2] [--option-every S] [--option-source NAME]
+             [--every S] [--seconds N] [--print] [--no-store]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--pairs P1,P2</code></td>
+<td></td>
+<td>crypto pairs for Coinbase (<code>BTC-USD</code>; a pair is <code>BASE-QUOTE</code>)</td>
+</tr>
+<tr>
+<td><code>--stocks S1,S2</code></td>
+<td></td>
+<td>stocks and ETFs for Alpaca (a pair here is refused: use <code>--pairs</code>)</td>
+</tr>
+<tr>
+<td><code>--options U1,U2</code></td>
+<td></td>
+<td>underlyings whose option chains to poll</td>
+</tr>
+<tr>
+<td><code>--option-every S</code></td>
+<td>60</td>
+<td>seconds between two polls of the chains (never under 15)</td>
+</tr>
+<tr>
+<td><code>--option-source NAME</code></td>
+<td>the <code>option_chain</code> order</td>
+<td>ask this chain source only</td>
+</tr>
+<tr>
+<td><code>--every S</code></td>
+<td>5</td>
+<td>seconds between two writes to the store</td>
+</tr>
+<tr>
+<td><code>--seconds N</code></td>
+<td>run until Ctrl-C</td>
+<td>stop after N seconds</td>
+</tr>
+<tr>
+<td><code>--print</code></td>
+<td></td>
+<td>print each changed quote (time, symbol, bid, ask, last, the trade's side)</td>
+</tr>
+<tr>
+<td><code>--no-store</code></td>
+<td></td>
+<td>do not write the store: only print (use with <code>--print</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>--pairs</code>, <code>--stocks</code> or <code>--options</code>, the feed follows the <a href="market-data.html#the-data-folder">watch list</a>
+(<code>&lt;data&gt;/watchlist.txt</code>): pairs go to Coinbase, everything else to Alpaca. With nothing to follow it stops and says
+so.</p>
+<p>The feed writes to <code>&lt;data&gt;/store</code>, or to the store <code>--db DIR</code> names (never one inside <code>osa_data</code>, <code>oca_data</code> or
+<code>ooa_data</code>). The store is opened before any connection, so a store that cannot be written stops the feed at once.</p>
+<h3 id="examples">Examples<a class="anchor" href="#examples" title="Permanent link">#</a></h3>
+<p>Watch two coins on the screen without writing anything:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott feed run --pairs BTC-USD,ETH-USD --print --no-store</code></pre></div>
+<p>Follow two coins for an hour into the store, then look at the result:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott feed run --pairs BTC-USD,SOL-USD --seconds 3600
+$ ott quote BTC-USD SOL-USD
+$ ott chart BTC-USD --1m</code></pre></div>
+<p>Stocks from Alpaca's IEX feed (the <code>alpaca_paper</code> key is read once, at the start):</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott feed run --stocks AAPL,NVDA,SPY --print</code></pre></div>
+<p>The SPY and QQQ option chains every two minutes, from yfinance only:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott feed run --options SPY,QQQ --option-every 120 --option-source yfinance</code></pre></div>
+<p>Everything on the watch list, in the background, with the key database unlocked by a key file:</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t9l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t9w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t9l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>nohup ott feed run --key-file ~/.ott_keys.key &gt; ~/ott_feed.log 2&gt;&amp;1 &amp;</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t9w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Start-Process ott -ArgumentList &#x27;feed&#x27;,&#x27;run&#x27;,&#x27;--key-file&#x27;,&quot;$HOME\ott_keys.key&quot; -WindowStyle Hidden</code></pre></div></div></div>
+<p>The process manager does this for you (below); prefer it to a hand-made background job.</p>
+<h3 id="what-it-prints">What it prints<a class="anchor" href="#what-it-prints" title="Permanent link">#</a></h3>
+<p>At the start, one line saying what is followed and where it goes, for example
+<code>feed: 2 crypto (Coinbase)  3 stocks (Alpaca IEX)  -&gt; /home/you/ott_data/store, Ctrl-C ends</code>. With <code>--print</code>, a
+line for each changed quote. At the end, <code>feed: stopped, N records written (ott feed status)</code>.</p>
+<h2 id="ott-feed-status">ott feed status<a class="anchor" href="#ott-feed-status" title="Permanent link">#</a></h2>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott feed status
+$ ott feed status --json</code></pre></div>
+<p>It reads <code>&lt;data&gt;/feed/status.json</code>, which the running feed rewrites at every store write, and prints whether the feed
+is running, when it last wrote, the records written and the symbols followed, then each source's state, its quote
+count, the time of its last quote and its last error. <code>--json</code> prints the file as it is (schema
+<code>ott_feed_status/1</code>). Before the first <code>ott feed run</code> it says there is no feed status yet.</p>
+<h2 id="when-a-connection-drops-or-is-refused">When a connection drops or is refused<a class="anchor" href="#when-a-connection-drops-or-is-refused" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>A dropped connection</strong> is tried again after 5 seconds, then after a doubling wait up to 5 minutes.</li>
+<li><strong>A refusal</strong> stops that feed (the others go on) and <code>ott feed status</code> shows why: a bad key, a symbol the source
+  does not have, a subscription the account does not include, or Alpaca's connection limit. Trying again would not
+  help, so OTT does not.</li>
+<li><strong>No <code>alpaca_paper</code> key</strong>: the stock feed is skipped with "no alpaca_paper key (ott keys set alpaca_paper ...)";
+  the crypto and option feeds still run.</li>
+</ul>
+<h3 id="one-stream-per-alpaca-account">One stream per Alpaca account<a class="anchor" href="#one-stream-per-alpaca-account" title="Permanent link">#</a></h3>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> Alpaca's free plan allows <strong>one</strong> market data connection per account. When another program (for
+example an OSA trader using the same key) already holds it, Alpaca refuses OTT's with <code>406 connection limit
+exceeded</code> and the stock feed stops. OTT never takes the connection away from the other program. Use a separate
+Alpaca account's key for OTT, or read the other program's store with <code>--db</code>.</p>
+</aside>
+<p>Coinbase's public ticker has no such limit, and the option poll is ordinary requests within each source's limits
+(<a href="market-data.html#what-is-there">Market data</a>).</p>
+<h2 id="the-managers-feed-job">The manager's feed job<a class="anchor" href="#the-managers-feed-job" title="Permanent link">#</a></h2>
+<p>The <a href="manager-and-alerts.html">process manager</a> has a <code>feed</code> job that runs <code>ott feed run --seconds 290</code> every 5
+minutes, so the feed restarts by itself after a crash or a reboot. It follows the watch list.</p>
+<p>It is <strong>off by default</strong>, because a stock stream takes Alpaca's one connection for the key. Turn it on in
+<code>&lt;data&gt;/manager/manager.json</code> (only the changes):</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;jobs&quot;: {&quot;feed&quot;: {&quot;enabled&quot;: true}}}</code></pre></div>
+<p>Then reload the manager and check the job:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott manager reload
+$ ott manager jobs
+$ ott manager run-now feed
+$ ott feed status</code></pre></div>
+<p>The manager passes the key database's unlock options it was started with (<code>--key-file</code>, <code>--password-file</code>,
+<code>--rsa-key</code>) on to the job, so start it with one of them when the watch list has stocks.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"nothing to follow"</strong>: give <code>--pairs</code>, <code>--stocks</code> or <code>--options</code>, or add symbols to <code>&lt;data&gt;/watchlist.txt</code>
+  (<code>ott watchlist add BTC-USD AAPL</code>).</li>
+<li><strong>"--stocks: BTC-USD is a crypto pair"</strong>: pairs go in <code>--pairs</code>.</li>
+<li><strong>The stock feed stops with 406</strong>: another program holds the account's one stream (above).</li>
+<li><strong>Quotes stop updating but the feed runs</strong>: <code>ott feed status</code> shows each source's last quote time and error.
+  Outside market hours a stock feed is quiet; crypto trades all day.</li>
+<li><strong>The store grows</strong>: every changed quote is a record. Run the feed for the symbols you need.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>What reads the store: <a href="market-data.html">Market data</a>, <a href="virtual-trading.html">Virtual trading</a>.</li>
+<li>The <code>alpaca_paper</code> key: <a href="keys.html">Keys</a>.</li>
+<li>The manager, its jobs and alerts: <a href="manager-and-alerts.html">Manager and alerts</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="keys.html"><small>Previous</small>Keys</a><a class="next" href="virtual-trading.html"><small>Next</small>Virtual trading</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-feeds">The feeds</a></li><li><a href="#ott-feed-run">ott feed run</a><ul><li><a href="#examples">Examples</a></li><li><a href="#what-it-prints">What it prints</a></li></ul></li><li><a href="#ott-feed-status">ott feed status</a></li><li><a href="#when-a-connection-drops-or-is-refused">When a connection drops or is refused</a><ul><li><a href="#one-stream-per-alpaca-account">One stream per Alpaca account</a></li></ul></li><li><a href="#the-managers-feed-job">The manager&#x27;s feed job</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

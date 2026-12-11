@@ -1,0 +1,49 @@
+{
+ "schema": "ott_events/1",
+ "day": "2026-12-09",
+ "events": [
+  {
+   "time_et": "2026-12-09T09:31:00",
+   "priority": "normal",
+   "kind": "scan",
+   "symbol": "ALFA",
+   "title": "ALFA in play: SIP day trade (test)",
+   "text": "gap +4.7% on news",
+   "sent": [
+    "desktop"
+   ]
+  },
+  {
+   "time_et": "2026-12-09T09:41:00",
+   "priority": "high",
+   "kind": "price",
+   "symbol": "BRVO",
+   "title": "BRVO below 8.50 (now 8.47)",
+   "text": "price alert #2 fired",
+   "sent": [
+    "desktop",
+    "pushover"
+   ]
+  },
+  {
+   "time_et": "2026-12-09T10:02:00",
+   "priority": "low",
+   "kind": "gainer",
+   "symbol": "CHRL",
+   "title": "CHRL up 12% on 3x volume (test)",
+   "text": "",
+   "sent": [],
+   "suppressed": "low priority: the feed only"
+  },
+  {
+   "time_et": "2026-12-09T10:15:00",
+   "priority": "normal",
+   "kind": "news",
+   "symbol": "BRVO",
+   "title": "BRVO: cuts its outlook (down_lot)",
+   "text": "",
+   "sent": [],
+   "suppressed": "quiet hours"
+  }
+ ]
+}

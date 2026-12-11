@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys - OTT docs</title>
+<meta name="description" content="Keep the data source and broker keys in OTT&#x27;s encrypted key database with ott keys, or read a drsecrets copy on a shared node - never in a file, the environment or an argument.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html" class="on" aria-current="page">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Data</span><span>/</span><span aria-current="page">Keys</span></nav><h1 class="docs-h1">Keys</h1><p class="docs-lede">Keep the data source and broker keys in OTT&#x27;s encrypted key database with ott keys, or read a drsecrets copy on a shared node - never in a file, the environment or an argument.</p><p>OTT needs no key to start: the quote store, the virtual accounts and the free data sources work without one. A key is
+needed for a keyed data source (Alpaca's IEX bars and stream, FRED, Finnhub, ...), for a broker account, and for the
+Pushover and e-mail alerts.</p>
+<p>Keys live in one place: an <strong>Encrypted Password Database (EPDB)</strong> file that <code>ott keys</code> manages. OTT reads a key only
+when it sends a request, keeps it in memory, and wipes it after. <strong>A key is never written to a file, a command line
+argument, the environment or a log, and OTT never prints one.</strong> There is no <code>--api-key</code> option and no <code>ALPACA_KEY</code>
+variable, on purpose. Every key is encrypted: OTT ships no plain text keys file. If you want flat file keys anyway, you can change the code in your own copy to read them (an AI agent may make the
+change at your request; the changed code should print this warning each time it reads the file). OTT warns
+against it: <strong>a flat file should be encrypted if at all possible</strong>, so keep the
+file private (owner read only), never in a git repository, a backup that leaves the machine or a shared folder.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is a manual trading platform: every trade is made by a person. A live trading key (<code>alpaca_live</code>,
+<code>webull_live</code>, <code>schwab</code>, <code>coinbase_trade</code>) is typed by you, into the encrypted database, like any other key
+(<a href="brokers.html#a-manual-trading-platform">Brokers</a>).</p>
+<p><strong>Note:</strong> No command on this page is run in the examples, and the values below are placeholders. Type your own
+keys only at the hidden prompts <code>ott keys set</code> shows.</p>
+</aside>
+<h2 id="what-you-need">What you need<a class="anchor" href="#what-you-need" title="Permanent link">#</a></h2>
+<p><code>ott keys</code> opens the database through EPDB's <code>epdb_auth_tool</code>, which OTT's packages do <strong>not</strong> include: install the
+EPDB package (free, no additional cost; it runs on your computer with no cloud key service) (Linux RPM, or the Windows installer, which puts <code>epdb_auth_tool</code> on the <code>PATH</code>) first. When it is not
+on the <code>PATH</code>, give <code>--epdb-auth-tool PATH</code> on every <code>ott keys</code> command (and on the commands that read keys).
+Without it the command stops with "epdb_auth_tool not found ...: install EPDB, or give --epdb-auth-tool PATH".
+Without EPDB, everything that needs no key still works.</p>
+<h2 id="the-database">The database<a class="anchor" href="#the-database" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File</td>
+<td><code>&lt;data&gt;/keys/ott_keys.ehd</code> (the <code>keys</code> folder mode 700)</td>
+</tr>
+<tr>
+<td>Another file</td>
+<td><code>--keys-db FILE</code>, or <code>OTT_KEYS_DB=FILE</code> in the environment (a path, never a key)</td>
+</tr>
+<tr>
+<td>Never</td>
+<td>inside <code>osa_data</code>, <code>oca_data</code> or <code>ooa_data</code>: the shared node's keys stay in drsecrets (below)</td>
+</tr>
+<tr>
+<td>Records</td>
+<td>one a key, by name (<code>alpaca_paper</code>, <code>finnhub</code>, ...): letters, digits, <code>_ - . /</code>, up to 64</td>
+</tr>
+<tr>
+<td>Fields</td>
+<td><code>username</code> (the API key id), <code>password</code> (the secret), <code>account-information</code>, <code>website-link</code>, <code>notes</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="unlocking-it">Unlocking it<a class="anchor" href="#unlocking-it" title="Permanent link">#</a></h3>
+<p>Each command that opens the database unlocks it one of these ways. Give at most one option. <strong>The default is the
+password: EPDB on your computer, with no other service.</strong> The smart card, the unlock command and the KMS / vault
+settings below are optional and used only when you set them up.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Unlocks with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(none)</td>
+<td>the database password, asked on the terminal with no echo (8 characters or more); with no terminal, the first line of standard input</td>
+</tr>
+<tr>
+<td><code>--key-file FILE</code></td>
+<td>an EPDB key file (<code>ott keys init --key-file FILE</code> makes it when it is missing)</td>
+</tr>
+<tr>
+<td><code>--password-file FILE</code></td>
+<td>a file holding the password</td>
+</tr>
+<tr>
+<td><code>--rsa-key [--rsa-passphrase-file FILE]</code></td>
+<td>your EPDB RSA key</td>
+</tr>
+<tr>
+<td><code>--smartcard [--smartcard-slot N] [--smartcard-cert-id ID] [--smartcard-provider MODULE]</code></td>
+<td>a smart card or token with PKCS#11 that has access to the database (<code>ott keys smartcard add</code>); the PIN asked with no echo</td>
+</tr>
+<tr>
+<td><code>--unlock-command "PROGRAM ARGS"</code></td>
+<td>the first line a command prints (a password manager's command line, a script)</td>
+</tr>
+<tr>
+<td>(saved) <code>ott keys kms setup</code></td>
+<td>the password kept in AWS KMS, Google Cloud KMS, Azure Key Vault or HashiCorp Vault, read through that service's own command line tool (below); <code>--no-kms</code> asks for the password instead</td>
+</tr>
+</tbody>
+</table></div>
+<p>The password and every value reach <code>epdb_auth_tool</code> on its standard input, never on its command line, so they do not
+show in a process list. A program that runs in the background (the process manager, a cron line, a scheduled task) has
+no terminal to ask on: give it <code>--key-file</code> or <code>--password-file</code>, and keep that file readable by you alone.</p>
+<h3 id="a-smart-card">A smart card<a class="anchor" href="#a-smart-card" title="Permanent link">#</a></h3>
+<p>EPDB can open the database with a smart card or USB token (PKCS#11: a PIV card, a YubiKey-type token, an HSM with a
+PKCS#11 module). Give the card access once, unlocking with the password, then use it:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys smartcard add --smartcard-cert-id 01
+keys database password:
+the smart card has access to /home/you/ott_data/keys/ott_keys.ehd (unlock with: ott keys --smartcard list)
+
+$ ott keys --smartcard list
+smart card PIN:
+alpaca_paper</code></pre></div>
+<p>The PIN goes to <code>epdb_auth_tool</code> on its standard input, never on a command line. <code>--smartcard-slot</code>,
+<code>--smartcard-cert-id</code> and <code>--smartcard-provider</code> (the PKCS#11 module, default OpenSC's) pick the card when there are
+several. A new database is always made with a password (or <code>--key-file</code>); add the card after.</p>
+<h3 id="a-kms-a-vault-or-a-command-optional">A KMS, a vault or a command (optional)<a class="anchor" href="#a-kms-a-vault-or-a-command-optional" title="Permanent link">#</a></h3>
+<p>With <code>ott keys kms setup</code> the database's <strong>password</strong> is kept by a key service you already use, and OTT asks that
+service for it instead of asking you. OTT builds in no cloud library and sends nothing itself: it runs the
+service's own command line tool, which you install and sign in to first. The keys stay in the EPDB file either way.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Tool</th>
+<th>Setup</th>
+<th>The password is kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aws</code></td>
+<td>AWS CLI (<code>aws</code>)</td>
+<td><code>--key-id ID|ARN|alias/NAME [--region R] [--profile P]</code></td>
+<td>encrypted by your KMS key; the ciphertext (useless without the key) in the settings</td>
+</tr>
+<tr>
+<td><code>gcp</code></td>
+<td>Google Cloud CLI (<code>gcloud</code>)</td>
+<td><code>--key projects/P/locations/L/keyRings/R/cryptoKeys/K</code></td>
+<td>encrypted by your Cloud KMS key, as aws</td>
+</tr>
+<tr>
+<td><code>azure</code></td>
+<td>Azure CLI (<code>az</code>)</td>
+<td><code>--vault NAME --secret NAME</code></td>
+<td>as a Key Vault secret</td>
+</tr>
+<tr>
+<td><code>vault</code></td>
+<td>HashiCorp Vault CLI (<code>vault</code>)</td>
+<td><code>--kv-path PATH [--field password]</code> (<code>VAULT_ADDR</code>, <code>VAULT_TOKEN</code> as the tool reads them)</td>
+<td>in a KV secret</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>any program</td>
+<td><code>--unlock-command "PROGRAM ARGS"</code></td>
+<td>where that program keeps it (OTT stores nothing)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys kms setup --provider aws --key-id alias/ott-keys --region us-east-1
+keys database password:
+the keys database&#x27;s password now comes from aws (/home/you/ott_data/keys/ott_keys_unlock.json)
+ott keys and every command that reads a key unlock through it; --no-kms asks for the password instead
+
+$ ott keys kms test
+aws unlocked /home/you/ott_data/keys/ott_keys.ehd (1 keys)</code></pre></div>
+<p><code>setup</code> first checks the password you type opens the database, stores it with the provider, reads it back and
+compares, and only then saves <code>&lt;data&gt;/keys/ott_keys_unlock.json</code> (mode 600, no secret in it). The password never
+goes in a tool's arguments: <code>gcloud</code> and <code>vault</code> get it on standard input; <code>aws</code> and <code>az</code> read it from a temporary
+file in the private keys folder, mode 600, which is zeroed and removed at once. <code>--tool PATH</code> names the tool when it
+is not on the <code>PATH</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott keys kms setup --provider P ...</code></td>
+<td>store the password with P and save the settings</td>
+</tr>
+<tr>
+<td><code>ott keys kms status</code></td>
+<td>the provider and its settings (no secret), and whether its tool is found</td>
+</tr>
+<tr>
+<td><code>ott keys kms test</code></td>
+<td>unlock through the provider and count the keys</td>
+</tr>
+<tr>
+<td><code>ott keys kms remove [--yes]</code></td>
+<td>remove the settings (the password is asked again); an Azure or Vault secret stays there until you remove it</td>
+</tr>
+<tr>
+<td><code>ott keys kms providers</code></td>
+<td>the providers and their options</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any service charges and sign-ins are the provider's. When it cannot be reached, the command says so;
+<code>--no-kms</code> (or <code>ott keys kms remove</code>) goes back to the password.</p>
+<h2 id="the-commands">The commands<a class="anchor" href="#the-commands" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott keys init</code></td>
+<td>make the database (asks for the password twice)</td>
+</tr>
+<tr>
+<td><code>ott keys set NAME [--fields username,password,...]</code></td>
+<td>add a key or change its fields: each field asked with no echo; an empty answer keeps the field as it is</td>
+</tr>
+<tr>
+<td><code>ott keys list</code></td>
+<td>the key names (<code>ott keys</code> alone does the same)</td>
+</tr>
+<tr>
+<td><code>ott keys check [NAME...]</code></td>
+<td>each key and whether its username and password are set (never the values); exit 3 when one is missing</td>
+</tr>
+<tr>
+<td><code>ott keys rm NAME [--yes]</code></td>
+<td>remove a key, after a <code>[y/N]</code> confirmation</td>
+</tr>
+<tr>
+<td><code>ott keys info</code></td>
+<td>the database's EPDB format, key count, RSA / smart card users and key generation</td>
+</tr>
+<tr>
+<td><code>ott keys path</code></td>
+<td>the database's path (no unlock)</td>
+</tr>
+<tr>
+<td><code>ott keys drsecrets [status|list]</code></td>
+<td>the drsecrets copy: its settings and the map (below)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="make-the-database-and-add-a-key">Make the database and add a key<a class="anchor" href="#make-the-database-and-add-a-key" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys init
+keys database password:
+the same password again:
+made the keys database /home/you/ott_data/keys/ott_keys.ehd
+
+$ ott keys set alpaca_paper
+keys database password:
+alpaca_paper API key id (username): &lt;paste the key id&gt;
+alpaca_paper API secret (password): &lt;paste the secret&gt;
+saved alpaca_paper (username, password)</code></pre></div>
+<p>Nothing you paste is shown. A key with only an API key (FRED, Finnhub, Tiingo, ...) goes in the password field:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys set fred --fields password
+keys database password:
+fred API secret (password): &lt;paste the API key&gt;
+saved fred (password)</code></pre></div>
+<p>Other fields are asked for by name, for example a refresh token in <code>notes</code>:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys set schwab --fields username,password,notes</code></pre></div>
+<h3 id="check-list-remove">Check, list, remove<a class="anchor" href="#check-list-remove" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys check alpaca_paper finnhub
+keys database password:
+alpaca_paper  username set password set
+finnhub  missing
+
+$ ott keys list
+$ ott keys rm finnhub
+$ ott keys info
+$ ott keys path</code></pre></div>
+<p><code>ott keys check</code> with no names checks every key in the database.</p>
+<h3 id="with-no-terminal">With no terminal<a class="anchor" href="#with-no-terminal" title="Permanent link">#</a></h3>
+<p>With no terminal, <code>ott keys set</code> reads the password from the first line of standard input (unless a <code>--key-file</code>,
+<code>--password-file</code> or <code>--rsa-key</code> unlocks), then <code>field=value</code> lines; <code>#</code> lines are skipped. Use it only from a pipe
+that never touches the disk; the terminal prompt is the safer way.</p>
+<h2 id="which-key-each-part-of-ott-needs">Which key each part of OTT needs<a class="anchor" href="#which-key-each-part-of-ott-needs" title="Permanent link">#</a></h2>
+<p>Data sources (<a href="market-data.html">Market data</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key name</th>
+<th>Fields</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpaca_paper</code></td>
+<td>username = key id, password = secret</td>
+<td>Alpaca's IEX bars (<code>ott fetch bars</code>), the stock stream (<a href="feeds.html">Real time feeds</a>), the Alpaca paper account</td>
+</tr>
+<tr>
+<td><code>fred</code></td>
+<td>password = API key</td>
+<td>FRED series (<code>ott fetch series</code>)</td>
+</tr>
+<tr>
+<td><code>finnhub</code></td>
+<td>password = API key</td>
+<td>the earnings calendar, news; the <code>earnings</code> data job</td>
+</tr>
+<tr>
+<td><code>tiingo</code></td>
+<td>password = API key</td>
+<td>Tiingo bars and news</td>
+</tr>
+<tr>
+<td><code>twelvedata</code></td>
+<td>password = API key</td>
+<td>Twelve Data bars</td>
+</tr>
+<tr>
+<td><code>massive</code></td>
+<td>password = API key</td>
+<td>Massive bars and news</td>
+</tr>
+<tr>
+<td><code>fmp</code></td>
+<td>password = API key</td>
+<td>FMP daily bars and earnings</td>
+</tr>
+<tr>
+<td><code>alphavantage</code></td>
+<td>password = API key</td>
+<td>Alpha Vantage bars, earnings, news</td>
+</tr>
+<tr>
+<td><code>coingecko</code></td>
+<td>password = demo key (optional)</td>
+<td>CoinGecko coin markets: a higher limit</td>
+</tr>
+<tr>
+<td><code>bls</code></td>
+<td>password = v2 key (optional)</td>
+<td>BLS series: 500 queries a day in place of 25</td>
+</tr>
+<tr>
+<td><code>bea</code></td>
+<td>password = UserID</td>
+<td>BEA NIPA tables (<code>ott fetch bea</code>)</td>
+</tr>
+<tr>
+<td><code>census</code></td>
+<td>password = API key</td>
+<td>Census time series (<code>ott fetch census</code>)</td>
+</tr>
+<tr>
+<td><code>sec_edgar</code></td>
+<td>password = <code>&lt;your name&gt; &lt;your e-mail address&gt;</code></td>
+<td>SEC EDGAR's User-Agent (or <code>user_agent</code> in <code>&lt;data&gt;/sources/sec_edgar.json</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Brokers (<a href="brokers.html">Brokers</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key name</th>
+<th>Fields</th>
+<th>Broker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpaca_paper</code></td>
+<td>username = key id, password = secret</td>
+<td>Alpaca paper (the paper broker to use)</td>
+</tr>
+<tr>
+<td><code>alpaca_live</code></td>
+<td>username = key id, password = secret</td>
+<td>Alpaca live</td>
+</tr>
+<tr>
+<td><code>schwab</code></td>
+<td>username = app key, password = app secret, notes = refresh token</td>
+<td>Schwab</td>
+</tr>
+<tr>
+<td><code>webull_paper</code>, <code>webull_live</code></td>
+<td>username = app key, password = app secret, notes = 2FA token (when set)</td>
+<td>Webull</td>
+</tr>
+<tr>
+<td><code>coinbase_trade</code></td>
+<td>username = CDP key name, password = its PEM private key</td>
+<td>Coinbase</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alerts (<a href="manager-and-alerts.html">Manager and alerts</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key name</th>
+<th>Fields</th>
+<th>Channel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pushover</code></td>
+<td>password = app token, username = user key</td>
+<td>Pushover (<code>ott keys set pushover --fields password,username</code>)</td>
+</tr>
+<tr>
+<td><code>smtp</code></td>
+<td>username = login, password = password (an app password with most mail providers)</td>
+<td>e-mail and text alerts</td>
+</tr>
+</tbody>
+</table></div>
+<p>A keyed source without its key is skipped with the reason ("no key finnhub in ott keys (ott keys set finnhub)") and
+the next source in the order answers.</p>
+<h2 id="commands-that-read-keys">Commands that read keys<a class="anchor" href="#commands-that-read-keys" title="Permanent link">#</a></h2>
+<p><code>ott fetch</code>, <code>ott sources test</code>, <code>ott feed run</code>, <code>ott broker</code>, <code>ott manager</code>, the scans and the news read keys. Each
+takes the same unlock options as <code>ott keys</code> (<code>--key-file</code>, <code>--password-file</code>, <code>--rsa-key</code>, <code>--keys-db</code>,
+<code>--epdb-auth-tool</code>) and asks for the password, once, the first time it needs a key:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott fetch series DGS10 --limit 5
+keys database password:</code></pre></div>
+<p>The process manager passes the unlock options you start it with on to its jobs (paths only, never a value).</p>
+<h2 id="a-copy-of-drsecrets-shared-node">A copy of drsecrets (shared node)<a class="anchor" href="#a-copy-of-drsecrets-shared-node" title="Permanent link">#</a></h2>
+<p>On a node where OSA, OCA or OOA run, their keys are in <strong>drsecrets</strong>. OTT can read a copy of that database in place of
+its own, so the same data keys are not stored twice. It reads only <strong>view and data keys</strong>.</p>
+<h3 id="set-it-up">Set it up<a class="anchor" href="#set-it-up" title="Permanent link">#</a></h3>
+<p>Copy the database's two files into <code>&lt;data&gt;/keys/</code> (mode 600) and write <code>&lt;data&gt;/keys/drsecrets.json</code> (or the file
+<code>OTT_DRSECRETS</code> names):</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t8l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t8w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t8l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>mkdir -p ~/ott_data/keys &amp;&amp; chmod 700 ~/ott_data/keys
+install -m 600 /path/of/drtrade_secrets.ehd /path/of/drtrade_secrets.ehx ~/ott_data/keys/</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t8w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>New-Item -ItemType Directory -Force &quot;$HOME\ott_data\keys&quot; | Out-Null
+Copy-Item C:\path\of\drtrade_secrets.ehd, C:\path\of\drtrade_secrets.ehx &quot;$HOME\ott_data\keys\&quot;</code></pre></div></div></div>
+<p><code>&lt;data&gt;/keys/drsecrets.json</code>:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;database&quot;: &quot;~/ott_data/keys/drtrade_secrets.ehd&quot;,
+ &quot;master_key&quot;: &quot;/the/master/key/file/at/its/own/path&quot;,
+ &quot;alpaca_paper&quot;: &quot;&lt;name of the alpaca/paper/&lt;name&gt; record&gt;&quot;}</code></pre></div>
+<p>The master key file is <strong>never copied</strong>: <code>master_key</code> names it where it is, and it unlocks the copy. <code>--key-file</code>,
+<code>--password-file</code> or <code>--rsa-key</code> still work in its place. Without <code>alpaca_paper</code> set, Alpaca data is off.</p>
+<h3 id="what-it-reads">What it reads<a class="anchor" href="#what-it-reads" title="Permanent link">#</a></h3>
+<p>With the settings file present, each OTT key name is looked up in drsecrets' record titles:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>OTT key</th>
+<th>drsecrets record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpaca_paper</code></td>
+<td><code>alpaca/paper/&lt;name&gt;</code> (username, password): Alpaca's IEX data</td>
+</tr>
+<tr>
+<td><code>coinbase</code></td>
+<td><code>coinbase/view</code> (username, notes): the view-only key</td>
+</tr>
+<tr>
+<td><code>finviz</code></td>
+<td><code>finviz</code></td>
+</tr>
+<tr>
+<td><code>sec_edgar</code></td>
+<td><code>news/sec</code> (the SEC User-Agent)</td>
+</tr>
+<tr>
+<td><code>news_alpaca</code>, <code>massive</code>, <code>finnhub</code>, <code>alphavantage</code>, <code>marketaux</code>, <code>benzinga</code>, <code>polygon</code>, <code>tiingo</code>, <code>fred</code>, <code>twelvedata</code>, <code>fmp</code>, <code>coingecko</code>, <code>bls</code>, <code>bea</code>, <code>census</code></td>
+<td><code>news/&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>databento</code></td>
+<td><code>databento</code></td>
+</tr>
+<tr>
+<td><code>pushover</code></td>
+<td><code>alerts/pushover</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-it-refuses">What it refuses<a class="anchor" href="#what-it-refuses" title="Permanent link">#</a></h3>
+<p>These records are <strong>never read</strong>, refused by name before <code>epdb_auth_tool</code> runs: <code>coinbase/trade</code>, <code>alpaca/live</code>,
+<code>webull/paper</code>, <code>webull/live</code>, <code>schwab/live</code>, <code>alerts/gmail</code>. A trade, live or mail key from drsecrets is not
+available to OTT at all.</p>
+<p>The broker accounts drsecrets can reach are the other programs' accounts: OTT reads them (account, positions,
+orders) but refuses every order to them. To trade through a broker, store OTT's own key with <code>ott keys set</code> and
+remove <code>keys/drsecrets.json</code>. The copy is read only: change its keys with the drsecrets tools, not <code>ott keys</code>.</p>
+<h3 id="look-at-it">Look at it<a class="anchor" href="#look-at-it" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys drsecrets
+$ ott keys drsecrets list</code></pre></div>
+<p><code>ott keys drsecrets</code> (or <code>status</code>) prints the settings file, whether the database, its index and the master key are
+present, the Alpaca record, the map above and the refused records. <code>ott keys drsecrets list</code> unlocks the copy and
+prints each record title marked <code>data</code> (OTT reads it), <code>never</code> (refused) or <code>unused</code>, with no value.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"no keys database at ..."</strong>: run <code>ott keys init</code> first (or check <code>--keys-db</code> / <code>OTT_KEYS_DB</code>).</li>
+<li><strong>"the password must be at least 8 characters"</strong>: EPDB's rule.</li>
+<li><strong>A background job stops at "keys database password:"</strong>: it has no terminal; start it with <code>--key-file</code> or
+  <code>--password-file</code>.</li>
+<li><strong>Forgotten password</strong>: the database cannot be opened without it (or the key file / RSA key that unlocks it). Make
+  a new one with <code>ott keys init --keys-db NEWFILE</code> and set the keys again from the providers' sites.</li>
+<li><strong>A key in drsecrets that OTT will not use</strong>: it is a trade, live or mail record, refused on purpose.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>The sources these keys open: <a href="market-data.html">Market data</a>.</li>
+<li>Alpaca's stream with the <code>alpaca_paper</code> key: <a href="feeds.html">Real time feeds</a>.</li>
+<li>Paper and live accounts: <a href="brokers.html">Brokers</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="market-data.html"><small>Previous</small>Market data</a><a class="next" href="feeds.html"><small>Next</small>Real time feeds</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#the-database">The database</a><ul><li><a href="#unlocking-it">Unlocking it</a></li><li><a href="#a-smart-card">A smart card</a></li><li><a href="#a-kms-a-vault-or-a-command-optional">A KMS, a vault or a command (optional)</a></li></ul></li><li><a href="#the-commands">The commands</a><ul><li><a href="#make-the-database-and-add-a-key">Make the database and add a key</a></li><li><a href="#check-list-remove">Check, list, remove</a></li><li><a href="#with-no-terminal">With no terminal</a></li></ul></li><li><a href="#which-key-each-part-of-ott-needs">Which key each part of OTT needs</a></li><li><a href="#commands-that-read-keys">Commands that read keys</a></li><li><a href="#a-copy-of-drsecrets-shared-node">A copy of drsecrets (shared node)</a><ul><li><a href="#set-it-up">Set it up</a></li><li><a href="#what-it-reads">What it reads</a></li><li><a href="#what-it-refuses">What it refuses</a></li><li><a href="#look-at-it">Look at it</a></li></ul></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

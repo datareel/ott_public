@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://stooq.com/q/d/l/",
+  "caps": [
+    "bars_daily"
+  ],
+  "docs": "https://stooq.com/db/h/",
+  "enabled": false,
+  "key": "",
+  "kind": "free",
+  "limits": "a daily hit limit per IP (no number stated); the CSV link asks for a browser check as of 12/2026 (off by default)",
+  "min_interval_ms": 2000,
+  "name": "stooq",
+  "retries": 3,
+  "terms": "stooq.com terms: personal use",
+  "timeout_s": 30,
+  "title": "Stooq daily bars (US stocks and ETFs, indexes)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

@@ -1,0 +1,114 @@
+$ ott manager init
+the manager's settings in ~/ott_data/manager:
+  wrote ~/ott_data/manager/manager.json
+  wrote ~/ott_data/manager/alerts.json
+  wrote ~/ott_data/manager/watch.json
+the watch list: ~/ott_data/watchlist.txt (one symbol a line)
+Pushover: ott keys set pushover --fields password,username (password = the app token, username = your user key)
+ntfy: put your topic in alerts.json's ntfy_topic (anyone who knows a topic can read it: pick a long random one)
+e-mail and text: alerts.json's smtp (host, port 587 starttls or 465 tls, from, email_to, text_to: the carrier's
+  e-mail to SMS address), and the login: ott keys set smtp --fields username,password (an app password)
+$ ott manager jobs
+job            on   market  schedule                                      command / what
+gainers        yes  stocks  every 5 min (pre,regular,after)               ott watch gainers: the Nasdaq screen's big movers (10% and more, up or down)
+crypto_movers  yes  crypto  every 15 min                                  ott watch gainers --crypto: Coinbase's big 24-hour movers
+prices         yes  any     every 2 min                                   ott watch prices: price alerts (ott alert), watch list moves and volume spikes
+news           yes  any     every 10 min 05:00-23:00                      ott watch news: headlines and SEC filings on the watch list and positions
+positions      yes  any     every 5 min                                   ott watch positions: the virtual positions: P/L moves, stops, option expiry and assignment risk, liquidation distance
+earnings       yes  any     at 07:30                                      ott watch earnings: earnings dates of watched and held stocks (the next 3 days)
+wash           yes  any     at 07:00                                      ott watch wash: wash sale windows opening and closing (ott tax)
+scan_sip       yes  stocks  at 08:45 09:45 10:30 12:00 14:00 15:30        ott scan sip --top 10: OSA's SIP day trade scan (stocks in play, longs and shorts)
+scan_swing     yes  stocks  at 16:30                                      ott scan swing --top 10: OSA's TAM swing plans
+scan_cip       yes  crypto  every 60 min                                  ott scan cip --top 10: OCA's CIP crypto day trade scan
+halts          yes  stocks  every 2 min (pre,regular,after)               ott watch halts: Nasdaq's trade halts and resumptions (watched and held symbols high)
+options_watch  yes  stocks  every 15 min (regular)                        ott watch options: the watch list's and holdings' option chains: IV jumps, unusual options flow
+data_jobs      no   any     every 10 min                                  ott jobs due: the standalone data jobs (ott jobs due; OTT_STANDALONE=1 only)
+feed           no   any     every 5 min                                   ott feed run --seconds 290: the real time feeds: the watch list's quotes into the quote store (Coinbase, Alpaca IEX)
+changes: ~/ott_data/manager/manager.json (ott manager init writes an example; docs/manager.md)
+$ ott jobs list
+shared node: the jobs do not run (OSA / OCA / OOA's data is read instead; OTT_STANDALONE=1 runs them)
+symbols  the listed symbols -> ref/symbols.tsv
+    once a day, 07:00-24:00 ET weekdays; last run never
+short_volume  FINRA's latest daily short volume -> ref/short_volume/DATE.tsv
+    once a day, 18:30-24:00 ET weekdays; last run never
+rates  the Treasury yield curve, this year -> ref/rates/YEAR.tsv
+    once a day, 18:00-24:00 ET weekdays; last run never
+earnings  the next 14 days' earnings dates -> ref/earnings.tsv (keyed: finnhub)
+    once a day, 07:00-24:00 ET; last run never
+bars_daily  the watch list's daily bars -> the bar cache
+    once a day, 16:30-24:00 ET; last run never
+bars_intraday  the watch list's 5 minute bars -> the bar cache
+    every 30 min, 00:00-24:00 ET; last run never; due now
+$ ott alerts rule set "my names" --symbols NVDA,AMD --kinds news,filing,halt --channels desktop --min-priority high --cooldown 30
+added the rule my names (~/ott_data/manager/alerts.json)
+$ ott alerts rule disable "my names"
+disabled the rule my names (~/ott_data/manager/alerts.json)
+$ ott alerts mute GME
+muted GME (~/ott_data/manager/alerts.json)
+$ ott alerts rules
+{
+  "cooldown_minutes": 60,
+  "daily_cap": 60,
+  "muted": [
+    "GME"
+  ],
+  "ntfy_server": "https://ntfy.sh",
+  "ntfy_topic": "",
+  "quiet": {
+    "end": "07:00",
+    "start": "22:00"
+  },
+  "rules": [
+    {
+      "channels": [
+        "desktop"
+      ],
+      "enabled": true,
+      "kinds": [],
+      "min_priority": "normal",
+      "name": "desktop",
+      "symbols": []
+    },
+    {
+      "channels": [
+        "pushover",
+        "ntfy",
+        "email",
+        "text"
+      ],
+      "enabled": true,
+      "kinds": [],
+      "min_priority": "high",
+      "name": "phone",
+      "symbols": []
+    },
+    {
+      "channels": [
+        "desktop"
+      ],
+      "cooldown_minutes": 30,
+      "enabled": false,
+      "kinds": [
+        "filing",
+        "halt",
+        "news"
+      ],
+      "min_priority": "high",
+      "name": "my names",
+      "symbols": [
+        "AMD",
+        "NVDA"
+      ]
+    }
+  ],
+  "smtp": {
+    "email_to": [],
+    "from": "",
+    "host": "",
+    "port": 587,
+    "security": "starttls",
+    "text_to": []
+  }
+}
+$ ott alerts list --day 2026-12-09
+no events on 2026-12-09

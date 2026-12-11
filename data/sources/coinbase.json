@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.exchange.coinbase.com",
+  "caps": [
+    "bars_daily",
+    "bars_intraday"
+  ],
+  "docs": "https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproductcandles",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "public endpoints: about 10 requests a second per IP (bursts to 15); 300 candles a request",
+  "min_interval_ms": 350,
+  "name": "coinbase",
+  "retries": 3,
+  "terms": "Coinbase developer platform terms (coinbase.com/legal/developer-platform/terms-of-service): market data for your own use",
+  "timeout_s": 30,
+  "title": "Coinbase Exchange public market data (crypto candles)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

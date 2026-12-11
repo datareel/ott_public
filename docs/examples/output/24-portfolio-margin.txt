@@ -1,0 +1,33 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott account init --type portfolio
+virtual portfolio account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott order buy SPY 100 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 100 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -58677.32
+  buying power 100000.00 -> 91173.48
+order #1 filled: filled 100 at 586.7732
+$ ott order buy SPY261218P00590000 1 --preview
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 1 SPY261218P00590000  market  DAY
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price 12.83  fees 0.65  cash change -1283.65
+  buying power 91173.48 -> 97722.9862
+$ ott order buy SPY261218P00590000 1 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 1 SPY261218P00590000  market  DAY
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price 12.83  fees 0.65  cash change -1283.65
+  buying power 91173.48 -> 97722.9862
+order #2 filled: filled 1 at 12.83
+$ ott positions
+virtual portfolio account, as of 2026-12-09T16:00:00 ET
+  cash 40039.03  buying power 97722.9862  equity 99945.03
+  realized 0.00  unrealized -54.32  fees 0.65
+  instrument                      qty        basis         mark from            value   unrealized
+  O:SPY261218P00590000              1      1283.00        12.58 mid           1258.00       -25.00
+  S:SPY                           100     58677.32       586.48 last         58648.00       -29.32

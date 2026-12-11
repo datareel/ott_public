@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "python/ott_yahoo/yahoo_child.py",
+  "caps": [
+    "bars_daily",
+    "bars_intraday",
+    "option_chain"
+  ],
+  "docs": "https://github.com/ranaroussi/yfinance",
+  "enabled": true,
+  "key": "",
+  "kind": "bridge",
+  "limits": "unofficial; Yahoo limits by IP with no stated number (429 when too fast)",
+  "min_interval_ms": 1000,
+  "name": "yfinance",
+  "retries": 3,
+  "terms": "Yahoo terms of service: personal use only; yfinance is not affiliated with Yahoo",
+  "timeout_s": 30,
+  "title": "Yahoo Finance through yfinance (a Python child; stock and ETF bars, option chains)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

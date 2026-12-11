@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.tiingo.com",
+  "caps": [
+    "bars_daily",
+    "bars_intraday",
+    "news"
+  ],
+  "docs": "https://www.tiingo.com/documentation/general/overview",
+  "enabled": true,
+  "key": "tiingo",
+  "kind": "keyed",
+  "limits": "free plan: 50 requests an hour, 1,000 a day, 500 symbols a month",
+  "min_interval_ms": 1500,
+  "name": "tiingo",
+  "retries": 3,
+  "terms": "Tiingo terms of use: personal, internal use on the free plan; no redistribution",
+  "timeout_s": 30,
+  "title": "Tiingo end-of-day and IEX intraday stock bars, news",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

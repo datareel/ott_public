@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+  "caps": [
+    "rates"
+  ],
+  "docs": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "no stated limit; one change a business day",
+  "min_interval_ms": 1000,
+  "name": "treasury",
+  "retries": 3,
+  "terms": "US government data, public domain",
+  "timeout_s": 30,
+  "title": "US Treasury daily par yield curve rates",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

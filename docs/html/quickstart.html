@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start - OTT docs</title>
+<meta name="description" content="Ten minutes with OTT, offline and with no money at risk - test data, a quote, an option chain, a virtual buy and your positions.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html" class="on" aria-current="page">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Start</span><span>/</span><span aria-current="page">Quick start</span></nav><h1 class="docs-h1">Quick start</h1><p class="docs-lede">Ten minutes with OTT, offline and with no money at risk - test data, a quote, an option chain, a virtual buy and your positions.</p><p>This walk-through needs no account, no key and no network. It makes <strong>synthetic</strong> test data (not market data),
+loads it into the quote store, and places a <strong>virtual</strong> order.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> Every example on these pages runs in a scratch data folder that is removed afterwards, so your own
+<code>~/ott_data</code> is never touched. To follow along by hand, set <code>OTT_DATA</code> to an empty folder first.</p>
+</aside>
+<h2 id="1-test-data">1. Test data<a class="anchor" href="#1-test-data" title="Permanent link">#</a></h2>
+<p><code>ott data synth</code> writes three days of SPY quotes and option quotes around a spot price; <code>ott data import</code> loads
+them into the quote store (<code>$OTT_DATA/store</code>).</p>
+<h2 id="2-a-quote-and-a-chain">2. A quote and a chain<a class="anchor" href="#2-a-quote-and-a-chain" title="Permanent link">#</a></h2>
+<p><code>ott quote</code> prints the last price; <code>ott chain</code> the option chain for one expiry, with the implied volatility and
+delta of each side. <code>--at</code> reads the store as of a moment in time.</p>
+<h2 id="3-a-virtual-order">3. A virtual order<a class="anchor" href="#3-a-virtual-order" title="Permanent link">#</a></h2>
+<p><code>ott order buy SPY 10</code> previews the order (the estimated fill, fees and the change in buying power) and asks before
+it places it; <code>--yes</code> answers for you. The virtual account starts with $100,000 cash.</p>
+<h2 id="4-positions">4. Positions<a class="anchor" href="#4-positions" title="Permanent link">#</a></h2>
+<p><code>ott positions</code> shows cash, buying power, equity, and each position marked to the last price.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/01-quickstart.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t2l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t2w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t2l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv syn.csv
+ott quote SPY
+ott chain SPY --exp 2026-12-11 --at 2026-12-09T16:00
+ott order buy SPY 10 --yes
+ott positions</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t2w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv syn.csv
+ott quote SPY
+ott chain SPY --exp 2026-12-11 --at 2026-12-09T16:00
+ott order buy SPY 10 --yes
+ott positions
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to syn.csv
+$ ott data import --csv syn.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott quote SPY
+2026-12-09T16:00:00  SPY  last 586.48
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-09T16:00
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (2 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       3.62      3.77   30.0%  +0.40 |    590.00 |      6.94      7.22   30.0%  -0.60
+       1.04      1.09   30.0%  +0.16 |    600.00 |     14.16     14.74   30.0%  -0.84
+       0.20      0.22   30.0%  +0.04 |    610.00 |     23.12     24.06   29.9%  -0.96
+$ ott order buy SPY 10 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 10 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -5867.732
+  buying power 100000.00 -&gt; 94132.268
+order #1 filled: filled 10 at 586.7732
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 94132.268  buying power 94132.268  equity 99997.068
+  realized 0.00  unrealized -2.932  fees 0.00
+  instrument                      qty        basis         mark from            value   unrealized
+  S:SPY                            10     5867.732       586.48 last          5864.80       -2.932</code></pre></div></div>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>Real quotes from the free sources: <a href="market-data.html">Market data</a>.</li>
+<li>Orders of every kind, shorts, crypto and options: <a href="virtual-trading.html">Virtual trading</a>.</li>
+<li>Today's stocks and coins in play: <a href="scans-and-plans.html">Scans and plans</a>.</li>
+<li>The same in windows: <a href="windows.html">The windows</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="install.html"><small>Previous</small>Install</a><a class="next" href="market-data.html"><small>Next</small>Market data</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#1-test-data">1. Test data</a></li><li><a href="#2-a-quote-and-a-chain">2. A quote and a chain</a></li><li><a href="#3-a-virtual-order">3. A virtual order</a></li><li><a href="#4-positions">4. Positions</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

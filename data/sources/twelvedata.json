@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "stock",
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.twelvedata.com",
+  "caps": [
+    "bars_daily",
+    "bars_intraday"
+  ],
+  "docs": "https://twelvedata.com/docs",
+  "enabled": true,
+  "key": "twelvedata",
+  "kind": "keyed",
+  "limits": "Basic (free) plan: 8 credits a minute, 800 a day; US stocks, forex, crypto",
+  "min_interval_ms": 7500,
+  "name": "twelvedata",
+  "retries": 3,
+  "terms": "Twelve Data terms of use: personal, non-commercial use on the Basic plan",
+  "timeout_s": 30,
+  "title": "Twelve Data stock and crypto bars",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

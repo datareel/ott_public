@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://financialmodelingprep.com/stable",
+  "caps": [
+    "bars_daily",
+    "earnings"
+  ],
+  "docs": "https://site.financialmodelingprep.com/developer/docs",
+  "enabled": true,
+  "key": "fmp",
+  "kind": "keyed",
+  "limits": "free plan: 250 calls a day; US stocks, end-of-day data",
+  "min_interval_ms": 1500,
+  "name": "fmp",
+  "retries": 3,
+  "terms": "Financial Modeling Prep terms of service: personal use on the free plan; no redistribution",
+  "timeout_s": 30,
+  "title": "Financial Modeling Prep daily bars and earnings calendar",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

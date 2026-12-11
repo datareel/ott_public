@@ -1,0 +1,18 @@
+# ----------------------------------------------------------- #
+# Desktop Entry File
+# Produced By: DataReel Software Development Team
+# File Creation Date: 12/09/2026
+# Date Last Modified: 12/09/2026
+# Copyright (c) 2001-2026 DataReel Software Development
+# ----------------------------------------------------------- #
+# OTT Documentation in the GNOME menu: `ott docs` opens the bundled manual (share/applications/README.md)
+[Desktop Entry]
+Type=Application
+Name=OTT Documentation
+GenericName=Trading tools manual
+Comment=Open Trading Tools: the manual, the command reference and the examples, in your browser
+Exec=ott docs
+Icon=ott
+Terminal=false
+Categories=Office;Finance;Documentation;
+Keywords=OTT;ocacore;manual;help;docs;

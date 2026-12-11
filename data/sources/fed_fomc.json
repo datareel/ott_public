@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "caps": [
+    "fomc_calendar"
+  ],
+  "docs": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "a web page that changes a few times a year: read it once a day at most",
+  "min_interval_ms": 2000,
+  "name": "fed_fomc",
+  "retries": 3,
+  "terms": "federalreserve.gov: US government information, public domain",
+  "timeout_s": 30,
+  "title": "The Federal Reserve's FOMC meeting calendar (rate decisions, minutes)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

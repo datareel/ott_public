@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review - OTT docs</title>
+<meta name="description" content="Keep each scan&#x27;s picks, label what they did on the bars, score every method beside your own trades, and replay a day - the learning loop.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html" class="on" aria-current="page">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Analysis</span><span>/</span><span aria-current="page">Review</span></nav><h1 class="docs-h1">Review</h1><p class="docs-lede">Keep each scan&#x27;s picks, label what they did on the bars, score every method beside your own trades, and replay a day - the learning loop.</p><p>Review answers two questions: <strong>how good were the methods' picks</strong>, and <strong>how well did you trade them</strong>. OTT keeps
+the picks a scan makes, labels each one on its bars once its window is over (did it reach a target or the stop?),
+and scores every method beside your own round trips. Everything reads your data folder and the bar cache; labelling
+asks the data sources only for the bars a finished pick needs.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> Not financial advice. What past picks did is no promise of what the next ones will do.</p>
+</aside>
+<h2 id="the-learning-loop">The learning loop<a class="anchor" href="#the-learning-loop" title="Permanent link">#</a></h2>
+<ol>
+<li><strong>Scan and keep the picks.</strong> <code>ott scan sip --record</code> (or <code>cip</code>, <code>swing</code>, <code>long</code>). Run it as you normally would.</li>
+<li><strong>Trade, and tag your trades.</strong> <code>ott order buy NVDA 50 --tag sip</code> (virtual) or your broker. The tag says which
+   method or idea the trade came from.</li>
+<li><strong>Write down what you learned.</strong> <code>ott journal note "..." --kind lesson</code>.</li>
+<li><strong>Label the picks.</strong> <code>ott review label</code> after the picks' windows are over (it is safe to run every day).</li>
+<li><strong>Read the scoreboard.</strong> <code>ott review scoreboard</code>: each method's hit rate and average R, your trades by tag, and the
+   wins you missed.</li>
+<li><strong>Replay a day</strong> you want to understand: <code>ott replay DAY</code>.</li>
+<li><strong>Compare yourself with the bots.</strong> <code>ott compare</code>: your trades next to OSA's, OCA's and OOA's rule-based and AI
+   cores, by strategy and period.</li>
+</ol>
+<p>The manager can run the scans with <code>--record</code> on a schedule (<a href="manager-and-alerts.html">The manager and alerts</a>), and
+the scoreboard, replay, journal and trades windows show the same answers (<a href="windows.html">The windows</a>).</p>
+<h2 id="the-commands">The commands<a class="anchor" href="#the-commands" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott scan sip|cip|swing|long ... --record</code></td>
+<td>keep the scan's picks as it runs</td>
+</tr>
+<tr>
+<td><code>ott review record FILE|- [--at TIME]</code></td>
+<td>keep the picks of a saved <code>ott scan ... --json</code> answer (<code>-</code> reads standard input)</td>
+</tr>
+<tr>
+<td><code>ott review picks [DAY|all] [--days N] [--json]</code></td>
+<td>the kept picks with their outcome</td>
+</tr>
+<tr>
+<td><code>ott review label [DAY|all] [--days N] [--cache-only] [--source NAME] [--json]</code></td>
+<td>label each finished pick on its bars</td>
+</tr>
+<tr>
+<td><code>ott review scoreboard [--days N | --from D --to D] [--json]</code></td>
+<td>each method's results, your trades by tag, the missed wins</td>
+</tr>
+<tr>
+<td><code>ott review import-bars FILE</code></td>
+<td>put an <code>ott fetch bars --json</code> answer in the bar cache</td>
+</tr>
+<tr>
+<td><code>ott replay DAY [--rerun] [--json]</code></td>
+<td>the day again: picks, saved scan runs, journal, trades</td>
+</tr>
+<tr>
+<td><code>ott compare [--period day|week|month|all] [--platform osa,oca,ooa,me] [--mode virtual,paper] [--json]</code></td>
+<td>your trades next to OSA's, OCA's and OOA's, by strategy and period</td>
+</tr>
+<tr>
+<td><code>ott journal note TEXT [--kind note|lesson|loss_review|missed] [--symbol SYM] [--at TIME]</code></td>
+<td>a note kept with the journal</td>
+</tr>
+<tr>
+<td><code>ott journal [DAY|all]</code>, <code>ott trades [DAY|all]</code></td>
+<td>the journal and your round trips (<a href="virtual-trading.html">Virtual trading</a>)</td>
+</tr>
+<tr>
+<td><code>ott journal export [DAY|all] --csv FILE</code>, <code>ott trades export [DAY|all] --csv FILE</code></td>
+<td>the same as CSV</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="picks">Picks<a class="anchor" href="#picks" title="Permanent link">#</a></h2>
+<p>A <strong>pick</strong> is one candidate of a scan with a plan: an entry, a stop and at least one target. Each pick is kept once
+(its id is method, day, symbol and side) in <code>&lt;data&gt;/review/picks/&lt;day&gt;.jsonl</code>, so recording the same scan twice
+does no harm.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Picks from</th>
+<th>Entry</th>
+<th>Stop</th>
+<th>Targets</th>
+<th>Fill window</th>
+<th>Over at</th>
+<th>Bars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sip (OSA's SIP)</td>
+<td>the day list, the session list, the short list</td>
+<td>Entry (shorts: Short_Entry)</td>
+<td>Stop (Stop_Cover)</td>
+<td>Target_1 / 2 (Cover_Target_1 / 2)</td>
+<td>the session</td>
+<td>16:00 ET (after hours: 20:00)</td>
+<td>5 minute</td>
+</tr>
+<tr>
+<td>cip (OCA's CIP)</td>
+<td>the day trade list</td>
+<td>Entry</td>
+<td>Stop</td>
+<td>Target_1</td>
+<td>6 hours</td>
+<td>24 hours</td>
+<td>5 minute</td>
+</tr>
+<tr>
+<td>swing (OSA's TAM)</td>
+<td>each plan</td>
+<td>the buy range's top</td>
+<td>the closing stop</td>
+<td>Sell 1 / Sell 2</td>
+<td>the buy-by day (else a week)</td>
+<td>6 weeks</td>
+<td>daily</td>
+</tr>
+<tr>
+<td>long (OSA's FAM)</td>
+<td>each plan</td>
+<td>the zone's top</td>
+<td>the closing stop</td>
+<td>Sell 1 / Sell 2</td>
+<td>the buy-by day (else a week)</td>
+<td>26 weeks</td>
+<td>daily</td>
+</tr>
+</tbody>
+</table></div>
+<p>A SIP run for another day, or one recorded before or after the session, starts at the session's start. A daily plan
+starts the day after it was picked. A pick with its stop on the wrong side of the entry, or with no first target, is
+not kept. The swing and long answers carry no time of their own, so give <code>--at TIME</code> when you record a saved one.</p>
+<h2 id="outcome-labels">Outcome labels<a class="anchor" href="#outcome-labels" title="Permanent link">#</a></h2>
+<p><code>ott review label</code> labels each kept pick whose window is over, from the last two weeks unless you give a day, <code>all</code>
+or <code>--days N</code>. Bars come from the bar cache first, then the data sources in order; <code>--cache-only</code> makes no request.
+A pick is labelled once, in <code>&lt;data&gt;/review/labels/&lt;day&gt;.jsonl</code> (append only).</p>
+<p>The walk over the bars, from the pick's time:</p>
+<ol>
+<li><strong>The fill.</strong> The first bar that trades through the entry (a long: its low at or under the entry, filled at the
+   entry, or at the open when the bar opens under it; a short: the mirror). No fill by the window's end:
+   <strong>no_fill</strong>.</li>
+<li><strong>The stop is checked first.</strong> A bar that touches both the stop and a target counts as the stop (<strong>stop</strong>; a gap
+   through it exits at the open). The swing and long plans' stop is a close under it.</li>
+<li><strong>Target 1 moves the stop to the fill</strong> (break-even). Then target 2 (<strong>t2</strong>, out at target 2), or back to the
+   fill (<strong>t1</strong>, out at target 1), or the window's end with target 1 reached (<strong>t1</strong>).</li>
+<li><strong>Neither by the window's end: open</strong>, marked at the last close.</li>
+</ol>
+<p><strong>R</strong> is the move from the fill to the exit divided by the planned risk, |entry - stop|. A stop is about -1R; a
+target 2 twice as far as the stop is about +2R. <strong>MFE</strong> and <strong>MAE</strong> are the best and worst moves, in R, while the
+pick was open: a big MFE on a stopped pick says the target was too far; a big MAE on a winner says the stop was
+nearly hit.</p>
+<h2 id="the-scoreboard">The scoreboard<a class="anchor" href="#the-scoreboard" title="Permanent link">#</a></h2>
+<p><code>ott review scoreboard</code> groups the labelled picks by method, side and asset, with a total for each method and for
+all.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>picks</code></td>
+<td>picks kept in the period</td>
+</tr>
+<tr>
+<td><code>filled</code></td>
+<td>picks whose entry traded</td>
+</tr>
+<tr>
+<td><code>wait</code></td>
+<td>picks whose window is not over (or not labelled yet)</td>
+</tr>
+<tr>
+<td><code>t1</code>, <code>t2</code></td>
+<td>picks that reached target 1 or target 2</td>
+</tr>
+<tr>
+<td><code>stop</code>, <code>open</code></td>
+<td>picks stopped out; picks still open at the window's end</td>
+</tr>
+<tr>
+<td><code>hit %</code></td>
+<td>a target before the stop, out of the filled picks</td>
+</tr>
+<tr>
+<td><code>avg R</code></td>
+<td>the average R of the filled picks</td>
+</tr>
+<tr>
+<td><code>MFE R</code>, <code>MAE R</code></td>
+<td>the average best and worst move in R</td>
+</tr>
+</tbody>
+</table></div>
+<p>Below it come <strong>your closed trades by tag</strong> over the same days, and the <strong>missed wins</strong>: picks that reached a target
+on a day you opened no trade in that symbol. <code>--days N</code> or <code>--from D --to D</code> sets the period (the default is the last
+two weeks).</p>
+<h2 id="replay">Replay<a class="anchor" href="#replay" title="Permanent link">#</a></h2>
+<p><code>ott replay DAY</code> puts a day back together: the day's picks and what they did, the saved scan runs (<code>--save</code> files
+under <code>&lt;data&gt;/scans/sip/</code>, its inputs folders, <code>&lt;data&gt;/scans/cip/</code>), the journal (orders, fills, notes) and the
+round trips. <code>--rerun</code> runs OSA's SIP again on each of the day's saved inputs folders and says how many of its picks
+match the kept ones and how many are new, so a method change shows up as new picks on the same inputs. The replay
+window draws the day on a clock you move.</p>
+<h2 id="compare-with-the-automated-platforms">Compare with the automated platforms<a class="anchor" href="#compare-with-the-automated-platforms" title="Permanent link">#</a></h2>
+<p>OTT's main purpose is to give you the same tools the automated platforms use, so your trading can be compared with
+their rule-based bots and AI traders. <code>ott compare</code> reads OSA's, OCA's and OOA's own virtual and paper trade logs on
+the same computer (read only: OTT never writes in their data folders) and scores them next to your closed round
+trips. Each row is one platform, core, mode and strategy in one period:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>period</code></td>
+<td>the day, the week (from its Monday), the month, or <code>total</code> for the whole range</td>
+</tr>
+<tr>
+<td><code>who</code></td>
+<td><code>you/journal</code> (your OTT journal), <code>osa/CORE</code>, <code>oca/CORE</code>, <code>ooa/CORE</code>, with the mode (virtual or paper); each core by its code name (<code>public_name</code> in its <code>core.json</code>, or the <code>code_names</code> of the platform's <code>etc/ocacore_site.json</code>; the folder name only while it has none)</td>
+</tr>
+<tr>
+<td><code>strategy</code></td>
+<td>yours: the order's tag; OSA: <code>sip</code> or <code>sip short</code>; OCA: <code>spot</code>, <code>tam</code>, <code>fam</code>, <code>futures</code>, <code>winter SETUP</code>; OOA: the method that decided the trade</td>
+</tr>
+<tr>
+<td><code>trades</code>, <code>win %</code>, <code>net</code></td>
+<td>the closed trades, the share that made money, the net after fees</td>
+</tr>
+<tr>
+<td><code>avg win</code>, <code>avg loss</code>, <code>PF</code>, <code>expect</code></td>
+<td>the average win and loss, the profit factor (won over lost), the net per trade</td>
+</tr>
+<tr>
+<td><code>max DD</code></td>
+<td>the largest drop of the running net</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last 30 days by week by default; <code>--period day|month|all</code>, <code>--days N</code> or <code>--from D --to D</code> change it, and
+<code>--platform</code>, <code>--mode</code> and <code>--core</code> narrow it. The folders are <code>~/osa_data</code>, <code>~/oca_data</code> and <code>~/ooa_data</code> unless
+<code>$OSA_DATA</code> (and so on) or <code>--osa-data DIR</code> say otherwise; a missing folder is a note, not an error. Tag your trades
+the way you think about them (<code>--tag gap</code>, <code>--tag swing</code>) and the comparison reads by strategy. The <strong>Compare</strong> page
+of the scoreboard window shows the same table.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> A virtual or paper result leaves out what a real fill would cost (slippage, partial fills, borrow). Compare
+like with like: your virtual trades with the bots' virtual books.</p>
+</aside>
+<h2 id="a-review-start-to-end">A review, start to end<a class="anchor" href="#a-review-start-to-end" title="Permanent link">#</a></h2>
+<p>This example keeps three SIP picks on two days, loads the synthetic quotes as 5 minute bars into the bar cache,
+labels the picks, places a few tagged virtual trades with a lesson note, then reads the scoreboard and replays the
+last day. The picks are hand-written <code>ott_scan_sip/1</code> answers (a real <code>ott scan sip --json</code> answer has many more
+fields); <code>--now</code> labels as of a fixed moment so the output never changes.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/31-review.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t20l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t20w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t20l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+ott data import --csv syn.csv
+printf &#x27;%s\n&#x27; &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-08&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:576,&quot;Stop&quot;:571,&quot;Target_1&quot;:583,&quot;Target_2&quot;:592}],&quot;session&quot;:[],&quot;shorts&quot;:[]}&#x27; &gt; dec08.json
+printf &#x27;%s\n&#x27; &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-09&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:580,&quot;Stop&quot;:575,&quot;Target_1&quot;:590,&quot;Target_2&quot;:600}],&quot;session&quot;:[],&quot;shorts&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Short_Entry&quot;:603,&quot;Stop_Cover&quot;:606,&quot;Cover_Target_1&quot;:596,&quot;Cover_Target_2&quot;:590}]}&#x27; &gt; dec09.json
+ott review record dec08.json --at 2026-12-08T09:00
+ott review record dec09.json --at 2026-12-09T09:00
+ott chart SPY --5m --bars 0 --json &gt; spy5m.json
+ott review import-bars spy5m.json
+ott review label all --cache-only --now 2026-12-10T12:00
+ott review picks all
+ott account init --type margin
+ott order buy SPY 20 --at 2026-12-09T10:00 --tag gap --yes
+ott order sell SPY 20 --at 2026-12-09T11:30 --tag gap --yes
+ott order short SPY 30 --at 2026-12-09T11:30 --tag sip --yes
+ott order cover SPY 30 --at 2026-12-09T15:30 --tag sip --yes
+ott journal note &quot;chased the gap; waited for the short entry&quot; --kind lesson --symbol SPY --at 2026-12-09T16:05
+ott trades all
+ott review scoreboard --from 2026-12-07 --to 2026-12-09
+ott replay 2026-12-09</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t20w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+ott data import --csv syn.csv
+Set-Content -Path dec08.json -Value &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-08&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:576,&quot;Stop&quot;:571,&quot;Target_1&quot;:583,&quot;Target_2&quot;:592}],&quot;session&quot;:[],&quot;shorts&quot;:[]}&#x27;
+Set-Content -Path dec09.json -Value &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-09&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:580,&quot;Stop&quot;:575,&quot;Target_1&quot;:590,&quot;Target_2&quot;:600}],&quot;session&quot;:[],&quot;shorts&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Short_Entry&quot;:603,&quot;Stop_Cover&quot;:606,&quot;Cover_Target_1&quot;:596,&quot;Cover_Target_2&quot;:590}]}&#x27;
+ott review record dec08.json --at 2026-12-08T09:00
+ott review record dec09.json --at 2026-12-09T09:00
+ott chart SPY --5m --bars 0 --json | Set-Content -Path spy5m.json
+ott review import-bars spy5m.json
+ott review label all --cache-only --now 2026-12-10T12:00
+ott review picks all
+ott account init --type margin
+ott order buy SPY 20 --at 2026-12-09T10:00 --tag gap --yes
+ott order sell SPY 20 --at 2026-12-09T11:30 --tag gap --yes
+ott order short SPY 30 --at 2026-12-09T11:30 --tag sip --yes
+ott order cover SPY 30 --at 2026-12-09T15:30 --tag sip --yes
+ott journal note &quot;chased the gap; waited for the short entry&quot; --kind lesson --symbol SPY --at 2026-12-09T16:05
+ott trades all
+ott review scoreboard --from 2026-12-07 --to 2026-12-09
+ott replay 2026-12-09
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+wrote 195 records to syn.csv
+$ ott data import --csv syn.csv
+imported 195 records into ~/ott_data/store (store now 195)
+$ printf &#x27;%s\n&#x27; &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-08&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:576,&quot;Stop&quot;:571,&quot;Target_1&quot;:583,&quot;Target_2&quot;:592}],&quot;session&quot;:[],&quot;shorts&quot;:[]}&#x27; &gt; dec08.json
+$ printf &#x27;%s\n&#x27; &#x27;{&quot;schema&quot;:&quot;ott_scan_sip/1&quot;,&quot;session_day&quot;:&quot;2026-12-09&quot;,&quot;phase&quot;:&quot;regular&quot;,&quot;daytrade&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Side&quot;:&quot;long&quot;,&quot;Entry&quot;:580,&quot;Stop&quot;:575,&quot;Target_1&quot;:590,&quot;Target_2&quot;:600}],&quot;session&quot;:[],&quot;shorts&quot;:[{&quot;Ticker&quot;:&quot;SPY&quot;,&quot;Short_Entry&quot;:603,&quot;Stop_Cover&quot;:606,&quot;Cover_Target_1&quot;:596,&quot;Cover_Target_2&quot;:590}]}&#x27; &gt; dec09.json
+$ ott review record dec08.json --at 2026-12-08T09:00
+kept 1 picks for the scoreboard
+  2026-12-08T09:30:00  sip  SPY long  entry 576 stop 571 target 583
+$ ott review record dec09.json --at 2026-12-09T09:00
+kept 2 picks for the scoreboard
+  2026-12-09T09:30:00  sip  SPY long  entry 580 stop 575 target 590
+  2026-12-09T09:30:00  sip  SPY short  entry 603 stop 606 target 596
+$ ott chart SPY --5m --bars 0 --json &gt; spy5m.json
+$ ott review import-bars spy5m.json
+imported 39 5m bars of SPY into the bar cache
+$ ott review label all --cache-only --now 2026-12-10T12:00
+  sip SPY long: t2 +3.74R
+  sip SPY long: no_fill
+  sip SPY short: t1 +2.52R
+labelled 3, waiting 0, failed 0
+$ ott review picks all
+picked              method symbol     side       entry       stop   target 1   target 2  outcome
+2026-12-08T09:30:00 sip    SPY        long         576        571        583        592  t2 +3.74R
+2026-12-09T09:30:00 sip    SPY        long         580        575        590        600  no_fill
+2026-12-09T09:30:00 sip    SPY        short        603        606        596        590  t1 +2.52R
+$ ott account init --type margin
+virtual margin account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott order buy SPY 20 --at 2026-12-09T10:00 --tag gap --yes
+preview (virtual) at 2026-12-09T10:00:00 ET
+  BTO 20 SPY  market  DAY
+  est price 600.1999  fees 0.00  cash change -12003.998
+  buying power 100000.00 -&gt; 93995.002
+order #1 filled: filled 20 at 600.1999
+$ ott order sell SPY 20 --at 2026-12-09T11:30 --tag gap --yes
+preview (virtual) at 2026-12-09T11:30:00 ET
+  STC 20 SPY  market  DAY
+  est price -603.2483  fees 0.00  cash change 12064.966
+  buying power 94031.502 -&gt; 100060.968
+order #2 filled: filled 20 at 603.2483
+$ ott order short SPY 30 --at 2026-12-09T11:30 --tag sip --yes
+borrow: SPY (easy to borrow), fee 3.00% a year on the short value, charged at each close
+preview (virtual) at 2026-12-09T11:30:00 ET
+  STO 30 SPY  market  DAY
+  est price -603.2483  fees 0.00  cash change 18097.449
+  buying power 100060.968 -&gt; 90998.667
+order #3 filled: filled 30 at 603.2483
+$ ott order cover SPY 30 --at 2026-12-09T15:30 --tag sip --yes
+preview (virtual) at 2026-12-09T15:30:00 ET
+  BTC 30 SPY  market  DAY
+  est price 590.335  fees 0.00  cash change -17710.05
+  buying power 91606.617 -&gt; 100448.367
+order #4 filled: filled 30 at 590.335
+$ ott journal note &quot;chased the gap; waited for the short entry&quot; --kind lesson --symbol SPY --at 2026-12-09T16:05
+noted (lesson) at 2026-12-09T16:05:00
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-09T10:00  SPY                    stock         long          20     600.20     603.25      $60.97       90
+2026-12-09T11:30  SPY                    stock         short         30     603.25     590.34     $387.40      240
+2 closed (2 won, 0 lost), 0 open; net $448.37, fees $0.00; win rate 100%, average win $224.18, average loss $0.00, profit factor n/a (no losing trip), worst drawdown $0.00
+$ ott review scoreboard --from 2026-12-07 --to 2026-12-09
+Scoreboard, 2026-12-07 to 2026-12-09 (R: the move over the planned risk)
+method side  asset   picks filled   wait   t1   t2  stop  open    hit %    avg R    MFE R    MAE R
+sip    long  stock       2      1      0    0    1     0     0    100.0     3.74     3.77    -0.15
+sip    short stock       1      1      0    1    0     0     0    100.0     2.52     4.50     0.00
+sip    all   all         3      2      0    1    1     0     0    100.0     3.13     4.14    -0.07
+all    all   all         3      2      0    1    1     0     0    100.0     3.13     4.14    -0.07
+
+Your closed trades by tag:
+  gap                 1 trades, 1 won, net $60.97
+  sip                 1 trades, 1 won, net $387.40
+
+Missed wins (a target reached, no trade that day):
+  2026-12-08  sip SPY long: t2 +3.74R
+Not financial advice: what past picks did is no promise of what the next ones will do.
+$ ott replay 2026-12-09
+Replay of 2026-12-09
+
+Picks (2):
+  09:30  sip SPY long: no_fill
+  09:30  sip SPY short: t1 +2.52R
+
+Saved scan runs: SIP 0, SIP inputs 0, CIP 0
+
+Journal (13 entries):
+  10:00:00  order symbol=SPY intent=BTO qty=20
+  10:00:00  accepted
+  10:00:00  fill symbol=SPY intent=BTO qty=20 price=600.1999
+  11:30:00  order symbol=SPY intent=STC qty=20
+  11:30:00  accepted
+  11:30:00  fill symbol=SPY intent=STC qty=20 price=603.2483
+  11:30:00  order symbol=SPY intent=STO qty=30
+  11:30:00  accepted
+  11:30:00  fill symbol=SPY intent=STO qty=30 price=603.2483
+  15:30:00  order symbol=SPY intent=BTC qty=30
+  15:30:00  accepted
+  15:30:00  fill symbol=SPY intent=BTC qty=30 price=590.335
+  16:05:00  note symbol=SPY kind=lesson text=chased the gap; waited for the short entry
+
+Trades: 2 closed, 2 won, net $448.37</code></pre></div></div>
+<p>What it shows:</p>
+<ul>
+<li>The 12/08 long filled at the open and ran to target 2 (+3.74R). No SPY trade was opened that day, so it is a
+  <strong>missed win</strong>.</li>
+<li>The 12/09 long never traded down to its entry: <strong>no_fill</strong>. It counts as a pick but not as filled.</li>
+<li>The 12/09 short filled, reached target 1, and was out at target 1 at the window's end (+2.52R).</li>
+<li>Your trades: the <code>gap</code> trade and the <code>sip</code> short, each with its net after fees.</li>
+</ul>
+<h2 id="notes-and-exports">Notes and exports<a class="anchor" href="#notes-and-exports" title="Permanent link">#</a></h2>
+<p>Write a note when something happens, not at the end of the week:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott journal note &quot;stopped out; the entry was 2% above VWAP&quot; --kind loss_review --symbol NVDA
+$ ott journal note &quot;CIP had DOGE at 09:00, I was away&quot; --kind missed --symbol DOGE-USD</code></pre></div>
+<p>The journal (text and <code>--json</code>), its CSV export and the replay show the notes in time order, in
+<code>&lt;data&gt;/review/notes.jsonl</code>. For a spreadsheet:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott journal export all --csv journal.csv
+$ ott trades export all --csv trips.csv</code></pre></div>
+<p>The journal CSV has time, event, symbol, intent, qty, price, fee, realized, order id, tag, kind and text. The trades
+CSV has each round trip's opened, closed, symbol, kind, direction, tag, size, entry, exit, gross, fees, net, fills,
+minutes and whether it is still open.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Record before you look.</strong> Keep every pick with <code>--record</code>, not only the ones you liked, or the scoreboard flatters
+  the method.</li>
+<li><strong>Tag every trade.</strong> Untagged trades still count, but the scoreboard cannot tell which method they came from.</li>
+<li><strong>Labels need bars.</strong> A pick whose bars no source has (an old 5 minute window, a delisted stock) stays unlabelled
+  and is reported as failed. Run <code>ott review label</code> within a few days; the free sources keep about 7 days of 1 minute
+  bars and more of 5 minute bars.</li>
+<li><strong>Small samples lie.</strong> A method with ten picks and a 70% hit rate is not yet a 70% method.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="scans-and-plans.html"><small>Previous</small>Scans and plans</a><a class="next" href="taxes.html"><small>Next</small>Taxes</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-learning-loop">The learning loop</a></li><li><a href="#the-commands">The commands</a></li><li><a href="#picks">Picks</a></li><li><a href="#outcome-labels">Outcome labels</a></li><li><a href="#the-scoreboard">The scoreboard</a></li><li><a href="#replay">Replay</a></li><li><a href="#compare-with-the-automated-platforms">Compare with the automated platforms</a></li><li><a href="#a-review-start-to-end">A review, start to end</a></li><li><a href="#notes-and-exports">Notes and exports</a></li><li><a href="#pitfalls">Pitfalls</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,2286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command reference - OTT docs</title>
+<meta name="description" content="Every ott command, its subcommands and every option, grouped by area, with the global options, the exit codes and the --json schemas.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html" class="on" aria-current="page">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">Command reference</span></nav><h1 class="docs-h1">Command reference</h1><p class="docs-lede">Every ott command, its subcommands and every option, grouped by area, with the global options, the exit codes and the --json schemas.</p><p><code>ott</code> is one program with a subcommand per task: <code>ott COMMAND [SUBCOMMAND] [ARGUMENTS] [OPTIONS]</code>. This page lists
+every command and every option. The task pages explain when and why to use them; this page is the place to look
+up an exact spelling.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> <code>ott help</code> (or <code>ott --help</code>) prints the usage line and a few examples. Many commands print their own
+usage when you leave out a required word, for example <code>ott cone</code> or <code>ott feed</code>. <code>ott docs</code> opens this manual.</p>
+</aside>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/90-reference.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t31l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t31w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t31l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott version
+ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv syn.csv
+ott data span
+ott chart SPY --1h --bars 3 --json
+ott order buy SPY 10 --yes
+ott positions --json</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t31w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott version
+ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv syn.csv
+ott data span
+ott chart SPY --1h --bars 3 --json
+ott order buy SPY 10 --yes
+ott positions --json
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott version
+ott 2026.001-beta1 (virtual trading; broker paper and live through ott broker)
+$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to syn.csv
+$ ott data import --csv syn.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott data span
+~/ott_data/store: 2026-12-07T09:30:00 ET .. 2026-12-09T16:00:00 ET (507 records)
+$ ott chart SPY --1h --bars 3 --json
+{&quot;schema&quot;:&quot;ott_bars/1&quot;,&quot;symbol&quot;:&quot;SPY&quot;,&quot;interval&quot;:&quot;1h&quot;,&quot;source&quot;:&quot;store&quot;,&quot;bars&quot;:[[1796844120,591.09,591.09,590.08,590.08,2],[1796848020,590.04,590.04,590.04,590.04,1],[1796850000,586.48,586.48,586.48,586.48,1]]}
+$ ott order buy SPY 10 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 10 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -5867.732
+  buying power 100000.00 -&gt; 94132.268
+order #1 filled: filled 10 at 586.7732
+$ ott positions --json
+{
+ &quot;schema&quot;: &quot;ott_positions/1&quot;,
+ &quot;stock&quot;: {
+  &quot;time&quot;: &quot;2026-12-09T16:00:00&quot;,
+  &quot;type&quot;: &quot;cash&quot;,
+  &quot;cash&quot;: 94132.268,
+  &quot;collateral&quot;: 0.0,
+  &quot;reserved&quot;: 0.0,
+  &quot;buying_power&quot;: 94132.268,
+  &quot;long_option_value&quot;: 0.0,
+  &quot;initial_requirement&quot;: 0.0,
+  &quot;maintenance_requirement&quot;: 0.0,
+  &quot;excess&quot;: 0.0,
+  &quot;margin_call&quot;: false,
+  &quot;market_value&quot;: 5864.8,
+  &quot;equity&quot;: 99997.068,
+  &quot;realized&quot;: 0.0,
+  &quot;unrealized&quot;: -2.932,
+  &quot;fees&quot;: 0.0,
+  &quot;model_marks&quot;: false,
+  &quot;positions&quot;: [
+   {
+    &quot;instrument&quot;: &quot;S:SPY&quot;,
+    &quot;qty&quot;: 10,
+    &quot;multiplier&quot;: 1,
+    &quot;basis&quot;: 5867.732,
+    &quot;mark&quot;: 586.48,
+    &quot;mark_source&quot;: &quot;last&quot;,
+    &quot;market_value&quot;: 5864.8,
+    &quot;unrealized&quot;: -2.932
+   }
+  ]
+ },
+ &quot;crypto&quot;: null
+}</code></pre></div></div>
+<h2 id="how-options-work">How options work<a class="anchor" href="#how-options-work" title="Permanent link">#</a></h2>
+<ul>
+<li>An option is <code>--name VALUE</code> or <code>--name=VALUE</code>. A switch (such as <code>--yes</code>, <code>--json</code>, <code>--refresh</code>) takes no value.</li>
+<li>Options may come before the command: <code>ott --data-dir ~/test_data positions</code> is the same as
+  <code>ott positions --data-dir ~/test_data</code>.</li>
+<li>To pass an empty value, use the <code>=</code> form: <code>ott alerts rule set phone --symbols=</code>.</li>
+<li><strong>TIME</strong> (for <code>--at</code>): an Eastern time <code>2026-12-08T09:30:00</code> (or <code>2026-12-08T09:30</code>), UTC with a <code>Z</code> at the end,
+  a date <code>2026-12-08</code>, or integer nanoseconds. The default is the time of the store's last record. A bare date
+  means midnight Eastern at the start of that day, so it reads the previous day's last record: give a time
+  (<code>2026-12-08T16:00</code>) to read that day's close.</li>
+<li><strong>DAY</strong>: <code>YYYY-MM-DD</code>, <code>today</code> or <code>all</code> where the command says so.</li>
+<li>Money in <code>--json</code> answers is in dollars. With <code>--json</code>, standard output is the JSON alone; progress lines go to
+  standard error.</li>
+</ul>
+<h2 id="global-options">Global options<a class="anchor" href="#global-options" title="Permanent link">#</a></h2>
+<p>These work on every command that reads the data folder, the store or the keys.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data-dir DIR</code></td>
+<td>the data folder; without it <code>$OTT_DATA</code>, else <code>~/ott_data</code> (<code>%USERPROFILE%\ott_data</code> on Windows). See <a href="config.html">Configuration</a></td>
+</tr>
+<tr>
+<td><code>--db DIR</code></td>
+<td>read quotes from another quote store in place of <code>&lt;data&gt;/store</code> (read only); with <code>ott data import</code> and <code>ott feed run</code>, the store to write</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON (each command that has it says so below; the windows read these)</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the moment to read the store at, or the time of a virtual order</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>ask one data source only, not the fallback order (<code>ott sources list</code> names them); <code>--source cache</code>: the bar cache alone, offline (bars from <code>ott review import-bars</code> or earlier fetches)</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>answer "yes" to the confirmation (orders, cancels, removals)</td>
+</tr>
+<tr>
+<td><code>--preview</code></td>
+<td>show what would happen and do nothing (orders)</td>
+</tr>
+<tr>
+<td><code>--events FILE</code></td>
+<td>write what a watcher or scan found as manager events (the process manager adds it)</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>the command's own usage, where it has one</td>
+</tr>
+</tbody>
+</table></div>
+<p>The keys database's unlock options, for every command that reads a key (the keyed data sources, <code>ott keys</code>,
+<code>ott manager</code>, <code>ott broker</code>, <code>ott fetch</code>, the scans):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--keys-db FILE</code></td>
+<td>another keys database (default <code>$OTT_KEYS_DB</code>, else <code>&lt;data&gt;/keys/ott_keys.ehd</code>)</td>
+</tr>
+<tr>
+<td><code>--key-file FILE</code></td>
+<td>unlock with an EPDB key file (<code>ott keys init</code> makes it when it is missing)</td>
+</tr>
+<tr>
+<td><code>--password-file FILE</code></td>
+<td>unlock with the password in a file</td>
+</tr>
+<tr>
+<td><code>--rsa-key</code></td>
+<td>unlock with your EPDB RSA key</td>
+</tr>
+<tr>
+<td><code>--rsa-passphrase-file FILE</code></td>
+<td>the RSA key's passphrase, from a file</td>
+</tr>
+<tr>
+<td><code>--epdb-auth-tool PATH</code></td>
+<td>where <code>epdb_auth_tool</code> is (default <code>$OTT_EPDB_AUTH_TOOL</code>, the <code>PATH</code>, then <code>/usr/bin/epdb_auth_tool</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without one of them OTT asks for the database password with no echo (with no terminal: the first line of standard
+input). See <a href="keys.html">Keys</a>.</p>
+<h2 id="help-and-version">Help and version<a class="anchor" href="#help-and-version" title="Permanent link">#</a></h2>
+<h3 id="ott-help">ott help<a class="anchor" href="#ott-help" title="Permanent link">#</a></h3>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott help
+usage: ott quote|chart|screen|chain|price|order|positions|account|journal|trades|alert|borrow|data|util|keys|sources|fetch|jobs|technicals|cip|scan|plan|tax|watch|watchlist|settings|manager|alerts|feed|review|replay|compare|broker|docs|version [options]
+  ott quote SPY            ott chart BTC-USD --1m       ott screen gainers
+  ...</code></pre></div>
+<p><code>ott help</code>, <code>ott --help</code> and <code>ott -h</code> print the usage line and examples (exit 0). <code>ott</code> with no command prints the
+same and exits 1.</p>
+<h3 id="ott-version">ott version<a class="anchor" href="#ott-version" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott version
+ott --version</code></pre></div>
+<p>Prints the version from <code>version.txt</code>, for example <code>ott 2026.001-beta1 (virtual trading; broker paper and live through
+ott broker)</code>.</p>
+<h3 id="ott-docs">ott docs<a class="anchor" href="#ott-docs" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott docs [--path]</code></pre></div>
+<p>Opens the bundled manual (<code>docs/html/index.html</code>) in your browser. OTT looks for it next to the program: the source
+tree's <code>docs/</code>, or <code>&lt;prefix&gt;/share/ott/docs</code> in a package.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--path</code></td>
+<td>only print where the manual is; do not open it</td>
+</tr>
+</tbody>
+</table></div>
+<p>When the manual is not found, <code>ott docs</code> exits 1 and names the online copy: https://ocacore.com/tools/docs/.</p>
+<h2 id="market-data-from-the-store">Market data from the store<a class="anchor" href="#market-data-from-the-store" title="Permanent link">#</a></h2>
+<p>These read the quote store (<code>&lt;data&gt;/store</code>, or <code>--db DIR</code>). Fill it with <code>ott data import</code> or <code>ott feed run</code>. See
+<a href="market-data.html">Market data</a>.</p>
+<h3 id="ott-quote">ott quote<a class="anchor" href="#ott-quote" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott quote SYMBOL... [--at TIME]</code></pre></div>
+<p>The last quote of each stock, crypto pair (<code>BTC-USD</code>) or OCC option at <code>--at</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the moment to read (default: the store's last record)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-chart">ott chart<a class="anchor" href="#ott-chart" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott chart SYMBOL [--1m|--5m|--15m|--30m|--1h|--4h|--1d | --interval 5m] [--bars N] [--height H] [--at TIME] [--json]</code></pre></div>
+<p>OHLC bars from the store as a text chart: <code>|</code> is the bar's range, <code>o</code> its close.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--1m</code> <code>--5m</code> <code>--15m</code> <code>--30m</code> <code>--1h</code> <code>--4h</code> <code>--1d</code></td>
+<td>the bar size (default 5m)</td>
+</tr>
+<tr>
+<td><code>--interval 5m</code></td>
+<td>the same as a value: <code>1m 5m 15m 30m 1h 4h 1d</code></td>
+</tr>
+<tr>
+<td><code>--bars N</code></td>
+<td>how many bars (default 60)</td>
+</tr>
+<tr>
+<td><code>--height H</code></td>
+<td>the chart's height in lines (default 12)</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the last moment to chart</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the bars as <code>ott_bars/1</code> (<code>[time, open, high, low, close, volume]</code>, time in seconds UTC; the volume is the number of prints)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-screen">ott screen<a class="anchor" href="#ott-screen" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott screen gainers|losers [--limit N] [--min-price P] [--at TIME]</code></pre></div>
+<p>Every underlying's last print against its previous close (or the day's first print when there is no earlier day).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--limit N</code></td>
+<td>how many rows (default 20)</td>
+</tr>
+<tr>
+<td><code>--min-price P</code></td>
+<td>leave out symbols under this price</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the moment to screen at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-chain">ott chain<a class="anchor" href="#ott-chain" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott chain TICKER [--exp YYYY-MM-DD] [--rate R] [--at TIME]</code></pre></div>
+<p>The option chain by expiry and strike, with IV and delta (Black-Scholes on the mid).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--exp YYYY-MM-DD</code></td>
+<td>one expiry (default: every expiry in the store)</td>
+</tr>
+<tr>
+<td><code>--rate R</code></td>
+<td>the risk-free rate (default 0.04)</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the moment to read</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-price">ott price<a class="anchor" href="#ott-price" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott price OCC [--spot S] [--vol V] [--rate R] [--yield Q] [--at TIME]</code></pre></div>
+<p>Black-Scholes and binomial (Leisen-Reimer; American when the contract is) price and Greeks of one OCC option. Spot
+and volatility come from the store unless you give them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--spot S</code></td>
+<td>the underlying's price (default: the store)</td>
+</tr>
+<tr>
+<td><code>--vol V</code></td>
+<td>the volatility, <code>0.30</code> = 30% (default: implied by the quote's mid)</td>
+</tr>
+<tr>
+<td><code>--rate R</code></td>
+<td>the risk-free rate (default 0.04)</td>
+</tr>
+<tr>
+<td><code>--yield Q</code></td>
+<td>the dividend yield (default 0)</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the moment to price at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-data">ott data<a class="anchor" href="#ott-data" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out FILE.csv [--underlying SYN] [--spot 100] [--vol 0.3] [--days 5] [--seed 1] [--start DATE] [--expiries D,D] [--strikes K,K]
+ott data import --csv FILE [--db DIR]
+ott data span</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>synth</code></td>
+<td>write seeded synthetic quotes and option quotes (test data, not market data)</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td>load a quotes CSV into the store (the format: <a href="market-data.html">Market data</a>)</td>
+</tr>
+<tr>
+<td><code>span</code></td>
+<td>the store's first and last time and its record count</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out FILE.csv</code></td>
+<td>synth: the file to write</td>
+</tr>
+<tr>
+<td><code>--underlying SYN</code></td>
+<td>synth: the symbol (default SYN)</td>
+</tr>
+<tr>
+<td><code>--spot 100</code></td>
+<td>synth: the starting price</td>
+</tr>
+<tr>
+<td><code>--vol 0.3</code></td>
+<td>synth: the volatility</td>
+</tr>
+<tr>
+<td><code>--days 5</code></td>
+<td>synth: how many trading days</td>
+</tr>
+<tr>
+<td><code>--seed 1</code></td>
+<td>synth: the random seed (the same seed gives the same data)</td>
+</tr>
+<tr>
+<td><code>--start DATE</code></td>
+<td>synth: the first day</td>
+</tr>
+<tr>
+<td><code>--expiries D,D</code></td>
+<td>synth: the option expiries</td>
+</tr>
+<tr>
+<td><code>--strikes K,K</code></td>
+<td>synth: the option strikes</td>
+</tr>
+<tr>
+<td><code>--csv FILE</code></td>
+<td>import: the CSV to load</td>
+</tr>
+<tr>
+<td><code>--db DIR</code></td>
+<td>import: the store to write (default <code>&lt;data&gt;/store</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="virtual-trading">Virtual trading<a class="anchor" href="#virtual-trading" title="Permanent link">#</a></h2>
+<p>Orders fill in the virtual account against the store's quotes at realistic prices. Nothing reaches a broker. See
+<a href="virtual-trading.html">Virtual trading</a> and <a href="options.html">Options</a>.</p>
+<h3 id="ott-order">ott order<a class="anchor" href="#ott-order" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott order buy|sell|short|cover SYMBOL QTY [--limit P] [--stop P] [--tif DAY|GTC] [--tag T] [--at TIME] [--preview] [--json] [--yes]
+ott order short TICKER QTY [--limit P] [--locate] [--yes]
+ott order combo &#x27;BTO:OCC*1|STO:OCC*1&#x27; QTY [--limit NET] [--tif DAY|GTC] [--yes]
+ott order buy|sell|short|cover PAIR-OR-FUTURE QTY [--limit P] [--leverage N] [--tif GTC|IOC] [--yes]
+ott order cancel ID [--yes]
+ott order list [--json]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>buy</code></td>
+<td>buy shares or contracts (buy to cover when the position is short); a crypto buy</td>
+</tr>
+<tr>
+<td><code>sell</code></td>
+<td>sell what you hold, never more than the long position</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>sell short (sell to open); a margin account for stock; <code>short BTC-PERP</code> for crypto</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>buy to cover, never more than the short position</td>
+</tr>
+<tr>
+<td><code>combo LEGS QTY</code></td>
+<td>a 2 to 4 leg option order; LEGS <code>'BTO:OCC*1|STO:OCC*1'</code> (intents BTO STO BTC STC, ratio 1 to 100)</td>
+</tr>
+<tr>
+<td><code>cancel ID</code></td>
+<td>cancel a working order (<code>3</code> for stock and options, <code>C3</code> for crypto)</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>every order with its state, fills and reason</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--limit P</code></td>
+<td>a limit price; for a combo the net (a debit above 0, a credit below 0); none: a market order</td>
+</tr>
+<tr>
+<td><code>--stop P</code></td>
+<td>a stop price (options only; with <code>--limit</code> a stop limit)</td>
+</tr>
+<tr>
+<td><code>--tif DAY|GTC</code></td>
+<td>stock and options: DAY (the default, ends at the 4:00 PM ET close) or GTC</td>
+</tr>
+<tr>
+<td><code>--tif GTC|IOC</code></td>
+<td>crypto: GTC (the default) or IOC (a limit that does not fill at once is cancelled)</td>
+</tr>
+<tr>
+<td><code>--tag T</code></td>
+<td>a tag kept with the order (the trades report groups by it)</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>the order's time (default: just after the store's last record and the last order)</td>
+</tr>
+<tr>
+<td><code>--locate</code></td>
+<td>a hard-to-borrow short: you confirm the locate and the borrow fee</td>
+</tr>
+<tr>
+<td><code>--leverage N</code></td>
+<td>a crypto future's leverage, 1 to 20</td>
+</tr>
+<tr>
+<td><code>--preview</code></td>
+<td>show the preview only (nothing is placed)</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>with <code>--preview</code>: the preview as <code>ott_preview/1</code> (with the payoff curve for options); with <code>list</code>: <code>ott_orders/1</code></td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>place without asking (with no terminal and no <code>--yes</code>, nothing is placed: exit 3)</td>
+</tr>
+<tr>
+<td><code>--mode virtual</code></td>
+<td>the only mode <code>ott order</code> takes; paper and live orders go through <a href="#ott-broker"><code>ott broker</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-positions">ott positions<a class="anchor" href="#ott-positions" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott positions [--json]</code></pre></div>
+<p>The account (cash, buying power, equity, realized and unrealized P&amp;L, fees) and the open positions marked to the
+last price; then the crypto account when it has orders. <code>--json</code> gives <code>ott_positions/1</code>.</p>
+<h3 id="ott-account">ott account<a class="anchor" href="#ott-account" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott account [--json]
+ott account init [--cash N] [--type cash|margin|portfolio] [--per-contract P] [--per-share P] [--borrow-rate R] [--crypto-cash N] [--reset]</code></pre></div>
+<p><code>ott account</code> alone is <code>ott positions</code>. <code>ott account init</code> sets the virtual accounts.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cash N</code></td>
+<td>the stock and options account's starting cash (default 100,000)</td>
+</tr>
+<tr>
+<td><code>--type cash|margin|portfolio</code></td>
+<td>a cash account, Reg T margin, or portfolio margin (default cash)</td>
+</tr>
+<tr>
+<td><code>--per-contract P</code></td>
+<td>the commission an option contract (default 0.65)</td>
+</tr>
+<tr>
+<td><code>--per-share P</code></td>
+<td>the commission a share (default 0)</td>
+</tr>
+<tr>
+<td><code>--borrow-rate R</code></td>
+<td>the general annual borrow rate for short stock (0.03 = 3%)</td>
+</tr>
+<tr>
+<td><code>--crypto-cash N</code></td>
+<td>the crypto account's starting cash (default 100,000)</td>
+</tr>
+<tr>
+<td><code>--reset</code></td>
+<td>move both old accounts to <code>virtual/reset_&lt;date&gt;_&lt;time&gt;/</code> and start over</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-borrow">ott borrow<a class="anchor" href="#ott-borrow" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott borrow [list]
+ott borrow set TICKER etb|htb|none [--rate R]
+ott borrow rm TICKER</code></pre></div>
+<p>The borrow table for virtual shorts (<code>&lt;data&gt;/borrow.csv</code>): <code>etb</code> easy to borrow, <code>htb</code> hard to borrow (the short
+needs <code>--locate</code>), <code>none</code> (no shares: a short is refused). A symbol not in the table is easy to borrow.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--rate R</code></td>
+<td>the symbol's own annual borrow rate (0.25 = 25%)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-alert">ott alert<a class="anchor" href="#ott-alert" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott alert add SYMBOL --above P|--below P
+ott alert list [--json]
+ott alert rm ID
+ott alert check [--at TIME]</code></pre></div>
+<p>Price alerts (<code>&lt;data&gt;/alerts.csv</code>). An alert fires once. The process manager's <code>prices</code> job checks them for you.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--above P</code></td>
+<td>fire when the price is at or above P</td>
+</tr>
+<tr>
+<td><code>--below P</code></td>
+<td>fire when the price is at or below P</td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>check: the moment to check at</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>list: <code>ott_price_alerts/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="review">Review<a class="anchor" href="#review" title="Permanent link">#</a></h2>
+<p>See <a href="review.html">Review</a>.</p>
+<h3 id="ott-journal">ott journal<a class="anchor" href="#ott-journal" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott journal [today|YYYY-MM-DD|all] [--events all] [--json]
+ott journal note TEXT [--kind note|lesson|loss_review|missed] [--symbol SYM] [--at TIME]
+ott journal export [DAY|all] --csv FILE</code></pre></div>
+<p>The journal's orders, fills, cancels, settlements and borrow fees for a day, with the crypto journal's events
+(named <code>crypto_...</code>) and your notes, in time order.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--events all</code></td>
+<td>add the account snapshots</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_journal/1</code></td>
+</tr>
+<tr>
+<td><code>--kind K</code></td>
+<td>note: note (default), lesson, loss_review or missed</td>
+</tr>
+<tr>
+<td><code>--symbol SYM</code></td>
+<td>note: the symbol it is about</td>
+</tr>
+<tr>
+<td><code>--text TEXT</code></td>
+<td>note: the text, in place of the words after <code>note</code></td>
+</tr>
+<tr>
+<td><code>--at TIME</code></td>
+<td>note: its time (Eastern, <code>YYYY-MM-DDTHH:MM</code>; default now)</td>
+</tr>
+<tr>
+<td><code>--csv FILE</code></td>
+<td>export: the CSV to write</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-trades">ott trades<a class="anchor" href="#ott-trades" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott trades [today|YYYY-MM-DD|all] [--json]
+ott trades export [DAY|all] --csv FILE</code></pre></div>
+<p>The round trips (flat to flat, net of every fee) and what works: win rate, average win and loss, profit factor, the
+worst drawdown, the net by day, symbol, instrument, direction, hour and tag.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_trades/1</code></td>
+</tr>
+<tr>
+<td><code>--csv FILE</code></td>
+<td>export: the CSV to write</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-review">ott review<a class="anchor" href="#ott-review" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott review record FILE|- [--at TIME]
+ott review picks [DAY|all] [--days N] [--json]
+ott review label [DAY|all] [--days N] [--cache-only] [--source NAME] [--now TIME] [--json]
+ott review scoreboard [--days N|--from D --to D] [--json]
+ott review import-bars FILE</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>record FILE|-</code></td>
+<td>keep the picks of an <code>ott scan ... --json</code> answer (<code>ott scan ... --record</code> does it as it runs)</td>
+</tr>
+<tr>
+<td><code>picks</code></td>
+<td>the kept picks with their outcome labels</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>label each finished pick on its bars: t2, t1, stop, open or no_fill, R, MFE, MAE</td>
+</tr>
+<tr>
+<td><code>scoreboard</code></td>
+<td>each method's hit rate and average R by side and asset, the missed wins, your trades by tag</td>
+</tr>
+<tr>
+<td><code>import-bars FILE</code></td>
+<td>put an <code>ott fetch bars --json</code> answer in the bar cache</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--at TIME</code></td>
+<td>record: the answer's time, for an answer with none (swing, long)</td>
+</tr>
+<tr>
+<td><code>--days N</code></td>
+<td>how many days back (label: two weeks by default)</td>
+</tr>
+<tr>
+<td><code>--from D</code> <code>--to D</code></td>
+<td>scoreboard: a date range</td>
+</tr>
+<tr>
+<td><code>--cache-only</code></td>
+<td>label: use the bar cache alone, no request</td>
+</tr>
+<tr>
+<td><code>--now TIME</code></td>
+<td>label: label as of TIME instead of the clock (a fixed answer, as the examples use)</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>label: ask one source for bars</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>picks, label, scoreboard (<code>ott_scoreboard/1</code>) as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-compare">ott compare<a class="anchor" href="#ott-compare" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott compare [DAY|all] [--days N|--from D --to D] [--period day|week|month|all] [--platform osa,oca,ooa,me]
+            [--mode virtual,paper] [--core NAME,...] [--osa-data DIR] [--oca-data DIR] [--ooa-data DIR] [--json]</code></pre></div>
+<p>Your closed trades next to the automated platforms': OSA (stocks), OCA (crypto) and OOA (options), from their own
+virtual and paper trade logs, read only. Each row is one platform, core, mode and strategy in one period: trades, win
+rate, net, average win and loss, profit factor, expectancy and the largest drawdown; then the whole range per core
+and per platform. The last 30 days by default.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DAY|all</code> <code>--days N</code> <code>--from D</code> <code>--to D</code></td>
+<td>the closing days counted</td>
+</tr>
+<tr>
+<td><code>--period P</code></td>
+<td>day, week (from its Monday, the default), month or all</td>
+</tr>
+<tr>
+<td><code>--platform LIST</code></td>
+<td>osa, oca, ooa and me (your OTT journal); every one by default</td>
+</tr>
+<tr>
+<td><code>--mode LIST</code></td>
+<td>virtual, paper</td>
+</tr>
+<tr>
+<td><code>--core LIST</code></td>
+<td>only these cores</td>
+</tr>
+<tr>
+<td><code>--osa-data DIR</code></td>
+<td>OSA's data folder (else <code>$OSA_DATA</code>, else <code>~/osa_data</code>; <code>none</code> skips it); <code>--oca-data</code>, <code>--ooa-data</code> the same</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_compare/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-replay">ott replay<a class="anchor" href="#ott-replay" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott replay DAY [--rerun] [--json]</code></pre></div>
+<p>The day again: its picks and what they did, the saved scan runs, the journal and the trades. DAY is
+<code>YYYY-MM-DD</code> or <code>today</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--rerun</code></td>
+<td>run OSA's SIP again on each of the day's saved inputs folders and compare the picks</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_replay/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="data-sources-and-feeds">Data sources and feeds<a class="anchor" href="#data-sources-and-feeds" title="Permanent link">#</a></h2>
+<p>These use the network. See <a href="market-data.html">Market data</a> and <a href="feeds.html">Feeds</a>.</p>
+<h3 id="ott-sources">ott sources<a class="anchor" href="#ott-sources" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott sources [list]
+ott sources show NAME
+ott sources order [CAP] [--set A,B|--reset]
+ott sources test [NAME...]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td>every source: free, keyed or bridge, what it gives, its polite rate, its key</td>
+</tr>
+<tr>
+<td><code>show NAME</code></td>
+<td>one source's settings, limits and terms</td>
+</tr>
+<tr>
+<td><code>order [CAP]</code></td>
+<td>the fallback order of each capability (or one: <code>bars_daily</code>, <code>news</code>, ...)</td>
+</tr>
+<tr>
+<td><code>test [NAME...]</code></td>
+<td>a live check of each source (network)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--set A,B</code></td>
+<td>order: put these sources first for CAP (<code>&lt;data&gt;/sources/order.json</code>)</td>
+</tr>
+<tr>
+<td><code>--reset</code></td>
+<td>order: back to the built-in order</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-fetch">ott fetch<a class="anchor" href="#ott-fetch" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott fetch bars SYMBOL [--interval 1d] [--days N|--from D --to D] [--source NAME] [--refresh] [--no-cache] [--format csv|--json]
+ott fetch symbols | filings SYMBOL [--limit N] | facts SYMBOL [--concept C]
+ott fetch short-volume [--date D] [--symbol S] | short-interest SYMBOL [--from D] | short-interest --date SETTLEMENT_DATE
+ott fetch rates [--year Y] | series ID [--limit N] | earnings [--from D --to D] [--symbol S] [--source fmp|alphavantage]
+ott fetch bls ID [--from YYYY --to YYYY] | bea TABLE [--frequency Q] [--year LAST5] | census DATASET [--category C] [--data-type T] [--adjusted yes]
+ott fetch fomc | bea-calendar | census-calendar
+ott fetch news SYMBOL [--source yahoo_news|finnhub|tiingo|massive|alphavantage]
+ott fetch chain SYMBOL [--expiry D] [--source yfinance|cboe]
+ott fetch coins [--top N] [--vs usd] | products [--quote USD] | book PAIR | fear-greed
+ott fetch rss --feed nasdaq_halts|sec_press|fed_press|prnewswire | rss --url URL [--symbol S] | halts</code></pre></div>
+<p>Data from the sources in their fallback order. Tables print tab separated with a heading line; the source and the
+row count go to standard error.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bars SYMBOL</code></td>
+<td>OHLCV bars, through the bar cache (<code>&lt;data&gt;/cache/bars/</code>)</td>
+</tr>
+<tr>
+<td><code>symbols</code></td>
+<td>every listed symbol</td>
+</tr>
+<tr>
+<td><code>filings SYMBOL</code></td>
+<td>SEC filings with links</td>
+</tr>
+<tr>
+<td><code>facts SYMBOL</code></td>
+<td>SEC XBRL company facts: each concept's latest value, or one concept's history</td>
+</tr>
+<tr>
+<td><code>short-volume</code></td>
+<td>FINRA's daily short sale volume</td>
+</tr>
+<tr>
+<td><code>short-interest</code></td>
+<td>FINRA's short interest: shares short, the change, days to cover</td>
+</tr>
+<tr>
+<td><code>rates</code></td>
+<td>the Treasury yield curve</td>
+</tr>
+<tr>
+<td><code>series ID</code></td>
+<td>a FRED series (key <code>fred</code>)</td>
+</tr>
+<tr>
+<td><code>earnings</code></td>
+<td>earnings dates</td>
+</tr>
+<tr>
+<td><code>bls ID</code>, <code>bea TABLE</code>, <code>census DATASET</code></td>
+<td>BLS series; BEA NIPA tables (key <code>bea</code>); Census time series (key <code>census</code>)</td>
+</tr>
+<tr>
+<td><code>fomc</code>, <code>bea-calendar</code>, <code>census-calendar</code></td>
+<td>the release calendars (day, time ET, importance)</td>
+</tr>
+<tr>
+<td><code>news SYMBOL</code></td>
+<td>a stock's latest headlines</td>
+</tr>
+<tr>
+<td><code>chain SYMBOL</code></td>
+<td>an option chain: bid, ask, last, volume, open interest, IV</td>
+</tr>
+<tr>
+<td><code>coins</code></td>
+<td>CoinGecko coin markets</td>
+</tr>
+<tr>
+<td><code>products</code>, <code>book PAIR</code>, <code>fear-greed</code></td>
+<td>Coinbase's market snapshot, a pair's order book, the Fear &amp; Greed index</td>
+</tr>
+<tr>
+<td><code>rss</code>, <code>halts</code></td>
+<td>RSS / Atom feeds as headlines; Nasdaq's trade halts</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--interval 1d</code></td>
+<td>bars: the bar size (1m 5m 15m 1h 1d; what each source has differs)</td>
+</tr>
+<tr>
+<td><code>--days N</code></td>
+<td>bars: how many days back (default 30 for daily bars, 2 for intraday)</td>
+</tr>
+<tr>
+<td><code>--from D</code> <code>--to D</code></td>
+<td>bars, earnings: a date range; bls: years; short-interest: from a date</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>ask one source only</td>
+</tr>
+<tr>
+<td><code>--refresh</code></td>
+<td>bars: ask the sources even when the cache has the range</td>
+</tr>
+<tr>
+<td><code>--no-cache</code></td>
+<td>bars: leave the cache alone</td>
+</tr>
+<tr>
+<td><code>--format csv</code></td>
+<td>bars: CSV in place of the table</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_bars/1</code> for bars, <code>ott_table/1</code> (columns and rows) for the other tables</td>
+</tr>
+<tr>
+<td><code>--limit N</code></td>
+<td>filings, series: how many rows</td>
+</tr>
+<tr>
+<td><code>--date D</code></td>
+<td>short-volume: the day; short-interest: a settlement date (every symbol)</td>
+</tr>
+<tr>
+<td><code>--symbol S</code></td>
+<td>short-volume, earnings: one symbol; rss: tag the headlines with a symbol</td>
+</tr>
+<tr>
+<td><code>--year Y</code></td>
+<td>rates: the year; bea: the years (<code>LAST5</code>)</td>
+</tr>
+<tr>
+<td><code>--concept C</code></td>
+<td>facts: one concept's history (<code>Revenues</code>)</td>
+</tr>
+<tr>
+<td><code>--expiry D</code></td>
+<td>chain: the expiry</td>
+</tr>
+<tr>
+<td><code>--top N</code></td>
+<td>coins: how many</td>
+</tr>
+<tr>
+<td><code>--vs usd</code></td>
+<td>coins: the quote currency</td>
+</tr>
+<tr>
+<td><code>--quote USD</code></td>
+<td>products: the quote currency</td>
+</tr>
+<tr>
+<td><code>--frequency Q</code></td>
+<td>bea: A, Q or M</td>
+</tr>
+<tr>
+<td><code>--category C</code>, <code>--data-type T</code>, <code>--adjusted yes</code></td>
+<td>census: the series' filters</td>
+</tr>
+<tr>
+<td><code>--feed NAME</code></td>
+<td>rss: a built-in feed</td>
+</tr>
+<tr>
+<td><code>--url URL</code></td>
+<td>rss: any RSS or Atom URL</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-feed">ott feed<a class="anchor" href="#ott-feed" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott feed run [--pairs P1,P2] [--stocks S1,S2] [--options U1,U2] [--option-every S] [--option-source NAME] [--every S] [--seconds N] [--print] [--no-store] [--alpaca-url URL]
+ott feed status [--json]</code></pre></div>
+<p>The real time feeds (Coinbase's ticker, Alpaca's IEX stream, the option chain poll) into the quote store. Without
+<code>--pairs</code>, <code>--stocks</code> or <code>--options</code> the feed follows the watch list.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--pairs P1,P2</code></td>
+<td>crypto pairs for Coinbase's ticker</td>
+</tr>
+<tr>
+<td><code>--stocks S1,S2</code></td>
+<td>stocks for Alpaca's IEX stream (key <code>alpaca_paper</code>)</td>
+</tr>
+<tr>
+<td><code>--options U1,U2</code></td>
+<td>underlyings whose option chains are polled</td>
+</tr>
+<tr>
+<td><code>--option-every S</code></td>
+<td>seconds between option polls (default 60, never under 15)</td>
+</tr>
+<tr>
+<td><code>--option-source NAME</code></td>
+<td>the chain source to poll</td>
+</tr>
+<tr>
+<td><code>--every S</code></td>
+<td>seconds between store writes (default 5)</td>
+</tr>
+<tr>
+<td><code>--seconds N</code></td>
+<td>stop after N seconds (default: until Ctrl-C)</td>
+</tr>
+<tr>
+<td><code>--print</code></td>
+<td>print each changed quote</td>
+</tr>
+<tr>
+<td><code>--no-store</code></td>
+<td>only print; write nothing</td>
+</tr>
+<tr>
+<td><code>--alpaca-url URL</code></td>
+<td>another Alpaca stream (default the IEX one, <code>wss://stream.data.alpaca.markets/v2/iex</code>)</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>status: <code>ott_feed_status/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-jobs">ott jobs<a class="anchor" href="#ott-jobs" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott jobs [list]
+ott jobs run NAME... | run all
+ott jobs due</code></pre></div>
+<p>The standalone data jobs (symbols, short_volume, rates, earnings, bars_daily, bars_intraday). <code>run</code> and <code>due</code> run only
+with <code>OTT_STANDALONE=1</code>; on a node shared with OSA, OCA or OOA they refuse. <code>list</code> shows each job's schedule and last
+run. They take the keys unlock options (<code>--key-file</code> ...).</p>
+<h2 id="scans-and-plans">Scans and plans<a class="anchor" href="#scans-and-plans" title="Permanent link">#</a></h2>
+<p>These use the network. See <a href="scans-and-plans.html">Scans and plans</a>. Not financial advice.</p>
+<h3 id="ott-technicals">ott technicals<a class="anchor" href="#ott-technicals" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott technicals SYMBOL [--interval 1h] [--days N] [--bars 5] [--source NAME] [--no-cache]</code></pre></div>
+<p>OCA's CIP indicators on the symbol's bars.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--interval 1h</code></td>
+<td>the bar size</td>
+</tr>
+<tr>
+<td><code>--days N</code></td>
+<td>how many days of bars (default 450 daily, 60 hourly, 5 shorter)</td>
+</tr>
+<tr>
+<td><code>--bars 5</code></td>
+<td>how many of the latest bars to show</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source</td>
+</tr>
+<tr>
+<td><code>--no-cache</code></td>
+<td>leave the bar cache alone</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-cip">ott cip<a class="anchor" href="#ott-cip" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott cip PAIR [--source NAME] [--json]</code></pre></div>
+<p>OCA's coins in play for one pair: score, direction, plan, reasons.</p>
+<h3 id="ott-scan">ott scan<a class="anchor" href="#ott-scan" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott scan cip [PAIR ...] [--candidates N] [--no-book] [--source NAME] [--save] [--top N] [--record] [--events FILE] [--json]
+ott scan sip [TICKER ...] [--candidates N] [--gainers N] [--source NAME] [--save] [--top N] [--record] [--events FILE] [--json]
+ott scan sip --inputs DIR [--save] [--top N] [--json]
+ott scan swing [TICKER ...] [--pool N] [--source NAME] [--top N] [--record] [--events FILE] [--json]
+ott scan long [TICKER ...] [--pool N] [--source NAME] [--top N] [--no-elite] [--refresh] [--record] [--events FILE] [--json]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cip</code></td>
+<td>OCA's coins in play: the day trade top 10, every analyzed coin best first (long and short), the gainers</td>
+</tr>
+<tr>
+<td><code>sip</code></td>
+<td>OSA's stocks in play: the day trade list, this session's list, the short list, every scored stock</td>
+</tr>
+<tr>
+<td><code>swing</code></td>
+<td>OSA's TAM swing plans: buy range and buy-by date, average-down levels, stop, sell points with dates</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>OSA's FAM long hold plans: accumulation zone, average-down levels, weekly-close stop, sell points</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--candidates N</code></td>
+<td>cip, sip: how many candidates to analyze</td>
+</tr>
+<tr>
+<td><code>--gainers N</code></td>
+<td>sip: how many gainers to take from the screen (default 20)</td>
+</tr>
+<tr>
+<td><code>--no-book</code></td>
+<td>cip: skip the order book reads</td>
+</tr>
+<tr>
+<td><code>--inputs DIR</code></td>
+<td>sip: run on a saved run inputs folder (offline)</td>
+</tr>
+<tr>
+<td><code>--pool N</code></td>
+<td>swing, long: the pool size from the Nasdaq screen (default 60 swing, 120 long)</td>
+</tr>
+<tr>
+<td><code>--no-elite</code></td>
+<td>long: skip the Finviz Elite screen (used when <code>ott keys</code> has <code>finviz</code>)</td>
+</tr>
+<tr>
+<td><code>--refresh</code></td>
+<td>long: fetch the fundamentals again (they are cached 72 hours)</td>
+</tr>
+<tr>
+<td><code>--top N</code></td>
+<td>how many rows to print</td>
+</tr>
+<tr>
+<td><code>--save</code></td>
+<td>cip, sip: keep the report files in <code>&lt;data&gt;/scans/</code></td>
+</tr>
+<tr>
+<td><code>--record</code></td>
+<td>keep the picks for the scoreboard (<code>ott review</code>)</td>
+</tr>
+<tr>
+<td><code>--events FILE</code></td>
+<td>the hits as manager events</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source for the bars</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_scan_cip/1</code>, <code>ott_scan_sip/1</code>, <code>ott_scan_swing/1</code>, <code>ott_scan_long/1</code> (<code>--json</code> saves no files and writes no events)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-plan">ott plan<a class="anchor" href="#ott-plan" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott plan SYMBOL [--source NAME] [--json]</code></pre></div>
+<p>One stock: OSA's day trade view (the SIP run on it) and its swing plan (TAM); <code>ott_plan/1</code>. For a coin use
+<code>ott cip PAIR</code>.</p>
+<h3 id="ott-cone">ott cone<a class="anchor" href="#ott-cone" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott cone SYMBOL [--buy P] [--t1 P] [--t2 P] [--t3 P] [--stop P] [--atr-pct N] [--score N] [--model F [--calibration F]] [--day YYYY-MM-DD --at HH:MM] [--source NAME] [--json]</code></pre></div>
+<p>OSA's SIP forecast cone: the price range 5 to 60 minutes out from the last closed 5 minute bar, the odds it is
+higher, the worst dip to expect. It runs between 4:00 and 20:00 ET (use <code>--day</code> and <code>--at</code> for a past moment).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--buy P</code></td>
+<td>the entry price</td>
+</tr>
+<tr>
+<td><code>--t1 P</code> <code>--t2 P</code> <code>--t3 P</code></td>
+<td>the sell targets</td>
+</tr>
+<tr>
+<td><code>--stop P</code></td>
+<td>the stop</td>
+</tr>
+<tr>
+<td><code>--atr-pct N</code></td>
+<td>the ATR as a percent of price, in place of the measured one</td>
+</tr>
+<tr>
+<td><code>--score N</code></td>
+<td>the SIP score to use</td>
+</tr>
+<tr>
+<td><code>--model F</code></td>
+<td>an osa_prod fitted model: the odds Sell 1 comes before the stop</td>
+</tr>
+<tr>
+<td><code>--calibration F</code></td>
+<td>the model's calibration file</td>
+</tr>
+<tr>
+<td><code>--day YYYY-MM-DD</code> <code>--at HH:MM</code></td>
+<td>a past moment (US Eastern)</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source for the bars</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-patterns">ott patterns<a class="anchor" href="#ott-patterns" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott patterns SYMBOL [--day YYYY-MM-DD --at HH:MM] [--tf 1m,5m,15m] [--lookback N|--all] [--patterns-dir DIR] [--general-rules] [--no-daily] [--source NAME] [--json]</code></pre></div>
+<p>OSA's candlestick and chart patterns on the 1, 5 and 15 minute bars and the daily bars, each with its stop, target
+and back test verdict (EDGE, NEUTRAL, UNTESTED), and OSA's candle checks.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--day D</code> <code>--at HH:MM</code></td>
+<td>a past moment</td>
+</tr>
+<tr>
+<td><code>--tf 1m,5m,15m</code></td>
+<td>the time frames</td>
+</tr>
+<tr>
+<td><code>--lookback N</code></td>
+<td>how many recent bars to search (default 3)</td>
+</tr>
+<tr>
+<td><code>--all</code></td>
+<td>search every bar</td>
+</tr>
+<tr>
+<td><code>--patterns-dir DIR</code></td>
+<td>an osa_prod patterns folder for the back test verdicts</td>
+</tr>
+<tr>
+<td><code>--general-rules</code></td>
+<td>OSA's general rules in place of the symbol's own</td>
+</tr>
+<tr>
+<td><code>--no-daily</code></td>
+<td>leave out the daily bars</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-options">ott options<a class="anchor" href="#ott-options" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott options SYMBOL [--days N] [--expiries N] [--strikes N] [--chain] [--source NAME] [--json]</code></pre></div>
+<p>OOA's options plan: the flow read and who is buying, the history and today's session, short interest, the
+near-the-money chain with IV and delta, the lean, and defined risk ideas priced at the bid and ask. Read only.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--days N</code></td>
+<td>the longest expiry to read, in days (default 45; the ideas use the same limit)</td>
+</tr>
+<tr>
+<td><code>--expiries N</code></td>
+<td>how many expiries</td>
+</tr>
+<tr>
+<td><code>--strikes N</code></td>
+<td>how many strikes each side of the money</td>
+</tr>
+<tr>
+<td><code>--chain</code></td>
+<td>add the whole chain (the chain and vol surface windows use it)</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-news">ott news<a class="anchor" href="#ott-news" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott news [SYMBOL ...] [--hours N] [--limit N] [--hot] [--all] [--source NAME] [--json]</code></pre></div>
+<p>The latest headlines about each stock rated by OSA's news rules (explode, up_lot, up_little, down_little, down_lot,
+dumped), with the rule, its confidence and the catalyst tags. With no symbol: the watch list and holdings.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--hours N</code></td>
+<td>how far back (default 48)</td>
+</tr>
+<tr>
+<td><code>--limit N</code></td>
+<td>how many headlines a symbol (default 20)</td>
+</tr>
+<tr>
+<td><code>--hot</code></td>
+<td>only what passes OSA's hot list test</td>
+</tr>
+<tr>
+<td><code>--all</code></td>
+<td>add the headlines that only mention the company</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one news source</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_news</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="watch-lists-the-manager-and-alerts">Watch lists, the manager and alerts<a class="anchor" href="#watch-lists-the-manager-and-alerts" title="Permanent link">#</a></h2>
+<p>See <a href="manager-and-alerts.html">Manager and alerts</a>.</p>
+<h3 id="ott-watchlist">ott watchlist<a class="anchor" href="#ott-watchlist" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott watchlist [--list NAME] [--quotes] [--json]
+ott watchlist add|rm SYMBOL... [--list NAME]
+ott watchlist lists
+ott watchlist delete --list NAME</code></pre></div>
+<p><code>default</code> is <code>&lt;data&gt;/watchlist.txt</code> (the one the watchers, the feeds and <code>ott news</code> read); the others are
+<code>&lt;data&gt;/watchlists/NAME.txt</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--list NAME</code></td>
+<td>the list (default <code>default</code>)</td>
+</tr>
+<tr>
+<td><code>--quotes</code></td>
+<td>each symbol's last daily close, change and volume (network, read only)</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>with <code>--quotes</code>: one source</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_watchlist/1</code>, <code>ott_watchlists/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-watch">ott watch<a class="anchor" href="#ott-watch" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott watch gainers [--crypto] | prices | news | positions | earnings | wash | halts | options [--symbol S] [--events FILE]</code></pre></div>
+<p>One of the manager's watchers by hand. Without <code>--events</code> it prints what it finds.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--crypto</code></td>
+<td>gainers: Coinbase's USD pairs in place of the Nasdaq screen</td>
+</tr>
+<tr>
+<td><code>--symbol S</code></td>
+<td>options: one stock, any time</td>
+</tr>
+<tr>
+<td><code>--events FILE</code></td>
+<td>write manager events in place of printing</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>one source</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-manager">ott manager<a class="anchor" href="#ott-manager" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott manager start | ensure | stop [--force] | status [--json] | run
+ott manager run-now JOB | pause JOB | resume JOB | reload | test [low|normal|high|urgent]
+ott manager jobs | init | service systemd|cron|windows</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td>start the manager in the background (output to <code>&lt;data&gt;/logs/manager.log</code>)</td>
+</tr>
+<tr>
+<td><code>ensure</code></td>
+<td>start it only when it is not running (for cron and Task Scheduler)</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>ask it to stop</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>running or not, the market session, each job, the channels, the open problems (exit 3 when not running)</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>run it in this terminal (Ctrl-C stops it)</td>
+</tr>
+<tr>
+<td><code>run-now JOB</code>, <code>pause JOB</code>, <code>resume JOB</code>, <code>reload</code></td>
+<td>commands to the running manager</td>
+</tr>
+<tr>
+<td><code>test [PRIORITY]</code></td>
+<td>a test alert through every channel that is set up</td>
+</tr>
+<tr>
+<td><code>jobs</code></td>
+<td>the jobs and their schedules</td>
+</tr>
+<tr>
+<td><code>init</code></td>
+<td>write manager.json, alerts.json and watch.json with the built-in values</td>
+</tr>
+<tr>
+<td><code>service systemd|cron|windows</code></td>
+<td>print a systemd user unit, a crontab line or the Task Scheduler commands (nothing is installed)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--force</code></td>
+<td>stop: end the process when it has not stopped in 15 s</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>status: as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<p>It also takes the keys unlock options, to read the Pushover and SMTP keys in the background.</p>
+<h3 id="ott-alerts">ott alerts<a class="anchor" href="#ott-alerts" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott alerts list [--day YYYY-MM-DD] [--all] [--limit N] [--json]
+ott alerts follow
+ott alerts rules [--json]
+ott alerts rule set NAME [--channels C1,C2] [--min-priority P] [--kinds K1,K2] [--symbols S1,S2] [--cooldown M|default] [--enabled yes|no]
+ott alerts rule enable|disable|rm NAME
+ott alerts mute WHAT | unmute WHAT
+ott alerts test [PRIORITY]</code></pre></div>
+<p>The manager's event log and alert rules.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--day D</code></td>
+<td>list: the day (default today)</td>
+</tr>
+<tr>
+<td><code>--all</code></td>
+<td>list: add the low events that were not sent</td>
+</tr>
+<tr>
+<td><code>--limit N</code></td>
+<td>list: how many</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>list: <code>ott_events/1</code>; rules: <code>ott_alert_rules/1</code></td>
+</tr>
+<tr>
+<td><code>--channels C1,C2</code></td>
+<td>rule set: desktop, pushover, ntfy, email, text (a new rule needs it)</td>
+</tr>
+<tr>
+<td><code>--min-priority P</code></td>
+<td>rule set: low, normal, high or urgent</td>
+</tr>
+<tr>
+<td><code>--kinds K1,K2</code></td>
+<td>rule set: the event kinds (<code>--kinds=</code>: every kind)</td>
+</tr>
+<tr>
+<td><code>--symbols S1,S2</code></td>
+<td>rule set: the symbols (<code>--symbols=</code>: every symbol)</td>
+</tr>
+<tr>
+<td><code>--cooldown M|default</code></td>
+<td>rule set: minutes between repeats, or the settings' cooldown</td>
+</tr>
+<tr>
+<td><code>--enabled yes|no</code></td>
+<td>rule set: on or off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="brokers">Brokers<a class="anchor" href="#brokers" title="Permanent link">#</a></h2>
+<h3 id="ott-broker">ott broker<a class="anchor" href="#ott-broker" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker list [--json]
+ott broker account|positions BROKER [--mode paper|live] [--json]
+ott broker orders BROKER [--all] [--mode paper|live] [--json]
+ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--preview|--yes] [--json]
+ott broker cancel BROKER ID --yes
+ott broker replace BROKER ID [--qty N] [--limit P] [--stop P] --yes
+ott broker enable|disable BROKER --mode paper|live --asset A [--confirm &quot;LIVE BROKER ASSET&quot;]
+ott broker risk [--mode paper|live] [--json]
+ott broker risk set KEY=VALUE ... --mode paper|live
+ott broker log [DAY] [--json]
+ott broker halt [BROKER|all] [--mode live|paper|all]</code></pre></div>
+<p>The broker accounts (alpaca, schwab, webull, coinbase). Every order passes a switch per broker, mode and asset (all
+off at first), the risk gate and <code>--yes</code>. <code>halt</code> is the kill switch: every switch off at once, no confirmation.
+Full details: <a href="brokers.html">Brokers</a>. Not financial advice.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mode paper|live</code></td>
+<td>the account (default paper where the broker has one, else live)</td>
+</tr>
+<tr>
+<td><code>--symbol S</code></td>
+<td>the stock, OCC option or crypto product</td>
+</tr>
+<tr>
+<td><code>--side buy|sell</code></td>
+<td>the side (a combo: buy for a debit, sell for a credit)</td>
+</tr>
+<tr>
+<td><code>--qty N</code></td>
+<td>shares, contracts or coins</td>
+</tr>
+<tr>
+<td><code>--type T</code></td>
+<td>market, limit, stop, stop_limit (or trailing_stop)</td>
+</tr>
+<tr>
+<td><code>--limit P</code></td>
+<td>the limit price</td>
+</tr>
+<tr>
+<td><code>--stop P</code></td>
+<td>the stop price</td>
+</tr>
+<tr>
+<td><code>--asset A</code></td>
+<td>stock, option, crypto_spot, crypto_future (short has its own switch)</td>
+</tr>
+<tr>
+<td><code>--intent open|close</code></td>
+<td>opening or closing; a closing order passes the gate's limits</td>
+</tr>
+<tr>
+<td><code>--risk-stop P</code></td>
+<td>the planned stop the gate uses to size the loss (required by default)</td>
+</tr>
+<tr>
+<td><code>--price P</code></td>
+<td>the quote the gate uses for an exit</td>
+</tr>
+<tr>
+<td><code>--tif day|gtc|ioc|fok</code></td>
+<td>time in force</td>
+</tr>
+<tr>
+<td><code>--extended</code></td>
+<td>allow extended hours</td>
+</tr>
+<tr>
+<td><code>--legs ...</code></td>
+<td>a multi-leg option order: <code>SYMBOL:buy|sell[:open|close[:ratio]],...</code></td>
+</tr>
+<tr>
+<td><code>--leverage X</code></td>
+<td>a crypto future's leverage</td>
+</tr>
+<tr>
+<td><code>--class bracket|oco</code></td>
+<td>a bracket (entry plus exits) or an OCO exit pair</td>
+</tr>
+<tr>
+<td><code>--take-profit P</code> <code>--stop-loss P</code></td>
+<td>the bracket's or OCO's exits</td>
+</tr>
+<tr>
+<td><code>--trail-percent P</code> <code>--trail-price P</code></td>
+<td>a trailing stop</td>
+</tr>
+<tr>
+<td><code>--client-id ID</code></td>
+<td>your own order id (default: a new one)</td>
+</tr>
+<tr>
+<td><code>--all</code></td>
+<td>orders: recent orders of every status</td>
+</tr>
+<tr>
+<td><code>--confirm "LIVE BROKER ASSET"</code></td>
+<td>enable a live switch: the typed confirmation</td>
+</tr>
+<tr>
+<td><code>--recorded FILE</code></td>
+<td>answer every request from a recorded answers file (no network, no key; the tests)</td>
+</tr>
+<tr>
+<td><code>--preview</code></td>
+<td>show the request and the gate's answer; send nothing</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>send it when the switch and the gate pass</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop 11.40 --preview</code></pre></div>
+<h2 id="keys-and-settings">Keys and settings<a class="anchor" href="#keys-and-settings" title="Permanent link">#</a></h2>
+<h3 id="ott-keys">ott keys<a class="anchor" href="#ott-keys" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys init | list | info | path
+ott keys set NAME [--fields username,password,...]
+ott keys check [NAME...]
+ott keys rm NAME [--yes]
+ott keys drsecrets [status|list]
+ott keys smartcard add [--smartcard-cert-id ID] [--smartcard-slot N] [--smartcard-provider MODULE]
+ott keys kms setup --provider aws|gcp|azure|vault|command [--key-id ID | --key NAME | --vault NAME --secret NAME | --kv-path PATH [--field F] | --unlock-command &quot;PROGRAM ARGS&quot;] [--region R] [--profile P] [--tool PATH]
+ott keys kms status | test | remove [--yes] | providers</code></pre></div>
+<p>The API key database (an EPDB file, <code>&lt;data&gt;/keys/ott_keys.ehd</code>). OTT never prints, logs or writes a key's value.
+Every key is encrypted.
+See <a href="keys.html">Keys</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init</code></td>
+<td>make the database (the folder mode 700)</td>
+</tr>
+<tr>
+<td><code>set NAME</code></td>
+<td>add a key or change its fields, asked with no echo</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>the key names</td>
+</tr>
+<tr>
+<td><code>check [NAME...]</code></td>
+<td>whether each key's username and password are set (exit 3 when one is missing)</td>
+</tr>
+<tr>
+<td><code>rm NAME</code></td>
+<td>remove a key, after a confirmation</td>
+</tr>
+<tr>
+<td><code>info</code>, <code>path</code></td>
+<td>the database's format, key count and users; its path</td>
+</tr>
+<tr>
+<td><code>smartcard add</code></td>
+<td>give the smart card in the reader access to the database (unlocked as usual)</td>
+</tr>
+<tr>
+<td><code>kms setup</code></td>
+<td>keep the database password with AWS KMS, Google Cloud KMS, Azure Key Vault, HashiCorp Vault or a command, and unlock through it (optional; the default is the password, no other service)</td>
+</tr>
+<tr>
+<td><code>kms status|test|remove|providers</code></td>
+<td>the saved provider; unlock through it and count the keys; remove it; the providers</td>
+</tr>
+<tr>
+<td><code>drsecrets [status|list]</code></td>
+<td>the drsecrets copy's settings and record titles (never values); the copy is unlocked by the master key file that <code>keys/drsecrets.json</code> names (<code>master_key</code>, handed to <code>epdb_auth_tool --key</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--fields username,password,...</code></td>
+<td>set: the fields to ask for (username, password, account-information, website-link, notes)</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>rm: without asking</td>
+</tr>
+<tr>
+<td>the unlock options</td>
+<td><code>--keys-db</code>, <code>--key-file</code>, <code>--password-file</code>, <code>--rsa-key</code>, <code>--rsa-passphrase-file</code>, <code>--epdb-auth-tool</code> (above)</td>
+</tr>
+<tr>
+<td><code>--smartcard</code>, <code>--smartcard-slot N</code>, <code>--smartcard-cert-id ID</code>, <code>--smartcard-provider MODULE</code></td>
+<td>unlock with a PKCS#11 smart card or token (the PIN asked with no echo); with <code>smartcard add</code>, which card to give access</td>
+</tr>
+<tr>
+<td><code>--unlock-command "PROGRAM ARGS"</code></td>
+<td>the password is the command's first line of output (no shell); with <code>kms setup --provider command</code>, saved</td>
+</tr>
+<tr>
+<td><code>--no-kms</code></td>
+<td>ask for the password even when <code>kms setup</code> saved a provider</td>
+</tr>
+<tr>
+<td><code>--provider aws|gcp|azure|vault|command</code></td>
+<td>kms setup: where the password is kept</td>
+</tr>
+<tr>
+<td><code>--key-id ID</code></td>
+<td>kms setup aws: the KMS key (id, ARN or alias/NAME)</td>
+</tr>
+<tr>
+<td><code>--key NAME</code></td>
+<td>kms setup gcp: <code>projects/P/locations/L/keyRings/R/cryptoKeys/K</code></td>
+</tr>
+<tr>
+<td><code>--region R</code>, <code>--profile P</code></td>
+<td>kms setup aws: the AWS CLI's region and profile</td>
+</tr>
+<tr>
+<td><code>--vault NAME</code>, <code>--secret NAME</code></td>
+<td>kms setup azure: the Key Vault and the secret's name</td>
+</tr>
+<tr>
+<td><code>--kv-path PATH</code>, <code>--field F</code></td>
+<td>kms setup vault: the KV path and field (default <code>password</code>)</td>
+</tr>
+<tr>
+<td><code>--tool PATH</code></td>
+<td>kms setup: the provider's command line tool when it is not on the PATH</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys init
+ott keys set alpaca_paper
+ott keys check alpaca_paper finnhub</code></pre></div>
+<h3 id="ott-settings">ott settings<a class="anchor" href="#ott-settings" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott settings [list] [--json]
+ott settings show NAME [--at STAMP] [--json]
+ott settings set NAME --file FILE
+ott settings history NAME [--json]
+ott settings diff NAME STAMP [--json]
+ott settings restore NAME STAMP</code></pre></div>
+<p>The settings files: account, manager, alerts, watch, tax_profile, sources, watchlist, borrow, launcher. Each is checked
+by the loader that reads it before it is saved; the version before is kept in <code>&lt;data&gt;/settings_history/NAME/</code>.
+See <a href="config.html">Configuration</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--file FILE</code></td>
+<td>set: the new contents</td>
+</tr>
+<tr>
+<td><code>--at STAMP</code></td>
+<td>show: an older version (a stamp from <code>history</code>)</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>ott_settings/1</code>, <code>ott_setting/1</code>, <code>ott_setting_history/1</code>, <code>ott_setting_diff/1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="taxes">Taxes<a class="anchor" href="#taxes" title="Permanent link">#</a></h2>
+<h3 id="ott-tax">ott tax<a class="anchor" href="#ott-tax" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott tax import FILE.csv [--replace]
+ott tax lots [--all] [--symbol S]
+ott tax report [--year Y] [--account A]
+ott tax estimate [--year Y]
+ott tax harvest [--mode st|all|amount] [--amount N]
+ott tax wash SYMBOL | wash --all [--events FILE]
+ott tax methods SYMBOL QTY --price P [--account A]
+ott tax 8949 [--year Y] [--out FILE]
+ott tax profile [--status S --other-income N --state-rate R ...]</code></pre></div>
+<p>Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard and Form 8949 rows. Planning
+estimates, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--replace</code></td>
+<td>import: start the trades file over</td>
+</tr>
+<tr>
+<td><code>--all</code></td>
+<td>lots: add the closed lots; wash: every recent loss's window</td>
+</tr>
+<tr>
+<td><code>--symbol S</code></td>
+<td>lots: one symbol</td>
+</tr>
+<tr>
+<td><code>--year Y</code></td>
+<td>the tax year</td>
+</tr>
+<tr>
+<td><code>--account A</code></td>
+<td>one account</td>
+</tr>
+<tr>
+<td><code>--mode st|all|amount</code> <code>--amount N</code></td>
+<td>harvest: what to offset</td>
+</tr>
+<tr>
+<td><code>--out FILE</code></td>
+<td>8949: the CSV to write</td>
+</tr>
+<tr>
+<td><code>--events FILE</code></td>
+<td>wash --all: as manager events</td>
+</tr>
+<tr>
+<td><code>--virtual</code></td>
+<td>add the virtual trader's fills (a what-if)</td>
+</tr>
+<tr>
+<td><code>--trades FILE</code> <code>--tables FILE</code></td>
+<td>another trades file or tax tables file</td>
+</tr>
+<tr>
+<td><code>--date YYYY-MM-DD</code></td>
+<td>the day (default today)</td>
+</tr>
+<tr>
+<td><code>--prices FILE</code> <code>--price SYM=P,SYM=P</code> <code>--fetch</code></td>
+<td>prices for the open lots</td>
+</tr>
+<tr>
+<td><code>--method fifo|lifo|hifo|lofo</code></td>
+<td>the lot method</td>
+</tr>
+<tr>
+<td><code>--status single|mfj|mfs|hoh</code></td>
+<td>the filing status</td>
+</tr>
+<tr>
+<td><code>--other-income N</code> <code>--qualified-dividends N</code></td>
+<td>profile: income outside OTT</td>
+</tr>
+<tr>
+<td><code>--other-st N</code> <code>--other-lt N</code></td>
+<td>profile: gains outside OTT</td>
+</tr>
+<tr>
+<td><code>--st-carryforward N</code> <code>--lt-carryforward N</code></td>
+<td>profile: losses carried in</td>
+</tr>
+<tr>
+<td><code>--investment-income N</code></td>
+<td>profile: for the NIIT</td>
+</tr>
+<tr>
+<td><code>--itemized N</code></td>
+<td>profile: itemized deductions (-1: the standard deduction)</td>
+</tr>
+<tr>
+<td><code>--state-rate R</code></td>
+<td>profile: the state rate (0.05)</td>
+</tr>
+<tr>
+<td><code>--ira roth,ira</code></td>
+<td>profile: accounts where a buy makes a loss permanent</td>
+</tr>
+<tr>
+<td><code>--crypto-wash on|off</code></td>
+<td>profile: apply the wash sale rule to spot crypto</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the tax answers (<code>ott_tax_lots/1</code>, <code>ott_tax_report/1</code>, ...)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="utilities">Utilities<a class="anchor" href="#utilities" title="Permanent link">#</a></h2>
+<h3 id="ott-util">ott util<a class="anchor" href="#ott-util" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott util --list [--json]
+ott util NAME [--INPUT VALUE ...] [--tsv|--json]
+ott util NAME --help
+ott util -i [NAME]</code></pre></div>
+<p>The standalone calculators: no account, no data folder, no network. <code>--tsv</code> prints the result only, tab separated;
+<code>-i</code> is interactive. See <a href="utilities.html">Utilities</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Utility</th>
+<th>Inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>average_down</code></td>
+<td><code>--held --avg --add --price [--target]</code></td>
+</tr>
+<tr>
+<td><code>price_targets</code></td>
+<td><code>--price --shares [--tp "3 5 7 10"] [--sl "3 5 7"]</code></td>
+</tr>
+<tr>
+<td><code>day_trade_targets</code></td>
+<td><code>--price</code></td>
+</tr>
+<tr>
+<td><code>percent_change</code></td>
+<td><code>--start --end</code></td>
+</tr>
+<tr>
+<td><code>pl_return</code></td>
+<td><code>--buy --shares --sell</code></td>
+</tr>
+<tr>
+<td><code>position_size</code></td>
+<td><code>--account --risk --entry --stop [--multiplier 100] [--decimals 8]</code></td>
+</tr>
+<tr>
+<td><code>reward_risk</code></td>
+<td><code>--entry --stop --targets "P P"</code></td>
+</tr>
+<tr>
+<td><code>short_pl</code></td>
+<td><code>--short --cover --shares [--rate] [--days]</code></td>
+</tr>
+<tr>
+<td><code>fees</code></td>
+<td><code>--price --shares [--commission] [--per-share] [--sec-rate] [--taf] [--taf-cap] [--fee-pct]</code></td>
+</tr>
+<tr>
+<td><code>option</code></td>
+<td><code>--spot --strike --days [--vol] [--rate] [--yield] [--right call|put] [--price]</code></td>
+</tr>
+<tr>
+<td><code>payoff</code></td>
+<td><code>--legs "buy call 100 2.50, sell call 110 1.00"</code></td>
+</tr>
+<tr>
+<td><code>expected_move</code></td>
+<td><code>--price --iv --days</code></td>
+</tr>
+<tr>
+<td><code>margin</code></td>
+<td><code>--price --shares [--side long|short] [--initial] [--maintenance]</code></td>
+</tr>
+<tr>
+<td><code>futures</code></td>
+<td><code>--entry --leverage --qty [--side] [--maint-fraction] [--funding] [--hours] [--fee-pct]</code></td>
+</tr>
+<tr>
+<td><code>compound</code></td>
+<td><code>--start --rate --periods [--add]</code></td>
+</tr>
+<tr>
+<td><code>dca</code></td>
+<td><code>--buys "PRICE:AMOUNT ..." [--price]</code></td>
+</tr>
+<tr>
+<td><code>wash_sale</code></td>
+<td><code>--date YYYY-MM-DD</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-utils">ott-utils<a class="anchor" href="#ott-utils" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott-utils NAME [--INPUT VALUE ...] [--tsv|--json]
+ott-utils NAME --help
+ott-utils -i [NAME]</code></pre></div>
+<p>The same calculators as their own program, with no DataReel, no data folder, no keys and no network: you can copy
+it to any computer on its own (<code>ott-utils.exe</code> on Windows).</p>
+<h2 id="exit-codes">Exit codes<a class="anchor" href="#exit-codes" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>success</td>
+</tr>
+<tr>
+<td>1</td>
+<td>a usage or data error, or an order the engine would reject (<code>ott broker</code>: a broker or network error)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>a replay saw an invariant violation (<code>ott broker</code>: a bad command)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>an order or cancel was not confirmed; <code>ott keys check</code> found a missing key; <code>ott manager status</code> found it not running; <code>ott broker</code> refused (a switch, the gate)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-json-schemas">The --json schemas<a class="anchor" href="#the-json-schemas" title="Permanent link">#</a></h2>
+<p>The windows run <code>ott ... --json</code> and draw the answer, so the windows and the command line always agree.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Schema</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott_positions/1</code></td>
+<td><code>positions --json</code> (<code>stock</code> and <code>crypto</code> accounts)</td>
+</tr>
+<tr>
+<td><code>ott_orders/1</code>, <code>ott_preview/1</code></td>
+<td><code>order list --json</code>, <code>order ... --preview --json</code></td>
+</tr>
+<tr>
+<td><code>ott_journal/1</code></td>
+<td><code>journal --json</code></td>
+</tr>
+<tr>
+<td><code>ott_bars/1</code>, <code>ott_table/1</code></td>
+<td><code>chart --json</code>, <code>fetch bars --json</code>; the other <code>fetch</code> tables</td>
+</tr>
+<tr>
+<td><code>ott_trades/1</code></td>
+<td><code>trades --json</code></td>
+</tr>
+<tr>
+<td><code>ott_scan_sip/1</code>, <code>ott_scan_swing/1</code>, <code>ott_scan_long/1</code>, <code>ott_scan_cip/1</code>, <code>ott_plan/1</code></td>
+<td>the scans and plans</td>
+</tr>
+<tr>
+<td><code>ott_news</code></td>
+<td><code>news --json</code></td>
+</tr>
+<tr>
+<td><code>ott_watchlist/1</code>, <code>ott_watchlists/1</code></td>
+<td><code>watchlist --json</code></td>
+</tr>
+<tr>
+<td><code>ott_price_alerts/1</code></td>
+<td><code>alert list --json</code></td>
+</tr>
+<tr>
+<td><code>ott_events/1</code>, <code>ott_alert_rules/1</code></td>
+<td><code>alerts list --json</code>, <code>alerts rules --json</code></td>
+</tr>
+<tr>
+<td><code>ott_settings/1</code>, <code>ott_setting/1</code>, <code>ott_setting_history/1</code>, <code>ott_setting_diff/1</code></td>
+<td><code>settings ... --json</code></td>
+</tr>
+<tr>
+<td><code>ott_utils/1</code>, <code>ott_util/1</code></td>
+<td><code>util --list --json</code>, <code>util NAME ... --json</code></td>
+</tr>
+<tr>
+<td><code>ott_scoreboard/1</code>, <code>ott_replay/1</code></td>
+<td><code>review scoreboard --json</code>, <code>replay --json</code></td>
+</tr>
+<tr>
+<td><code>ott_compare/1</code></td>
+<td><code>compare --json</code></td>
+</tr>
+<tr>
+<td><code>ott_feed_status/1</code></td>
+<td><code>feed status --json</code></td>
+</tr>
+<tr>
+<td><code>ott_broker_list/1</code></td>
+<td><code>broker list --json</code></td>
+</tr>
+<tr>
+<td><code>ott_tax_lots/1</code>, <code>ott_tax_report/1</code>, <code>ott_tax_estimate/1</code>, <code>ott_tax_harvest/1</code>, <code>ott_tax_wash/1</code></td>
+<td><code>tax ... --json</code></td>
+</tr>
+</tbody>
+</table></div><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="windows.html"><small>Previous</small>The windows</a><a class="next" href="config.html"><small>Next</small>Configuration</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#how-options-work">How options work</a></li><li><a href="#global-options">Global options</a></li><li><a href="#help-and-version">Help and version</a><ul><li><a href="#ott-help">ott help</a></li><li><a href="#ott-version">ott version</a></li><li><a href="#ott-docs">ott docs</a></li></ul></li><li><a href="#market-data-from-the-store">Market data from the store</a><ul><li><a href="#ott-quote">ott quote</a></li><li><a href="#ott-chart">ott chart</a></li><li><a href="#ott-screen">ott screen</a></li><li><a href="#ott-chain">ott chain</a></li><li><a href="#ott-price">ott price</a></li><li><a href="#ott-data">ott data</a></li></ul></li><li><a href="#virtual-trading">Virtual trading</a><ul><li><a href="#ott-order">ott order</a></li><li><a href="#ott-positions">ott positions</a></li><li><a href="#ott-account">ott account</a></li><li><a href="#ott-borrow">ott borrow</a></li><li><a href="#ott-alert">ott alert</a></li></ul></li><li><a href="#review">Review</a><ul><li><a href="#ott-journal">ott journal</a></li><li><a href="#ott-trades">ott trades</a></li><li><a href="#ott-review">ott review</a></li><li><a href="#ott-compare">ott compare</a></li><li><a href="#ott-replay">ott replay</a></li></ul></li><li><a href="#data-sources-and-feeds">Data sources and feeds</a><ul><li><a href="#ott-sources">ott sources</a></li><li><a href="#ott-fetch">ott fetch</a></li><li><a href="#ott-feed">ott feed</a></li><li><a href="#ott-jobs">ott jobs</a></li></ul></li><li><a href="#scans-and-plans">Scans and plans</a><ul><li><a href="#ott-technicals">ott technicals</a></li><li><a href="#ott-cip">ott cip</a></li><li><a href="#ott-scan">ott scan</a></li><li><a href="#ott-plan">ott plan</a></li><li><a href="#ott-cone">ott cone</a></li><li><a href="#ott-patterns">ott patterns</a></li><li><a href="#ott-options">ott options</a></li><li><a href="#ott-news">ott news</a></li></ul></li><li><a href="#watch-lists-the-manager-and-alerts">Watch lists, the manager and alerts</a><ul><li><a href="#ott-watchlist">ott watchlist</a></li><li><a href="#ott-watch">ott watch</a></li><li><a href="#ott-manager">ott manager</a></li><li><a href="#ott-alerts">ott alerts</a></li></ul></li><li><a href="#brokers">Brokers</a><ul><li><a href="#ott-broker">ott broker</a></li></ul></li><li><a href="#keys-and-settings">Keys and settings</a><ul><li><a href="#ott-keys">ott keys</a></li><li><a href="#ott-settings">ott settings</a></li></ul></li><li><a href="#taxes">Taxes</a><ul><li><a href="#ott-tax">ott tax</a></li></ul></li><li><a href="#utilities">Utilities</a><ul><li><a href="#ott-util">ott util</a></li><li><a href="#ott-utils">ott-utils</a></li></ul></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#the-json-schemas">The --json schemas</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

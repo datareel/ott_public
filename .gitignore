@@ -1,0 +1,29 @@
+# Compiled objects and libraries
+*.o
+*.obj
+*.a
+*.so
+*.gch
+*.pch
+
+# Debug files and editor backups
+core.*
+*~
+
+# Python
+__pycache__
+
+# C++ programs: cmake (cpp/CMakeLists.txt) builds them into cpp/bin on each node; they are never tracked.
+# cpp/bin/README.md keeps the folder in a fresh clone (as osa_prod).
+cpp/build/
+/cpp/bin/*
+!/cpp/bin/README.md
+
+# an AI agent tool's worktrees and session files (never committed)
+.claude/
+
+# Data folders: OTT keeps its data outside the repo (~/ott_data); scratch test folders
+/ott_data/
+
+# Packages built by automate/package_linux.sh and package_windows.ps1 (never committed)
+/dist/

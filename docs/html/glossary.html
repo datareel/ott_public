@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary - OTT docs</title>
+<meta name="description" content="The trading, options, crypto, tax and OTT terms used on these pages, each in a few plain sentences.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html" class="on" aria-current="page">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">Glossary</span></nav><h1 class="docs-h1">Glossary</h1><p class="docs-lede">The trading, options, crypto, tax and OTT terms used on these pages, each in a few plain sentences.</p><p>Terms are in alphabetical order. Where OTT has a command for the idea, it is named.</p>
+<h3 id="atr-average-true-range">ATR (average true range)<a class="anchor" href="#atr-average-true-range" title="Permanent link">#</a></h3>
+<p>The average size of a bar's full range, gaps included, over recent bars. A measure of how far a price usually moves.
+<code>ott cone --atr-pct N</code> gives it as a percent of the price.</p>
+<h3 id="ask">Ask<a class="anchor" href="#ask" title="Permanent link">#</a></h3>
+<p>The lowest price a seller offers. A market buy fills at the ask. See also <strong>bid</strong> and <strong>spread</strong>.</p>
+<h3 id="assignment">Assignment<a class="anchor" href="#assignment" title="Permanent link">#</a></h3>
+<p>When the holder of an option exercises it, the seller (the short side) is assigned: a short call must deliver
+shares, a short put must buy them. A short option in the money near expiry carries assignment risk; the manager's
+<code>positions</code> watcher warns about it.</p>
+<h3 id="average-down">Average down<a class="anchor" href="#average-down" title="Permanent link">#</a></h3>
+<p>Buying more of a position after the price fell, which lowers the average cost. <code>ott util average_down</code> shows the new
+average and break-even. It also raises the size of a losing position.</p>
+<h3 id="basis-cost-basis">Basis (cost basis)<a class="anchor" href="#basis-cost-basis" title="Permanent link">#</a></h3>
+<p>What a position cost, with fees. Gains and losses are the sale price less the basis. A wash sale adds the
+disallowed loss to the replacement lot's basis.</p>
+<h3 id="bid">Bid<a class="anchor" href="#bid" title="Permanent link">#</a></h3>
+<p>The highest price a buyer offers. A market sell fills at the bid.</p>
+<h3 id="borrow-fee">Borrow fee<a class="anchor" href="#borrow-fee" title="Permanent link">#</a></h3>
+<p>The fee for borrowing shares to sell short, as an annual rate. In the virtual account each short held overnight pays
+shares x the close x the rate x days / 360 at each close. Set rates with <code>ott borrow</code>.</p>
+<h3 id="bracket-order">Bracket order<a class="anchor" href="#bracket-order" title="Permanent link">#</a></h3>
+<p>An entry order with two exits attached: a take profit limit and a stop loss. When the entry fills, the two exits work
+together as an <strong>OCO</strong>. <code>ott broker order ... --class bracket --take-profit P --stop-loss P</code>.</p>
+<h3 id="buying-power">Buying power<a class="anchor" href="#buying-power" title="Permanent link">#</a></h3>
+<p>How much you can buy now: cash in a cash account; more in a margin account, after the requirements of what you
+hold.</p>
+<h3 id="cip-coins-in-play">CIP (coins in play)<a class="anchor" href="#cip-coins-in-play" title="Permanent link">#</a></h3>
+<p>OCA's crypto day trade scan: each coin's score, direction, plan and reasons. <code>ott cip PAIR</code>, <code>ott scan cip</code>.</p>
+<h3 id="combo">Combo<a class="anchor" href="#combo" title="Permanent link">#</a></h3>
+<p>A multi-leg option order (2 to 4 legs) that fills as one at a net price: a debit you pay or a credit you receive.
+<code>ott order combo 'BTO:OCC*1|STO:OCC*1' 1 --limit 3.00</code>.</p>
+<h3 id="day-order-gtc-ioc-fok-time-in-force">Day order, GTC, IOC, FOK (time in force)<a class="anchor" href="#day-order-gtc-ioc-fok-time-in-force" title="Permanent link">#</a></h3>
+<p>How long an order works. <strong>DAY</strong> ends at the 4:00 PM ET close. <strong>GTC</strong> (good till cancelled) works until it fills or
+you cancel it. <strong>IOC</strong> (immediate or cancel) fills what it can at once and cancels the rest. <strong>FOK</strong> (fill or kill)
+fills completely at once or not at all.</p>
+<h3 id="delta">Delta<a class="anchor" href="#delta" title="Permanent link">#</a></h3>
+<p>How much an option's price moves for a $1 move in the underlying: about 0.5 at the money, near 1 (calls) or -1
+(puts) deep in the money, near 0 far out of it. Often read as a rough chance of finishing in the money.</p>
+<h3 id="drawdown">Drawdown<a class="anchor" href="#drawdown" title="Permanent link">#</a></h3>
+<p>The fall from a peak in equity to the low after it. <code>ott trades</code> reports the worst one.</p>
+<h3 id="equity">Equity<a class="anchor" href="#equity" title="Permanent link">#</a></h3>
+<p>What the account is worth now: cash plus the market value of the positions (less what is owed on shorts).</p>
+<h3 id="expected-move">Expected move<a class="anchor" href="#expected-move" title="Permanent link">#</a></h3>
+<p>The move the options market prices in for a period, from the implied volatility: about price x IV x
+sqrt(days / 365). <code>ott util expected_move</code>.</p>
+<h3 id="fam-long-hold-model">FAM (long hold model)<a class="anchor" href="#fam-long-hold-model" title="Permanent link">#</a></h3>
+<p>OSA's fundamentals-based long hold model: accumulation zone, average-down levels, a weekly-close stop and sell points
+with dates. <code>ott scan long</code>.</p>
+<h3 id="fill">Fill<a class="anchor" href="#fill" title="Permanent link">#</a></h3>
+<p>An order, or part of it, trading. A partial fill leaves the rest working.</p>
+<h3 id="funding-perpetual-futures">Funding (perpetual futures)<a class="anchor" href="#funding-perpetual-futures" title="Permanent link">#</a></h3>
+<p>A payment between the long and short sides of a perpetual future that keeps its price near the coin's spot price. In
+the virtual crypto account it is paid every 8 hours (00:00, 08:00 and 16:00 UTC) at 0.01% of the position's value;
+longs pay shorts when the rate is positive.</p>
+<h3 id="greeks">Greeks<a class="anchor" href="#greeks" title="Permanent link">#</a></h3>
+<p>The sensitivities of an option's price: <strong>delta</strong> (to the underlying's price), <strong>gamma</strong> (how fast delta changes),
+<strong>theta</strong> (to time passing, per day), <strong>vega</strong> (to a one point change in volatility) and <strong>rho</strong> (to interest rates).
+<code>ott price OCC</code> shows them.</p>
+<h3 id="hard-to-borrow-htb-easy-to-borrow-etb">Hard to borrow (HTB), easy to borrow (ETB)<a class="anchor" href="#hard-to-borrow-htb-easy-to-borrow-etb" title="Permanent link">#</a></h3>
+<p>Whether a broker can find shares to lend for a short sale. Hard-to-borrow shares cost more and need a <strong>locate</strong>.</p>
+<h3 id="iv-implied-volatility">IV (implied volatility)<a class="anchor" href="#iv-implied-volatility" title="Permanent link">#</a></h3>
+<p>The volatility that makes an option pricing model match the option's market price: the market's guess at how much the
+underlying will move, as an annual percent. <code>ott chain</code> shows each contract's IV.</p>
+<h3 id="leverage">Leverage<a class="anchor" href="#leverage" title="Permanent link">#</a></h3>
+<p>Trading a position larger than the cash put up. At 5x, a 1% move is a 5% gain or loss on the margin. The virtual
+crypto futures allow 1x to 20x (<code>--leverage N</code>).</p>
+<h3 id="limit-order">Limit order<a class="anchor" href="#limit-order" title="Permanent link">#</a></h3>
+<p>An order to buy at the limit or lower, or sell at the limit or higher. It may not fill.</p>
+<h3 id="liquidation">Liquidation<a class="anchor" href="#liquidation" title="Permanent link">#</a></h3>
+<p>A leveraged position closed by force when its losses use up its margin. In the virtual crypto account a future is
+closed at its liquidation price when the mark reaches it.</p>
+<h3 id="locate">Locate<a class="anchor" href="#locate" title="Permanent link">#</a></h3>
+<p>Confirmation that shares can be borrowed before a short sale. In OTT, <code>--locate</code> on a hard-to-borrow short
+acknowledges the locate and the fee.</p>
+<h3 id="lot">Lot<a class="anchor" href="#lot" title="Permanent link">#</a></h3>
+<p>One purchase of a security, kept apart for taxes: its date, quantity and basis. A sale closes lots by a method
+(FIFO, LIFO, HIFO, LOFO). <code>ott tax lots</code>.</p>
+<h3 id="margin-reg-t">Margin, Reg T<a class="anchor" href="#margin-reg-t" title="Permanent link">#</a></h3>
+<p>Borrowing from the broker against the account. <strong>Reg T</strong> (Federal Reserve Regulation T) sets the initial requirement
+for stock at 50%; a short needs 150% of its value (the proceeds plus 50%). A <strong>maintenance</strong> requirement must hold at
+every close, else a margin call. <code>ott account init --type margin</code>.</p>
+<h3 id="mark">Mark<a class="anchor" href="#mark" title="Permanent link">#</a></h3>
+<p>The price a position is valued at: the last trade, or the middle of the bid and ask.</p>
+<h3 id="market-order">Market order<a class="anchor" href="#market-order" title="Permanent link">#</a></h3>
+<p>An order to trade now at the best price there is: buys at the ask, sells at the bid.</p>
+<h3 id="mfe-mae">MFE, MAE<a class="anchor" href="#mfe-mae" title="Permanent link">#</a></h3>
+<p>Maximum favorable and maximum adverse excursion: the best and worst move a trade made while open, measured in <strong>R</strong>.
+<code>ott review label</code> reports both for each pick.</p>
+<h3 id="occ-symbol">OCC symbol<a class="anchor" href="#occ-symbol" title="Permanent link">#</a></h3>
+<p>The standard option symbol: the underlying, the expiry as YYMMDD, C or P, and the strike x 1000 in eight digits.
+<code>SPY261218C00600000</code> is the SPY call expiring 2026-12-18 at a $600 strike.</p>
+<h3 id="oco-one-cancels-the-other">OCO (one cancels the other)<a class="anchor" href="#oco-one-cancels-the-other" title="Permanent link">#</a></h3>
+<p>Two exit orders, a take profit and a stop loss; when one fills, the other is cancelled. <code>--class oco</code>.</p>
+<h3 id="open-interest">Open interest<a class="anchor" href="#open-interest" title="Permanent link">#</a></h3>
+<p>The number of option contracts open (not yet closed or expired) for one contract.</p>
+<h3 id="paper-trading">Paper trading<a class="anchor" href="#paper-trading" title="Permanent link">#</a></h3>
+<p>Trading in a broker's simulated account, with no real money, on the broker's own fills. In OTT, through
+<code>ott broker</code> with a paper key (Alpaca paper recommended). See <strong>virtual</strong> and <strong>live</strong>.</p>
+<h3 id="perp-perpetual-future">Perp (perpetual future)<a class="anchor" href="#perp-perpetual-future" title="Permanent link">#</a></h3>
+<p>A crypto future with no expiry date, kept near the spot price by <strong>funding</strong>. <code>BTC-PERP</code> in OTT. It can be long or
+short with leverage.</p>
+<h3 id="portfolio-margin">Portfolio margin<a class="anchor" href="#portfolio-margin" title="Permanent link">#</a></h3>
+<p>A margin method that sets the requirement from the risk of the whole account (how much it could lose in a range of
+price moves), not from fixed percentages a position. It usually needs less margin for hedged positions.
+<code>ott account init --type portfolio</code>.</p>
+<h3 id="profit-factor">Profit factor<a class="anchor" href="#profit-factor" title="Permanent link">#</a></h3>
+<p>Gross profits divided by gross losses. Above 1 means the winners outweighed the losers. <code>ott trades</code>.</p>
+<h3 id="r-multiple-r">R multiple (R)<a class="anchor" href="#r-multiple-r" title="Permanent link">#</a></h3>
+<p>A trade's result measured in units of its planned risk, |entry - stop|. A stop hit is about -1R; a target three times
+the risk is +3R. It makes trades of different sizes comparable.</p>
+<h3 id="round-trip">Round trip<a class="anchor" href="#round-trip" title="Permanent link">#</a></h3>
+<p>A trade from flat to flat: the entry and every fill until the position is closed. <code>ott trades</code> lists them with the
+net after every fee.</p>
+<h3 id="sip-stocks-in-play">SIP (stocks in play)<a class="anchor" href="#sip-stocks-in-play" title="Permanent link">#</a></h3>
+<p>OSA's stock day trade scan: the stocks moving with volume and a catalyst today, with an entry, add, stop and targets
+for long and short day trades. <code>ott scan sip</code>, <code>ott plan SYMBOL</code>, <code>ott cone</code>.</p>
+<h3 id="slippage">Slippage<a class="anchor" href="#slippage" title="Permanent link">#</a></h3>
+<p>The difference between the price you expected and the fill you got.</p>
+<h3 id="spread">Spread<a class="anchor" href="#spread" title="Permanent link">#</a></h3>
+<p>The gap between the bid and the ask. A wide spread makes a round trip cost more.</p>
+<h3 id="ssr-short-sale-restriction-rule-201">SSR (short sale restriction, Rule 201)<a class="anchor" href="#ssr-short-sale-restriction-rule-201" title="Permanent link">#</a></h3>
+<p>After a stock falls 10% or more from the previous close, short sales for the rest of that day and all of the next
+trading day must be above the bid. The virtual account applies it.</p>
+<h3 id="stop-order-stop-limit">Stop order, stop limit<a class="anchor" href="#stop-order-stop-limit" title="Permanent link">#</a></h3>
+<p>A <strong>stop</strong> becomes a market order when the price reaches the stop. A <strong>stop limit</strong> becomes a limit order instead,
+which may not fill in a fast move.</p>
+<h3 id="strike">Strike<a class="anchor" href="#strike" title="Permanent link">#</a></h3>
+<p>The price at which an option can be exercised.</p>
+<h3 id="tam-swing-trade-model">TAM (swing trade model)<a class="anchor" href="#tam-swing-trade-model" title="Permanent link">#</a></h3>
+<p>OSA's swing trade model: buy range and buy-by date, average-down levels, a closing stop and sell points with dates
+for the stocks in a buy or pullback setup. <code>ott scan swing</code>.</p>
+<h3 id="trailing-stop">Trailing stop<a class="anchor" href="#trailing-stop" title="Permanent link">#</a></h3>
+<p>A stop that follows the price by a percent or an amount as it moves your way, and stays put when it moves against
+you. <code>--trail-percent P</code> or <code>--trail-price P</code> on a broker order.</p>
+<h3 id="virtual-paper-live">Virtual, paper, live<a class="anchor" href="#virtual-paper-live" title="Permanent link">#</a></h3>
+<p>OTT's three modes. <strong>Virtual</strong>: OTT's own ledger in your data folder, filled at realistic prices from the quote store;
+no broker, no money. <strong>Paper</strong>: a broker's simulated account. <strong>Live</strong>: a real broker account with real money, off
+until you turn on one broker and asset, and every order passes the risk gate.</p>
+<h3 id="wash-sale">Wash sale<a class="anchor" href="#wash-sale" title="Permanent link">#</a></h3>
+<p>Under US tax rules, a loss on a sale is disallowed when you buy the same (or a substantially identical) security
+within 30 days before or after the sale. The loss is added to the replacement's basis. <code>ott tax wash SYMBOL</code> checks
+before a buy. Planning estimates only, not tax advice.</p>
+<h3 id="win-rate">Win rate<a class="anchor" href="#win-rate" title="Permanent link">#</a></h3>
+<p>The share of round trips that made money. On its own it says little: compare it with the average win and loss, or the
+profit factor.</p><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="faq.html"><small>Previous</small>FAQ</a><a class="next" href="ai-agents.html"><small>Next</small>AI agents</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

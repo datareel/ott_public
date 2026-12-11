@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents - OTT docs</title>
+<meta name="description" content="The files that let an AI agent help you build, install, set up and connect OTT - AGENTS.md, the task guides and llms.txt - and the rules every agent follows.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html" class="on" aria-current="page">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">AI agents</span></nav><h1 class="docs-h1">AI agents</h1><p class="docs-lede">The files that let an AI agent help you build, install, set up and connect OTT - AGENTS.md, the task guides and llms.txt - and the rules every agent follows.</p><p>OTT ships a set of files written for AI agents, the coding assistants and command line agents that read a project's
+instructions before they work. With them an agent can help you build OTT, install it, set up the data folder,
+connect the market data sources and real time feeds, set up the process manager and alerts, connect a broker's paper
+account, run the tests and track down a problem, the same way on Linux and Windows.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> An agent assists; you approve every step that changes something. Review your organization's AI usage
+policies and use only approved AI tools.</p>
+</aside>
+<h2 id="the-files">The files<a class="anchor" href="#the-files" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>the rules for any agent, what is where in the source, the shortest path, how to change the code</td>
+</tr>
+<tr>
+<td><code>docs/ai/building.md</code></td>
+<td>tools, the CMake build on Linux and Windows, the tests, the packages</td>
+</tr>
+<tr>
+<td><code>docs/ai/setup.md</code></td>
+<td>install, the data folder, a first run with no keys, the launcher, the process manager</td>
+</tr>
+<tr>
+<td><code>docs/ai/data-connections.md</code></td>
+<td>the free sources and their limits, keys through <code>ott keys</code>, a drsecrets copy, real time feeds, a computer shared with OSA, OCA or OOA, standalone</td>
+</tr>
+<tr>
+<td><code>docs/ai/brokers.md</code></td>
+<td>paper trading at Alpaca first, the risk gate, the switches, and what an agent may and may not do</td>
+</tr>
+<tr>
+<td><code>docs/ai/testing-and-upgrades.md</code></td>
+<td>the test suites, the docs check, updating an install, DataReel upgrades</td>
+</tr>
+<tr>
+<td><code>docs/ai/troubleshooting.md</code></td>
+<td>read-only checks, problems by area, when an agent must stop and ask</td>
+</tr>
+<tr>
+<td><code>llms.txt</code></td>
+<td>the index an agent reads first (the <a href="https://llmstxt.org/">llms.txt</a> format)</td>
+</tr>
+<tr>
+<td><code>llms-full.txt</code></td>
+<td><code>AGENTS.md</code> and every guide in one file, for agents that read one file</td>
+</tr>
+</tbody>
+</table></div>
+<p>Agents that look for their own instruction file find one next to <code>AGENTS.md</code> that imports it, so every agent reads
+the same rules.</p>
+<h2 id="where-they-are">Where they are<a class="anchor" href="#where-they-are" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the source</td>
+<td>the top folder (<code>AGENTS.md</code>, <code>llms.txt</code>, <code>llms-full.txt</code>) and <code>docs/ai/</code></td>
+</tr>
+<tr>
+<td>an installed package</td>
+<td><code>share/ott/</code> (<code>AGENTS.md</code>, <code>llms.txt</code>, <code>llms-full.txt</code>) and <code>share/ott/docs/ai/</code>, next to the manual: <code>/opt/ott/share/ott/</code> (RPM and tarball), <code>%LOCALAPPDATA%\Programs\OTT\share\ott\</code> (Windows)</td>
+</tr>
+<tr>
+<td>the website</td>
+<td>https://ocacore.com/tools/docs/llms.txt (the manual's pages) and https://ocacore.com/tools/docs/llms-full.txt</td>
+</tr>
+</tbody>
+</table></div>
+<p>Point your agent at the source folder or the installed <code>share/ott</code> folder, and ask it, for example, to build OTT and run
+the tests, to set up the Alpaca paper account, or to find out why a source is skipped.</p>
+<h2 id="the-rules-every-agent-follows">The rules every agent follows<a class="anchor" href="#the-rules-every-agent-follows" title="Permanent link">#</a></h2>
+<p>The full list is in <code>AGENTS.md</code>. The ones that protect you:</p>
+<ul>
+<li>You approve every step that changes something: installing packages, writing settings, adding scheduled jobs,
+  storing a key, turning on a switch. Read-only checks may run without asking.</li>
+<li>An agent never reads, prints, logs or sends a key. Keys go into OTT's encrypted key database through
+  <code>ott keys set NAME</code>, which <strong>you</strong> run and type into (<a href="keys.html">API keys</a>).</li>
+<li>An agent never places, changes or cancels an order at a broker on its own. It may preview one
+  (<code>ott broker order ... --preview</code>); sending is your call, order by order. It tests order logic with virtual orders
+  in a scratch data folder.</li>
+<li>OTT is a manual trading platform: every trade is made by you. An agent may help set up live trading, but you type
+  the live key, turn the live switch on, type its confirmation and send every live order. Loosening the risk limits
+  is yours alone (<a href="brokers.html#a-manual-trading-platform">Brokers</a>). Your own scripted, rule-based trading is
+  allowed live (it is not AI); an agent may help write such a script but never runs it: you do.</li>
+<li>Tests use a scratch data folder, never your <code>~/ott_data</code>; OTT never writes into OSA's, OCA's or OOA's data.</li>
+<li>Network checks are read only and polite, within each source's limits, and an agent does not pretend to be a web
+  browser. Alpaca allows one market data stream per account, so an agent asks before starting one.</li>
+<li>No real alert, text or e-mail is sent while testing.</li>
+</ul>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> An agent can be wrong. Check what it proposes before you approve it, above all anything that touches
+keys, money or a broker account. OTT is for data analysis, not financial advice.</p>
+</aside>
+<h2 id="keeping-them-current">Keeping them current<a class="anchor" href="#keeping-them-current" title="Permanent link">#</a></h2>
+<p>The docs check in the test suite fails when <code>llms-full.txt</code> is older than <code>AGENTS.md</code> or a guide, or when a link in
+them points at a missing file. After an edit:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ python3 automate/docs/build_llms.py
+wrote llms-full.txt (498 lines)</code></pre></div><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="glossary.html"><small>Previous</small>Glossary</a><span></span></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-files">The files</a></li><li><a href="#where-they-are">Where they are</a></li><li><a href="#the-rules-every-agent-follows">The rules every agent follows</a></li><li><a href="#keeping-them-current">Keeping them current</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

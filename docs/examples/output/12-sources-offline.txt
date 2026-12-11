@@ -1,0 +1,87 @@
+$ ott sources list
+coinbase  [free] Coinbase Exchange public market data (crypto candles)
+    bars_daily bars_intraday; crypto; one request every 350 ms, 3 retries
+coinbase_market  [free] Coinbase Advanced Trade public market data (products snapshot, order book)
+    market_products market_book; crypto; one request every 250 ms, 3 retries
+alternative_me  [free] The crypto Fear & Greed index (alternative.me)
+    fear_greed; crypto; one request every 2000 ms, 3 retries
+nasdaq_trader  [free] Nasdaq Trader symbol directory (Nasdaq and other listed symbols)
+    symbols; stock; one request every 1000 ms, 3 retries
+nasdaq_screener  [free] Nasdaq stock screener (every listed stock's last sale, change, volume)
+    stock_screener; stock; one request every 2000 ms, 3 retries
+sec_edgar  [free] SEC EDGAR (the ticker / CIK list, company filings, XBRL company facts)
+    symbols filings company_facts; stock; one request every 250 ms, 3 retries
+finra  [free] FINRA Reg SHO daily short sale volume (consolidated NMS)
+    short_volume; stock; one request every 1000 ms, 3 retries
+treasury  [free] US Treasury daily par yield curve rates
+    rates; macro; one request every 1000 ms, 3 retries
+yfinance  [bridge] Yahoo Finance through yfinance (a Python child; stock and ETF bars, option chains)
+    bars_daily bars_intraday option_chain; stock; one request every 1000 ms, 3 retries
+alpaca  [keyed] Alpaca market data, the free plan's IEX feed (stock bars)
+    bars_daily bars_intraday; stock; one request every 350 ms, 3 retries; key: ott keys record alpaca_paper
+fred  [keyed] FRED economic data series (St. Louis Fed)
+    series; macro; one request every 600 ms, 3 retries; key: ott keys record fred
+finnhub  [keyed] Finnhub earnings calendar and company news
+    earnings news; stock; one request every 1100 ms, 3 retries; key: ott keys record finnhub
+yahoo_news  [free] Yahoo Finance RSS headlines (a symbol's latest news)
+    news; stock; one request every 1500 ms, 3 retries
+kraken  [free] Kraken public market data (crypto candles, the 720 latest)
+    bars_daily bars_intraday; crypto; one request every 1100 ms, 3 retries
+coingecko  [free] CoinGecko coin markets (price, 24 h change, volume, market cap, ATH)
+    crypto_markets; crypto; one request every 4000 ms, 3 retries; key: ott keys record coingecko
+finra_short_interest  [free] FINRA consolidated short interest (twice a month; days to cover)
+    short_interest; stock; one request every 1000 ms, 3 retries
+bls  [free] BLS time series (CPI, payrolls, unemployment, PPI, ...)
+    bls_series; macro; one request every 1000 ms, 3 retries; key: ott keys record bls
+fed_fomc  [free] The Federal Reserve's FOMC meeting calendar (rate decisions, minutes)
+    fomc_calendar; macro; one request every 2000 ms, 3 retries
+bea  [free] BEA release schedule (GDP, personal income and outlays, trade) and NIPA tables
+    bea_calendar bea_table; macro; one request every 1000 ms, 3 retries; key: ott keys record bea
+census  [free] Census Bureau economic indicator calendar and time series (retail sales, housing, ...)
+    census_calendar census_series; macro; one request every 1000 ms, 3 retries; key: ott keys record census
+rss  [free] Company and exchange RSS / Atom feeds (trade halts, press releases, investor relations)
+    rss halts; stock crypto macro; one request every 2000 ms, 3 retries
+cboe (off)  [free] Cboe delayed option quotes (15 minutes; bid, ask, IV and the greeks)
+    option_chain; stock; one request every 2000 ms, 3 retries
+stooq (off)  [free] Stooq daily bars (US stocks and ETFs, indexes)
+    bars_daily; stock; one request every 2000 ms, 3 retries
+tiingo  [keyed] Tiingo end-of-day and IEX intraday stock bars, news
+    bars_daily bars_intraday news; stock; one request every 1500 ms, 3 retries; key: ott keys record tiingo
+twelvedata  [keyed] Twelve Data stock and crypto bars
+    bars_daily bars_intraday; stock crypto; one request every 7500 ms, 3 retries; key: ott keys record twelvedata
+massive  [keyed] Massive (formerly Polygon.io) stock and crypto aggregates, news
+    bars_daily bars_intraday news; stock crypto; one request every 12500 ms, 3 retries; key: ott keys record massive
+fmp  [keyed] Financial Modeling Prep daily bars and earnings calendar
+    bars_daily earnings; stock; one request every 1500 ms, 3 retries; key: ott keys record fmp
+alphavantage  [keyed] Alpha Vantage daily bars (the latest 100), earnings calendar, news
+    bars_daily earnings news; stock; one request every 12000 ms, 3 retries; key: ott keys record alphavantage
+settings: ~/ott_data/sources/<name>.json; order: ~/ott_data/sources/order.json
+$ ott sources show finra
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://cdn.finra.org/equity/regsho/daily",
+  "caps": [
+    "short_volume"
+  ],
+  "docs": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "one file a trading day (after 6 PM ET); no stated limit",
+  "min_interval_ms": 1000,
+  "name": "finra",
+  "retries": 3,
+  "terms": "FINRA data terms of use (finra.org/finra-data): your own use, credit FINRA",
+  "timeout_s": 30,
+  "title": "FINRA Reg SHO daily short sale volume (consolidated NMS)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}
+$ ott sources order bars_daily
+bars_daily: coinbase, yfinance, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage
+$ ott sources order bars_daily --set yfinance,coinbase
+bars_daily: yfinance, coinbase, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage  (order.json)
+$ ott sources order bars_daily --reset
+bars_daily: coinbase, yfinance, alpaca, kraken, stooq (off), tiingo, twelvedata, massive, fmp, alphavantage

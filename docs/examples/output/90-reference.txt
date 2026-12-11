@@ -1,0 +1,52 @@
+$ ott version
+ott 2026.001-beta1 (virtual trading; broker paper and live through ott broker)
+$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to syn.csv
+$ ott data import --csv syn.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott data span
+~/ott_data/store: 2026-12-07T09:30:00 ET .. 2026-12-09T16:00:00 ET (507 records)
+$ ott chart SPY --1h --bars 3 --json
+{"schema":"ott_bars/1","symbol":"SPY","interval":"1h","source":"store","bars":[[1796844120,591.09,591.09,590.08,590.08,2],[1796848020,590.04,590.04,590.04,590.04,1],[1796850000,586.48,586.48,586.48,586.48,1]]}
+$ ott order buy SPY 10 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 10 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -5867.732
+  buying power 100000.00 -> 94132.268
+order #1 filled: filled 10 at 586.7732
+$ ott positions --json
+{
+ "schema": "ott_positions/1",
+ "stock": {
+  "time": "2026-12-09T16:00:00",
+  "type": "cash",
+  "cash": 94132.268,
+  "collateral": 0.0,
+  "reserved": 0.0,
+  "buying_power": 94132.268,
+  "long_option_value": 0.0,
+  "initial_requirement": 0.0,
+  "maintenance_requirement": 0.0,
+  "excess": 0.0,
+  "margin_call": false,
+  "market_value": 5864.8,
+  "equity": 99997.068,
+  "realized": 0.0,
+  "unrealized": -2.932,
+  "fees": 0.0,
+  "model_marks": false,
+  "positions": [
+   {
+    "instrument": "S:SPY",
+    "qty": 10,
+    "multiplier": 1,
+    "basis": 5867.732,
+    "mark": 586.48,
+    "mark_source": "last",
+    "market_value": 5864.8,
+    "unrealized": -2.932
+   }
+  ]
+ },
+ "crypto": null
+}

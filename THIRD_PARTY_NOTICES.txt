@@ -1,0 +1,37 @@
+Open Trading Tools (OTT) - third-party notices
+Verify the versions at each release (12/08/2026).
+(From ocacore_license/THIRD_PARTY_NOTICES.txt, with OTT's own components.)
+
+Component              Version   License                       How used
+---------------------  --------  ----------------------------  -----------------------------------
+DataReel               7.5       GNU LGPL v3 or later          vendored in cpp/3plibs/datareel
+                                 (cpp/3plibs/datareel/LICENSE, statically linked (ott, ott_selftest,
+                                 COPYING.LESSER)               ott_monitor, the tests)
+nlohmann/json          3.11.3    MIT (cpp/3plibs/third_party/  header-only, vendored in
+                                 nlohmann/LICENSE.MIT)         cpp/3plibs/third_party/nlohmann
+EPDB (encrypted        current   GNU GPL v3 or later           separate program (epdb_auth_tool) for
+ password database)                                            `ott keys`; called, not linked
+wxWidgets              3.3.4     wxWindows Library Licence 3.1 statically linked (ott_monitor; the
+                                                               C++ windows)
+OpenSSL                3.x       Apache License 2.0            dynamically linked through DataReel's
+                                                               TLS on Linux (Windows: Schannel, the OS)
+zlib                   system    zlib license                  dynamically linked through DataReel
+                                                               when found
+Python (CPython)       3.9+      PSF License                   runtime for python/ott_yahoo (optional)
+yfinance               any       Apache License 2.0            Python dependency of the Yahoo source
+                                                               (optional; installed by the user)
+pandas                 any       BSD 3-Clause                  Python dependency of yfinance (optional)
+
+Notes
+- All licenses above are compatible with GNU GPL v3.
+- OTT has no RHEL 8 build (the owner, 12/2026), so OpenSSL 1.1.1's GPL-incompatible
+  license does not apply; release binaries are built against OpenSSL 3.x
+  (RHEL 9 and 10).
+- DataReel (LGPL) is statically linked. Because OTT is GPL and its full source
+  is published, the LGPL relinking requirement is met by the source release.
+- MIT, BSD and Apache-2.0 components require their copyright notice and license
+  text to be included: place them in licenses/<component>.txt in each binary
+  package (the packages, after phase 3).
+- Code copied from DataReel Software Development's own OSA, OCA and OOA projects
+  (cpp/ott_engine, cpp/ott_scans/oca_cip, cpp/ott_scans/osa_*) has the same
+  copyright holder and is licensed here under OTT's license (LICENSE, NOTICE).

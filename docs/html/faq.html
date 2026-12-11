@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ - OTT docs</title>
+<meta name="description" content="Short answers to the questions people ask first - money, data, accounts, keys, platforms and what OTT will and will not do.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html" class="on" aria-current="page">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">FAQ</span></nav><h1 class="docs-h1">FAQ</h1><p class="docs-lede">Short answers to the questions people ask first - money, data, accounts, keys, platforms and what OTT will and will not do.</p><h2 id="the-basics">The basics<a class="anchor" href="#the-basics" title="Permanent link">#</a></h2>
+<h3 id="what-is-ott">What is OTT?<a class="anchor" href="#what-is-ott" title="Permanent link">#</a></h3>
+<p>Open Trading Tools: a command line (<code>ott</code>) and a set of desktop windows for stocks, crypto and options. It brings the
+scans and plans of OSA (stocks), OCA (crypto) and OOA (options) to one toolset you drive by hand, with virtual
+trading, broker paper trading, and live trading that stays off until you turn it on. It is a manual trading
+platform: every trade is made by a person.</p>
+<p>Its main purpose is to give a human trader the same tools the automated OSA, OCA and OOA platforms use, so human
+trading can be compared with rule-based algorithmic bots and AI traders.</p>
+<h3 id="is-it-financial-advice">Is it financial advice?<a class="anchor" href="#is-it-financial-advice" title="Permanent link">#</a></h3>
+<p>No. OTT is for data analysis. The scans, plans, cones and scoreboards describe data; they do not tell you what to
+buy. You decide and place every trade.</p>
+<h3 id="does-ott-trade-on-its-own">Does OTT trade on its own?<a class="anchor" href="#does-ott-trade-on-its-own" title="Permanent link">#</a></h3>
+<p>No. The process manager watches, scans and sends alerts, and never places an order. Every order is one you enter,
+and it asks before it is placed (or you add <code>--yes</code>).</p>
+<h3 id="what-does-it-cost">What does it cost?<a class="anchor" href="#what-does-it-cost" title="Permanent link">#</a></h3>
+<p>OTT is free software under the GNU GPL version 3 or later. Most data sources it uses are free; a few optional ones
+need your own (often free) key. See <a href="market-data.html">Market data</a>.</p>
+<h3 id="which-systems-does-it-run-on">Which systems does it run on?<a class="anchor" href="#which-systems-does-it-run-on" title="Permanent link">#</a></h3>
+<p>Linux (an RPM for Red Hat style systems, and a tarball for any x86_64 Linux) and Windows 10 and 11 (an installer and a
+zip). The same commands and windows run on both. See <a href="install.html">Install</a>.</p>
+<h2 id="money-and-accounts">Money and accounts<a class="anchor" href="#money-and-accounts" title="Permanent link">#</a></h2>
+<h3 id="can-i-lose-money-with-ott">Can I lose money with OTT?<a class="anchor" href="#can-i-lose-money-with-ott" title="Permanent link">#</a></h3>
+<p>Not in the <strong>virtual</strong> account (the default) or a broker <strong>paper</strong> account: neither uses real money. Only <strong>live</strong>
+trading uses real money, and it is off until you turn on one broker and asset yourself, behind the risk gate. OTT is
+a manual trading platform: every trade, live or not, is your decision. See <a href="brokers.html">Brokers</a>.</p>
+<h3 id="how-do-i-start-over-in-the-virtual-account">How do I start over in the virtual account?<a class="anchor" href="#how-do-i-start-over-in-the-virtual-account" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott account init --reset</code></pre></div>
+<p>The old accounts move to <code>virtual/reset_&lt;date&gt;_&lt;time&gt;/</code>; the new ones start with $100,000 each (or <code>--cash N</code>,
+<code>--crypto-cash N</code>).</p>
+<h3 id="are-the-virtual-fills-realistic">Are the virtual fills realistic?<a class="anchor" href="#are-the-virtual-fills-realistic" title="Permanent link">#</a></h3>
+<p>Yes, as far as the quotes allow: buys fill at the ask and sells at the bid, with size caps, commissions, borrow fees
+for shorts, funding for perpetual futures and liquidation for leveraged crypto. See
+<a href="virtual-trading.html">Virtual trading</a>.</p>
+<h3 id="which-broker-should-i-use-for-paper-trading">Which broker should I use for paper trading?<a class="anchor" href="#which-broker-should-i-use-for-paper-trading" title="Permanent link">#</a></h3>
+<p>An Alpaca paper account (<code>ott keys set alpaca_paper</code>). It is free and covers stocks and options. The order ticket
+lists <code>alpaca:paper</code> first after the virtual account.</p>
+<h3 id="why-is-ott-order-mode-paper-refused">Why is <code>ott order --mode paper</code> refused?<a class="anchor" href="#why-is-ott-order-mode-paper-refused" title="Permanent link">#</a></h3>
+<p><code>ott order</code> is the virtual account. Paper and live orders go through <code>ott broker order</code> (or the ticket's Account
+choice), because they must pass the switches and the risk gate.</p>
+<h3 id="can-i-short-stock">Can I short stock?<a class="anchor" href="#can-i-short-stock" title="Permanent link">#</a></h3>
+<p>In the virtual account, yes, with a margin account (<code>ott account init --type margin</code>). The borrow table decides
+whether shares are easy or hard to borrow and what the fee is. See <a href="virtual-trading.html">Virtual trading</a>.</p>
+<h3 id="can-i-short-crypto">Can I short crypto?<a class="anchor" href="#can-i-short-crypto" title="Permanent link">#</a></h3>
+<p>Not spot coins. Use a perpetual future (<code>ott order short BTC-PERP 0.5 --leverage 2</code>) or a dated future.</p>
+<h2 id="data">Data<a class="anchor" href="#data" title="Permanent link">#</a></h2>
+<h3 id="do-i-need-a-market-data-subscription">Do I need a market data subscription?<a class="anchor" href="#do-i-need-a-market-data-subscription" title="Permanent link">#</a></h3>
+<p>No. The free sources cover daily and intraday bars for stocks and coins, option chains, the Nasdaq screen, SEC
+filings, short volume and interest, Treasury rates and economic calendars. Keyed sources are optional and come last
+in every fallback order.</p>
+<h3 id="are-the-quotes-real-time">Are the quotes real time?<a class="anchor" href="#are-the-quotes-real-time" title="Permanent link">#</a></h3>
+<p>The free sources are mostly delayed or end of day. <code>ott feed run</code> follows Coinbase's live ticker (crypto) and
+Alpaca's free IEX stream (stocks) into the quote store. Option quotes from the free sources are about 15 minutes
+delayed.</p>
+<h3 id="where-does-ott-keep-my-data">Where does OTT keep my data?<a class="anchor" href="#where-does-ott-keep-my-data" title="Permanent link">#</a></h3>
+<p>In one folder, <code>~/ott_data</code> by default (<code>%USERPROFILE%\ott_data</code> on Windows). See <a href="config.html">Configuration</a>.</p>
+<h3 id="can-i-use-ott-offline">Can I use OTT offline?<a class="anchor" href="#can-i-use-ott-offline" title="Permanent link">#</a></h3>
+<p>Yes, for everything that reads the quote store: quotes, charts, chains, prices, virtual orders, the journal, trades
+and the review of kept picks. The scans, news and fetches need the network. Every example in this manual runs
+offline on synthetic data.</p>
+<h3 id="what-is-synthetic-data">What is synthetic data?<a class="anchor" href="#what-is-synthetic-data" title="Permanent link">#</a></h3>
+<p><code>ott data synth</code> makes seeded random quotes and option quotes around a price you pick. It is <strong>test data</strong>, not
+market data: use it to learn the commands and test scripts.</p>
+<h3 id="osa-oca-or-ooa-already-run-on-this-computer-will-ott-fetch-everything-twice">OSA, OCA or OOA already run on this computer. Will OTT fetch everything twice?<a class="anchor" href="#osa-oca-or-ooa-already-run-on-this-computer-will-ott-fetch-everything-twice" title="Permanent link">#</a></h3>
+<p>No. On a shared computer OTT reads their data and its own data jobs stay off. Set <code>OTT_STANDALONE=1</code> only on a
+computer where OTT runs alone.</p>
+<h2 id="keys-and-security">Keys and security<a class="anchor" href="#keys-and-security" title="Permanent link">#</a></h2>
+<h3 id="where-are-my-api-keys-stored">Where are my API keys stored?<a class="anchor" href="#where-are-my-api-keys-stored" title="Permanent link">#</a></h3>
+<p>In an encrypted database (<code>&lt;data&gt;/keys/ott_keys.ehd</code>), through <code>ott keys</code> only. OTT never prints, logs or writes a
+key's value, and keeps it in memory only while it signs a request. See <a href="keys.html">Keys</a>.</p>
+<h3 id="i-forgot-the-keys-database-password">I forgot the keys database password.<a class="anchor" href="#i-forgot-the-keys-database-password" title="Permanent link">#</a></h3>
+<p>The database cannot be opened without it. Move the old file away, run <code>ott keys init</code> again, and add your keys again
+from each provider's site.</p>
+<h2 id="windows-and-the-command-line">Windows and the command line<a class="anchor" href="#windows-and-the-command-line" title="Permanent link">#</a></h2>
+<h3 id="do-the-windows-and-the-command-line-agree">Do the windows and the command line agree?<a class="anchor" href="#do-the-windows-and-the-command-line-agree" title="Permanent link">#</a></h3>
+<p>Always. Every window runs <code>ott ... --json</code> and draws the answer, so a window never computes anything of its own.</p>
+<h3 id="can-i-script-ott">Can I script OTT?<a class="anchor" href="#can-i-script-ott" title="Permanent link">#</a></h3>
+<p>Yes. Every command runs in a script; <code>--json</code> gives a stable machine readable answer, <code>--yes</code> answers the
+confirmations, and the exit codes say what happened (0 success, 1 an error, 3 not confirmed or refused). See the
+<a href="commands.html">Command reference</a>.</p>
+<h3 id="where-is-the-manual-on-my-computer">Where is the manual on my computer?<a class="anchor" href="#where-is-the-manual-on-my-computer" title="Permanent link">#</a></h3>
+<p><code>ott docs</code> opens it in your browser; <code>ott docs --path</code> prints where it is. It is also online at
+https://ocacore.com/tools/docs/.</p>
+<h3 id="something-does-not-work">Something does not work.<a class="anchor" href="#something-does-not-work" title="Permanent link">#</a></h3>
+<p>See <a href="troubleshooting.html">Troubleshooting</a>.</p><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="troubleshooting.html"><small>Previous</small>Troubleshooting</a><a class="next" href="glossary.html"><small>Next</small>Glossary</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-basics">The basics</a><ul><li><a href="#what-is-ott">What is OTT?</a></li><li><a href="#is-it-financial-advice">Is it financial advice?</a></li><li><a href="#does-ott-trade-on-its-own">Does OTT trade on its own?</a></li><li><a href="#what-does-it-cost">What does it cost?</a></li><li><a href="#which-systems-does-it-run-on">Which systems does it run on?</a></li></ul></li><li><a href="#money-and-accounts">Money and accounts</a><ul><li><a href="#can-i-lose-money-with-ott">Can I lose money with OTT?</a></li><li><a href="#how-do-i-start-over-in-the-virtual-account">How do I start over in the virtual account?</a></li><li><a href="#are-the-virtual-fills-realistic">Are the virtual fills realistic?</a></li><li><a href="#which-broker-should-i-use-for-paper-trading">Which broker should I use for paper trading?</a></li><li><a href="#why-is-ott-order-mode-paper-refused">Why is ott order --mode paper refused?</a></li><li><a href="#can-i-short-stock">Can I short stock?</a></li><li><a href="#can-i-short-crypto">Can I short crypto?</a></li></ul></li><li><a href="#data">Data</a><ul><li><a href="#do-i-need-a-market-data-subscription">Do I need a market data subscription?</a></li><li><a href="#are-the-quotes-real-time">Are the quotes real time?</a></li><li><a href="#where-does-ott-keep-my-data">Where does OTT keep my data?</a></li><li><a href="#can-i-use-ott-offline">Can I use OTT offline?</a></li><li><a href="#what-is-synthetic-data">What is synthetic data?</a></li><li><a href="#osa-oca-or-ooa-already-run-on-this-computer-will-ott-fetch-everything-twice">OSA, OCA or OOA already run on this computer. Will OTT fetch everything twice?</a></li></ul></li><li><a href="#keys-and-security">Keys and security</a><ul><li><a href="#where-are-my-api-keys-stored">Where are my API keys stored?</a></li><li><a href="#i-forgot-the-keys-database-password">I forgot the keys database password.</a></li></ul></li><li><a href="#windows-and-the-command-line">Windows and the command line</a><ul><li><a href="#do-the-windows-and-the-command-line-agree">Do the windows and the command line agree?</a></li><li><a href="#can-i-script-ott">Can I script OTT?</a></li><li><a href="#where-is-the-manual-on-my-computer">Where is the manual on my computer?</a></li><li><a href="#something-does-not-work">Something does not work.</a></li></ul></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

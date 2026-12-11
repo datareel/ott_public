@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting - OTT docs</title>
+<meta name="description" content="The common errors, what each one means and how to fix it, and how to collect the logs when you need help.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html" class="on" aria-current="page">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">Troubleshooting</span></nav><h1 class="docs-h1">Troubleshooting</h1><p class="docs-lede">The common errors, what each one means and how to fix it, and how to collect the logs when you need help.</p><p>Each section below starts with the message you see, or the symptom, then the cause and the fix. Messages from <code>ott</code>
+start with <code>ott:</code> and go to standard error.</p>
+<h2 id="the-command-line">The command line<a class="anchor" href="#the-command-line" title="Permanent link">#</a></h2>
+<h3 id="ott-command-not-found">ott: command not found<a class="anchor" href="#ott-command-not-found" title="Permanent link">#</a></h3>
+<p>The shell cannot find <code>ott</code> on your <code>PATH</code>.</p>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t34l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t34w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t34l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>command -v ott || echo &quot;not on the PATH&quot;
+export PATH=&quot;$PATH:/opt/ott/bin&quot;         # the RPM and the tarball install here
+ott version</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t34w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Get-Command ott -ErrorAction SilentlyContinue
+$env:PATH = &quot;$HOME\ott\ott-2026.001-beta1\bin;$env:PATH&quot;   # the zip: the bin folder you unpacked
+ott version</code></pre></div></div></div>
+<ul>
+<li><strong>RPM and tarball:</strong> the programs are in <code>/opt/ott/bin</code>, which is not on the <code>PATH</code> until you run
+  <code>/opt/ott/bin/ott_add_path</code> once as yourself and open a new terminal (or <code>export</code> it as above). Installed in a
+  folder of your own (<code>./linux_install.sh ~/ott</code>), run <code>~/ott/bin/ott_add_path</code>.</li>
+<li><strong>Windows installer:</strong> use the <strong>OTT command prompt</strong> from the Start menu, which has <code>ott</code> on the <code>PATH</code>.</li>
+<li><strong>Windows zip:</strong> add the <code>bin\</code> folder to your user <code>PATH</code> (Settings, System, About, Advanced system settings,
+  Environment Variables), then open a new terminal.</li>
+</ul>
+<h3 id="usage-ott-quotechart">usage: ott quote|chart|...<a class="anchor" href="#usage-ott-quotechart" title="Permanent link">#</a></h3>
+<p>You gave no command, or one <code>ott</code> does not know. Check the spelling against the
+<a href="commands.html">Command reference</a>. <code>ott help</code> prints the list. A command missing a word says which, for example
+<code>ott: chart needs SYMBOL</code>.</p>
+<h2 id="data">Data<a class="anchor" href="#data" title="Permanent link">#</a></h2>
+<h3 id="ott-no-quote-store-at-import-quotes-with-ott-data-import-csv-file">ott: no quote store at ... (import quotes with: ott data import --csv FILE)<a class="anchor" href="#ott-no-quote-store-at-import-quotes-with-ott-data-import-csv-file" title="Permanent link">#</a></h3>
+<p>The data folder has no quote store yet. Commands that read quotes (<code>quote</code>, <code>chart</code>, <code>chain</code>, <code>screen</code>, <code>order</code>)
+need one. Fill it from a CSV, or from the real time feeds:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data import --csv quotes.csv
+ott feed run --pairs BTC-USD --seconds 60</code></pre></div>
+<p>To try OTT with no data at all, make synthetic test data as in the <a href="quickstart.html">Quick start</a>.</p>
+<p>Check that you are pointing at the folder you think you are: <code>ott data span</code> names the store it reads. A different
+<code>OTT_DATA</code> in another terminal, or a <code>--data-dir</code> you forgot, is the usual cause.</p>
+<h3 id="ott-no-market-data-and-no-orders">ott: no market data and no orders<a class="anchor" href="#ott-no-market-data-and-no-orders" title="Permanent link">#</a></h3>
+<p><code>ott positions</code>, <code>ott journal</code> and <code>ott trades</code> have nothing to show: no store and no orders yet. Import quotes or
+place a virtual order first.</p>
+<h3 id="ott-no-quote-for-symbol">ott: no quote for SYMBOL<a class="anchor" href="#ott-no-quote-for-symbol" title="Permanent link">#</a></h3>
+<p>The store has no record for that symbol at or before <code>--at</code>. Check the symbol (an option needs its full OCC symbol,
+such as <code>SPY261218C00600000</code>; a coin is <code>BTC-USD</code>) and the time.</p>
+<h3 id="a-wrong-at">A wrong --at<a class="anchor" href="#a-wrong-at" title="Permanent link">#</a></h3>
+<p><code>--at</code> reads the store <strong>as of</strong> a moment. A few things to know:</p>
+<ul>
+<li>A bare date means midnight Eastern at the <strong>start</strong> of that day, so <code>--at 2026-12-09</code> shows the previous day's
+  last record. Give a time to read that day: <code>--at 2026-12-09T16:00</code>.</li>
+<li>Times are US Eastern unless they end in <code>Z</code> (UTC).</li>
+<li>A moment before the store's first record gives <code>no quote for SYMBOL</code>; <code>ott data span</code> shows the range.</li>
+<li><code>ott: bad --at</code> means the text did not parse. Use <code>2026-12-09T16:00</code> or <code>2026-12-09T16:00:00</code>.</li>
+</ul>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott quote SPY --at 2026-12-09
+2026-12-08T16:00:00  SPY  last 597.03
+$ ott quote SPY --at 2026-12-09T16:00
+2026-12-09T16:00:00  SPY  last 586.48</code></pre></div>
+<p><code>ott cone</code> and <code>ott patterns</code> are different: they take <code>--day YYYY-MM-DD --at HH:MM</code> (both, Eastern).</p>
+<h3 id="ott-no-contracts-for-spy-expiring">ott: no contracts for SPY expiring ...<a class="anchor" href="#ott-no-contracts-for-spy-expiring" title="Permanent link">#</a></h3>
+<p><code>ott chain --exp</code> names an expiry the store has no options for. Leave <code>--exp</code> out to list every expiry, or fetch a
+chain with <code>ott fetch chain SYMBOL</code>.</p>
+<h3 id="ott-refuses-to-write-in-osa_data-oca_data-or-ooa_data">OTT refuses to write in osa_data, oca_data or ooa_data<a class="anchor" href="#ott-refuses-to-write-in-osa_data-oca_data-or-ooa_data" title="Permanent link">#</a></h3>
+<p>OTT never writes inside those folders, even by mistake. Point <code>--data-dir</code> or <code>OTT_DATA</code> at OTT's own folder (by
+default <code>~/ott_data</code>). OTT can still read OSA, OCA and OOA data on the same computer.</p>
+<h2 id="keys">Keys<a class="anchor" href="#keys" title="Permanent link">#</a></h2>
+<h3 id="ott-no-keys-database-at-make-one-with-ott-keys-init">ott: no keys database at ... (make one with: ott keys init)<a class="anchor" href="#ott-no-keys-database-at-make-one-with-ott-keys-init" title="Permanent link">#</a></h3>
+<p>There is no keys database yet. Make one, then add each key:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys init
+ott keys set alpaca_paper</code></pre></div>
+<p>See <a href="keys.html">Keys</a>. <code>ott keys path</code> shows where OTT looks (<code>--keys-db</code> or <code>OTT_KEYS_DB</code> change it).</p>
+<h3 id="the-keys-database-will-not-open">The keys database will not open<a class="anchor" href="#the-keys-database-will-not-open" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>epdb_auth_tool not found ...: install EPDB, or give --epdb-auth-tool PATH</code></td>
+<td>install the EPDB package, or name the tool with <code>--epdb-auth-tool</code> or <code>OTT_EPDB_AUTH_TOOL</code></td>
+</tr>
+<tr>
+<td><code>the password must be at least 8 characters</code></td>
+<td><code>ott keys init</code> needs a password of 8 or more characters</td>
+</tr>
+<tr>
+<td><code>the passwords differ: nothing made</code></td>
+<td>type the same password twice</td>
+</tr>
+<tr>
+<td><code>no password (with no terminal the password is the first line of standard input)</code></td>
+<td>in a script, cron or the manager there is no terminal to ask: use <code>--key-file FILE</code> or <code>--password-file FILE</code></td>
+</tr>
+<tr>
+<td><code>... (the database stays locked)</code></td>
+<td>a wrong password or key file; try again, or check the file named</td>
+</tr>
+</tbody>
+</table></div>
+<p>The manager reads its Pushover and SMTP keys once at start. Started in the background, it needs <code>--key-file</code> or
+<code>--password-file</code> to open the database:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott manager start --key-file ~/.ott_keyfile</code></pre></div>
+<h3 id="a-source-says-it-has-no-key">A source says it has no key<a class="anchor" href="#a-source-says-it-has-no-key" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>earnings  FAIL  no source answered earnings; finnhub: no key finnhub in ott keys (ott keys set finnhub)</code></pre></div>
+<p>A keyed source is skipped when its key is missing, and the next source in the order answers. Add the key
+(<code>ott keys set finnhub</code>) or use a free source. <code>ott keys check NAME</code> tells you whether a key's fields are set (never
+their values).</p>
+<h2 id="data-sources">Data sources<a class="anchor" href="#data-sources" title="Permanent link">#</a></h2>
+<h3 id="rate-limits-and-refusals">Rate limits and refusals<a class="anchor" href="#rate-limits-and-refusals" title="Permanent link">#</a></h3>
+<p>Each source has a polite minimum gap between requests, and OTT retries with a doubling back-off on a network error,
+a <code>429 Too Many Requests</code> or a <code>5xx</code>, honoring <code>Retry-After</code>. When a source still refuses:</p>
+<ul>
+<li>Wait, then try again. Free plans have daily caps (Alpha Vantage 25 a day, Financial Modeling Prep 250 a day, ...);
+  <code>ott sources show NAME</code> lists each one's limits.</li>
+<li>Use another source: <code>--source NAME</code>, or change the order with <code>ott sources order CAP --set A,B</code>.</li>
+<li>Slow a source down: write <code>&lt;data&gt;/sources/NAME.json</code> with <code>{"min_interval_ms": 3000}</code>.</li>
+<li><code>ott sources test NAME</code> makes one live check of each source and says what failed.</li>
+</ul>
+<p><code>no source answered ...</code> lists each source that was tried and why it did not answer. When every source fails,
+<code>ott fetch bars</code> shows the bars it has in the cache and says so.</p>
+<h3 id="sec-edgar-fails">SEC EDGAR fails<a class="anchor" href="#sec-edgar-fails" title="Permanent link">#</a></h3>
+<p>SEC asks for a User-Agent with your name and e-mail address, and OTT sends no request until you set one:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;user_agent&quot;: &quot;Your Name your-address@example.com&quot;}</code></pre></div>
+<p>in <code>&lt;data&gt;/sources/sec_edgar.json</code>.</p>
+<h3 id="alpacas-stock-feed-stops-with-406-connection-limit-exceeded">Alpaca's stock feed stops with 406 connection limit exceeded<a class="anchor" href="#alpacas-stock-feed-stops-with-406-connection-limit-exceeded" title="Permanent link">#</a></h3>
+<p>Alpaca's free plan allows one market data connection per account. Another program on the same key holds it. Stop
+that program, or use another key. <code>ott feed status</code> shows the reason.</p>
+<h3 id="yfinance-does-not-answer">yfinance does not answer<a class="anchor" href="#yfinance-does-not-answer" title="Permanent link">#</a></h3>
+<p>The yfinance source runs a small Python helper. It needs Python 3 with the <code>yfinance</code> package, and OTT's <code>python/</code>
+folder (found next to the program, or set <code>OTT_PYTHON_DIR</code>).</p>
+<h2 id="orders">Orders<a class="anchor" href="#orders" title="Permanent link">#</a></h2>
+<h3 id="ott-not-confirmed-no-terminal-add-yes-to-place-it">ott: not confirmed (no terminal: add --yes to place it)<a class="anchor" href="#ott-not-confirmed-no-terminal-add-yes-to-place-it" title="Permanent link">#</a></h3>
+<p>An order, cancel or removal asks <code>[y/N]</code> on the terminal. With no terminal (a script) and no <code>--yes</code>, nothing happens
+and the exit code is 3. Add <code>--yes</code>, or use <code>--preview</code> to see the order only.</p>
+<h3 id="a-short-is-refused">A short is refused<a class="anchor" href="#a-short-is-refused" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>order not entered: short stock needs a margin account</code></td>
+<td><code>ott account init --type margin</code> (this replays the account)</td>
+</tr>
+<tr>
+<td><code>SYMBOL is hard to borrow ...: add --locate to confirm the locate and the fee</code></td>
+<td>add <code>--locate</code></td>
+</tr>
+<tr>
+<td>the symbol is <code>none</code> in the borrow table</td>
+<td>no shares to borrow; <code>ott borrow</code> shows the table</td>
+</tr>
+<tr>
+<td>a market short during SSR</td>
+<td>after a 10% drop the short sale rule allows only a limit short above the bid</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ott-order-mode-paper-is-refused">ott order --mode paper is refused<a class="anchor" href="#ott-order-mode-paper-is-refused" title="Permanent link">#</a></h3>
+<p><code>ott order</code> is the virtual account only (<code>--mode paper: ott order is virtual only; ...</code>). Paper and live orders go through <code>ott broker order</code>, behind the switches and the
+risk gate. See <a href="brokers.html">Brokers</a>.</p>
+<h3 id="a-broker-order-is-refused-exit-3">A broker order is refused (exit 3)<a class="anchor" href="#a-broker-order-is-refused-exit-3" title="Permanent link">#</a></h3>
+<p>The switch for that broker, mode and asset is off, or the risk gate refused it. <code>--preview</code> shows the gate's answer
+and the limit that failed; <code>ott broker list</code> shows every switch; <code>ott broker log</code> lists every write sent or refused.
+Most gates need <code>--risk-stop P</code> (your planned stop).</p>
+<h2 id="the-windows">The windows<a class="anchor" href="#the-windows" title="Permanent link">#</a></h2>
+<h3 id="a-window-opens-but-shows-nothing">A window opens but shows nothing<a class="anchor" href="#a-window-opens-but-shows-nothing" title="Permanent link">#</a></h3>
+<p>A window runs <code>ott ... --json</code> and draws the answer. When it is empty:</p>
+<ol>
+<li>Run the same command yourself, for example <code>ott positions --json</code>. An error there is the cause.</li>
+<li>Check the data folder: the window uses <code>--data-dir=DIR</code> or <code>OTT_DATA</code>, like the command line. A window started
+   from the launcher gets the launcher's environment, not your terminal's.</li>
+<li>The windows find <code>ott</code> next to themselves. Keep the programs together in one folder.</li>
+<li>The chart reads the data sources by default; <code>--source=store</code> reads the quote store offline.</li>
+</ol>
+<h3 id="a-window-will-not-start-on-linux">A window will not start on Linux<a class="anchor" href="#a-window-will-not-start-on-linux" title="Permanent link">#</a></h3>
+<p>The windows need a desktop session (Wayland or X11). Over SSH without a display they cannot open. <code>ott_launcher
+--check</code> tells you which tiles cannot start and why.</p>
+<h2 id="windows-the-operating-system">Windows (the operating system)<a class="anchor" href="#windows-the-operating-system" title="Permanent link">#</a></h2>
+<h3 id="smartscreen-windows-protected-your-pc">SmartScreen: "Windows protected your PC"<a class="anchor" href="#smartscreen-windows-protected-your-pc" title="Permanent link">#</a></h3>
+<p>The OTT installer and programs are not code signed, so Microsoft Defender SmartScreen warns on the first run of a
+download. Check the file first: compare its SHA-256 with the <code>.sha256sum</code> file published beside it.</p>
+<div class="code "><div class="code-bar"><span>windows</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Get-FileHash .\ott-2026.001-beta1-windows_x64-setup.exe -Algorithm SHA256</code></pre></div>
+<p>When the hash matches, click <strong>More info</strong>, then <strong>Run anyway</strong>. If the hash does not match, do not run it; download
+it again.</p>
+<h3 id="the-zips-files-are-blocked">The zip's files are blocked<a class="anchor" href="#the-zips-files-are-blocked" title="Permanent link">#</a></h3>
+<p>Windows marks downloaded files. If a program in the unpacked zip will not start, unblock the zip before unpacking:</p>
+<div class="code "><div class="code-bar"><span>windows</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>Unblock-File .\ott-2026.001-beta1-windows_x64.zip</code></pre></div>
+<h3 id="desktop-alerts-do-not-appear">Desktop alerts do not appear<a class="anchor" href="#desktop-alerts-do-not-appear" title="Permanent link">#</a></h3>
+<p>On Windows the desktop channel shows a toast through PowerShell; check that notifications are on for PowerShell in
+Settings, System, Notifications. On Linux it uses <code>notify-send</code>; a manager started from systemd or cron needs the
+desktop's D-Bus (<code>ott manager service systemd</code> prints a unit that has it).</p>
+<h2 id="permissions">Permissions<a class="anchor" href="#permissions" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Permission denied writing the data folder:</strong> the folder belongs to another user, or is on a read-only disk.
+  Use a folder you own (<code>--data-dir</code>), or fix its owner.</li>
+<li><strong>The keys folder</strong> is made with mode 700 and the database file is private to you. Do not loosen them. A drsecrets
+  copy must be mode 600.</li>
+<li><strong>Do not run OTT as root.</strong> Install the RPM with <code>sudo</code>, then run <code>ott</code> as yourself.</li>
+<li><strong>Two commands at once:</strong> commands that write the account take a lock (<code>virtual/ott.lock</code>); the second waits for
+  the first. Only one manager runs per data folder (<code>a manager already runs on ...</code>).</li>
+</ul>
+<h2 id="collecting-logs">Collecting logs<a class="anchor" href="#collecting-logs" title="Permanent link">#</a></h2>
+<p>When you ask for help, collect these. None of them holds a key, a password or an account number.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The version</td>
+<td><code>ott version</code></td>
+</tr>
+<tr>
+<td>The exact command and its output</td>
+<td>run it again and copy both; add <code>2&gt;&amp;1</code> to keep the errors</td>
+</tr>
+<tr>
+<td>The data folder</td>
+<td><code>ott settings list</code> (the files OTT reads) and <code>ott data span</code></td>
+</tr>
+<tr>
+<td>The manager</td>
+<td><code>ott manager status --json</code>, <code>&lt;data&gt;/logs/manager.log</code>, <code>&lt;data&gt;/logs/job_&lt;job&gt;.log</code></td>
+</tr>
+<tr>
+<td>The manager's events</td>
+<td><code>ott alerts list --all --day YYYY-MM-DD</code> or <code>&lt;data&gt;/manager/events/DAY.jsonl</code></td>
+</tr>
+<tr>
+<td>The feeds</td>
+<td><code>ott feed status --json</code> (<code>&lt;data&gt;/feed/status.json</code>)</td>
+</tr>
+<tr>
+<td>The data sources</td>
+<td><code>ott sources test NAME</code></td>
+</tr>
+<tr>
+<td>The broker writes</td>
+<td><code>ott broker log --json</code> (<code>&lt;data&gt;/trading/broker_log.jsonl</code>)</td>
+</tr>
+<tr>
+<td>The launcher</td>
+<td><code>~/.cache/ott_launcher/</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t35l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t35w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t35l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott version &gt; ott_report.txt
+ott settings list &gt;&gt; ott_report.txt
+ott manager status &gt;&gt; ott_report.txt 2&gt;&amp;1
+tail -n 200 ~/ott_data/logs/manager.log &gt;&gt; ott_report.txt</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t35w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott version &gt; ott_report.txt
+ott settings list &gt;&gt; ott_report.txt
+ott manager status *&gt;&gt; ott_report.txt
+Get-Content $HOME\ott_data\logs\manager.log -Tail 200 &gt;&gt; ott_report.txt</code></pre></div></div></div>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> Never send the <code>keys/</code> folder, a key file or a password file, and never paste a key into a report.</p>
+</aside><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="config.html"><small>Previous</small>Configuration</a><a class="next" href="faq.html"><small>Next</small>FAQ</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-command-line">The command line</a><ul><li><a href="#ott-command-not-found">ott: command not found</a></li><li><a href="#usage-ott-quotechart">usage: ott quote|chart|...</a></li></ul></li><li><a href="#data">Data</a><ul><li><a href="#ott-no-quote-store-at-import-quotes-with-ott-data-import-csv-file">ott: no quote store at ... (import quotes with: ott data import --csv FILE)</a></li><li><a href="#ott-no-market-data-and-no-orders">ott: no market data and no orders</a></li><li><a href="#ott-no-quote-for-symbol">ott: no quote for SYMBOL</a></li><li><a href="#a-wrong-at">A wrong --at</a></li><li><a href="#ott-no-contracts-for-spy-expiring">ott: no contracts for SPY expiring ...</a></li><li><a href="#ott-refuses-to-write-in-osa_data-oca_data-or-ooa_data">OTT refuses to write in osa_data, oca_data or ooa_data</a></li></ul></li><li><a href="#keys">Keys</a><ul><li><a href="#ott-no-keys-database-at-make-one-with-ott-keys-init">ott: no keys database at ... (make one with: ott keys init)</a></li><li><a href="#the-keys-database-will-not-open">The keys database will not open</a></li><li><a href="#a-source-says-it-has-no-key">A source says it has no key</a></li></ul></li><li><a href="#data-sources">Data sources</a><ul><li><a href="#rate-limits-and-refusals">Rate limits and refusals</a></li><li><a href="#sec-edgar-fails">SEC EDGAR fails</a></li><li><a href="#alpacas-stock-feed-stops-with-406-connection-limit-exceeded">Alpaca&#x27;s stock feed stops with 406 connection limit exceeded</a></li><li><a href="#yfinance-does-not-answer">yfinance does not answer</a></li></ul></li><li><a href="#orders">Orders</a><ul><li><a href="#ott-not-confirmed-no-terminal-add-yes-to-place-it">ott: not confirmed (no terminal: add --yes to place it)</a></li><li><a href="#a-short-is-refused">A short is refused</a></li><li><a href="#ott-order-mode-paper-is-refused">ott order --mode paper is refused</a></li><li><a href="#a-broker-order-is-refused-exit-3">A broker order is refused (exit 3)</a></li></ul></li><li><a href="#the-windows">The windows</a><ul><li><a href="#a-window-opens-but-shows-nothing">A window opens but shows nothing</a></li><li><a href="#a-window-will-not-start-on-linux">A window will not start on Linux</a></li></ul></li><li><a href="#windows-the-operating-system">Windows (the operating system)</a><ul><li><a href="#smartscreen-windows-protected-your-pc">SmartScreen: &quot;Windows protected your PC&quot;</a></li><li><a href="#the-zips-files-are-blocked">The zip&#x27;s files are blocked</a></li><li><a href="#desktop-alerts-do-not-appear">Desktop alerts do not appear</a></li></ul></li><li><a href="#permissions">Permissions</a></li><li><a href="#collecting-logs">Collecting logs</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

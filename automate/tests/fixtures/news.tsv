@@ -1,0 +1,191 @@
+item	1	{"id":"53b74cb685215d1b","symbols":["ACME","ZNTH"],"time":"2026-12-08T14:31:07Z","title":"Acme Robotics to be Acquired by Zenith Industries for $12.50 per Share in Cash","summary":"","url":"https://example.com/n/1","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["M&A"],"fetched":"2026-12-08T16:30:00Z","rating":"explode","rating_rule":"buyout","rating_conf":0.8}
+subjects	1	["ACME","ZNTH"]
+rate_for	1	ACME	explode|buyout|0.8
+rate_for	1	ZNTH	explode|buyout|0.8
+hits	1	["buyout"]
+item	2	{"id":"84e891f3eb709304","symbols":["BLMN"],"time":"2026-12-08T14:31:07Z","title":"Biolumen Receives FDA Approval for BLX-101 in Rare Liver Disease","summary":"The FDA approved the drug.","url":"https://example.com/n/2","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Regulatory"],"fetched":"2026-12-08T16:30:00Z","rating":"explode","rating_rule":"FDA approval","rating_conf":0.8}
+subjects	2	["BLMN"]
+rate_for	2	BLMN	explode|FDA approval|0.8
+hits	2	["FDA approval","FDA approval","contract / launch"]
+item	3	{"id":"ef8ec5cadd7ec9e4","symbols":["BLMN"],"time":"2026-12-08T14:31:07Z","title":"Biolumen Announces Pricing of $40 Million Underwritten Public Offering","summary":"","url":"https://example.com/n/3","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Capital","Offering"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"no rule (neutral)","rating_conf":0.1}
+subjects	3	["BLMN"]
+rate_for	3	BLMN	up_little|no rule (neutral)|0.1
+hits	3	[]
+item	4	{"id":"90d989c26c2e54cd","symbols":["CRVX"],"time":"2026-12-08T14:31:07Z","title":"Corvex Files for Chapter 11 Bankruptcy Protection","summary":"","url":"https://example.com/n/4","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"dumped","rating_rule":"bankruptcy","rating_conf":0.9}
+subjects	4	["CRVX"]
+rate_for	4	CRVX	dumped|bankruptcy|0.9
+hits	4	["bankruptcy"]
+item	5	{"id":"34a5c7ea25627a1f","symbols":["DGRD"],"time":"2026-12-08T14:31:07Z","title":"Delta Grid Reports Record Q3 Revenue, Beats Estimates and Raises Full-Year Guidance","summary":"","url":"https://example.com/n/5","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Earnings","Guidance"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"beat and raise","rating_conf":0.7}
+subjects	5	["DGRD"]
+rate_for	5	DGRD	up_lot|beat and raise|0.7
+hits	5	["beat and raise","beat"]
+item	6	{"id":"39145afe63dade14","symbols":["DGRD"],"time":"2026-12-08T14:31:07Z","title":"Delta Grid Misses Q3 Estimates, Cuts Full-Year Guidance","summary":"","url":"https://example.com/n/6","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Earnings","Guidance"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"guidance cut","rating_conf":0.7}
+subjects	6	["DGRD"]
+rate_for	6	DGRD	down_lot|guidance cut|0.7
+hits	6	["guidance cut"]
+item	7	{"id":"e9c4b5f95da65112","symbols":["ACME"],"time":"2026-12-08T14:31:07Z","title":"Analyst Raises Acme Robotics Price Target to $15","summary":"","url":"https://example.com/n/7","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"analyst","tags":["Guidance","Analyst"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"good words","rating_conf":0.2}
+subjects	7	["ACME"]
+rate_for	7	ACME	up_little|good words|0.2
+hits	7	[]
+item	8	{"id":"eb41e2ca5ab09d31","symbols":["ECHO"],"time":"2026-12-08T14:31:07Z","title":"Echo Pharma Downgraded to Sell at Big Bank","summary":"","url":"https://example.com/n/8","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"analyst","tags":["Analyst"],"fetched":"2026-12-08T16:30:00Z","rating":"down_little","rating_rule":"downgrade","rating_conf":0.6}
+subjects	8	["ECHO"]
+rate_for	8	ECHO	down_little|downgrade|0.6
+hits	8	["downgrade"]
+item	9	{"id":"c4a7f75de9f92f0d","symbols":["ECHO"],"time":"2026-12-08T14:31:07Z","title":"Echo Pharma Upgraded to Buy at Big Bank, Price Target $30","summary":"","url":"https://example.com/n/9","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"analyst","tags":["Analyst"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"upgrade","rating_conf":0.6}
+subjects	9	["ECHO"]
+rate_for	9	ECHO	up_lot|upgrade|0.6
+hits	9	["upgrade"]
+item	10	{"id":"ca978ef7284e1f37","symbols":["FLXN"],"time":"2026-12-08T14:31:07Z","title":"Fluxion Wins $200 Million Contract with U.S. Army","summary":"","url":"https://example.com/n/10","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Product"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"big deal","rating_conf":0.6}
+subjects	10	["FLXN"]
+rate_for	10	FLXN	up_lot|big deal|0.6
+hits	10	["big deal","contract / launch"]
+item	11	{"id":"51beb702344669df","symbols":["FLXN"],"time":"2026-12-08T14:31:07Z","title":"Fluxion Announces $100 Million Share Repurchase Program","summary":"","url":"https://example.com/n/11","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Capital"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"buyback / dividend","rating_conf":0.5}
+subjects	11	["FLXN"]
+rate_for	11	FLXN	up_little|buyback / dividend|0.5
+hits	11	["buyback / dividend"]
+item	12	{"id":"6fc6e9da9390fda8","symbols":["FLXN"],"time":"2026-12-08T14:31:07Z","title":"Fluxion Regains Compliance with Nasdaq Minimum Bid Price Requirement","summary":"","url":"https://example.com/n/12","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"regains compliance","rating_conf":0.6}
+subjects	12	["FLXN"]
+rate_for	12	FLXN	up_little|regains compliance|0.6
+hits	12	["regains compliance","delisting / going concern"]
+item	13	{"id":"0cdfc246f7643dda","symbols":["GMMA"],"time":"2026-12-08T14:31:07Z","title":"Gamma Bio Receives Nasdaq Deficiency Notice","summary":"","url":"https://example.com/n/13","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"filing","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"delisting / going concern","rating_conf":0.7}
+subjects	13	["GMMA"]
+rate_for	13	GMMA	down_lot|delisting / going concern|0.7
+hits	13	["delisting / going concern"]
+item	14	{"id":"abfcb4cc1b9d26e3","symbols":["GMMA"],"time":"2026-12-08T14:31:07Z","title":"Gamma Bio Receives Complete Response Letter from FDA","summary":"","url":"https://example.com/n/14","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Regulatory"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"FDA CRL","rating_conf":0.8}
+subjects	14	["GMMA"]
+rate_for	14	GMMA	down_lot|FDA CRL|0.8
+hits	14	["FDA CRL","trial failure"]
+item	15	{"id":"d3607a79bc3bce5c","symbols":["GMMA"],"time":"2026-12-08T14:31:07Z","title":"Gamma Bio Phase 3 Trial Fails to Meet Primary Endpoint","summary":"","url":"https://example.com/n/15","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"trial failure","rating_conf":0.8}
+subjects	15	["GMMA"]
+rate_for	15	GMMA	down_lot|trial failure|0.8
+hits	15	["trial failure"]
+item	16	{"id":"76b1df8d48604105","symbols":["GMMA"],"time":"2026-12-08T14:31:07Z","title":"Gamma Bio Announces Positive Topline Phase 3 Results","summary":"","url":"https://example.com/n/16","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Earnings"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"pivotal data","rating_conf":0.7}
+subjects	16	["GMMA"]
+rate_for	16	GMMA	up_lot|pivotal data|0.7
+hits	16	["pivotal data"]
+item	17	{"id":"98152fecbc0b2089","symbols":["HLX","MSFT"],"time":"2026-12-08T14:31:07Z","title":"Helix Shares Soar After Partnership with MegaSoft","summary":"","url":"https://example.com/n/17","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Product"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"surge","rating_conf":0.5}
+subjects	17	["HLX","MSFT"]
+rate_for	17	HLX	up_lot|surge|0.5
+rate_for	17	MSFT	up_lot|surge|0.5
+hits	17	["surge","contract / launch"]
+item	18	{"id":"a813fb10f3c9eff9","symbols":["HLX"],"time":"2026-12-08T14:31:07Z","title":"Helix Stock Plunges After CEO Resigns","summary":"","url":"https://example.com/n/18","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Management"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"plunge","rating_conf":0.6}
+subjects	18	["HLX"]
+rate_for	18	HLX	down_lot|plunge|0.6
+hits	18	["plunge","executive leaves"]
+item	19	{"id":"cdbe299ed221eceb","symbols":["HLX"],"time":"2026-12-08T14:31:07Z","title":"Investors Who Lost Money in Helix Should Contact Law Firm & Partners Before Deadline","summary":"","url":"https://example.com/n/19","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"down_little","rating_rule":"law firm ad","rating_conf":0.3}
+subjects	19	["HLX"]
+rate_for	19	HLX	down_little|law firm ad|0.3
+hits	19	["law firm ad"]
+item	20	{"id":"a8a16e9b71473909","symbols":["INDM"],"time":"2026-12-08T14:31:07Z","title":"Indigo Mining Charged by the SEC With Fraud","summary":"","url":"https://example.com/n/20","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Regulatory"],"fetched":"2026-12-08T16:30:00Z","rating":"dumped","rating_rule":"fraud / charges","rating_conf":0.8}
+subjects	20	["INDM"]
+rate_for	20	INDM	dumped|fraud / charges|0.8
+hits	20	["fraud / charges"]
+item	21	{"id":"58ed5f7f2c1ecb26","symbols":["INDM"],"time":"2026-12-08T14:31:07Z","title":"Indigo Mining Auditor Resigns","summary":"","url":"https://example.com/n/21","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"filing","tags":["Management"],"fetched":"2026-12-08T16:30:00Z","rating":"dumped","rating_rule":"auditor resigns","rating_conf":0.7}
+subjects	21	["INDM"]
+rate_for	21	INDM	dumped|auditor resigns|0.7
+hits	21	["auditor resigns"]
+item	22	{"id":"9c7ff975fc78b6c0","symbols":["INDM"],"time":"2026-12-08T14:31:07Z","title":"Indigo Mining Announces 1-for-20 Reverse Stock Split","summary":"","url":"https://example.com/n/22","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Capital"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"delisting / going concern","rating_conf":0.7}
+subjects	22	["INDM"]
+rate_for	22	INDM	down_lot|delisting / going concern|0.7
+hits	22	["delisting / going concern"]
+item	23	{"id":"f3f80838bf24914b","symbols":["INDM"],"time":"2026-12-08T14:31:07Z","title":"Stockholders Approve the 1-for-20 Reverse Stock Split of Indigo Mining","summary":"","url":"https://example.com/n/23","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Capital"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"reverse split approval","rating_conf":0.7}
+subjects	23	["INDM"]
+rate_for	23	INDM	down_lot|reverse split approval|0.7
+hits	23	["reverse split approval","delisting / going concern"]
+item	24	{"id":"4a1e64c1a0688870","symbols":["JPTR"],"time":"2026-12-08T14:31:07Z","title":"Jupiter Energy Announces At-The-Market Offering Program","summary":"","url":"https://example.com/n/24","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Capital","Offering"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"ATM program","rating_conf":0.7}
+subjects	24	["JPTR"]
+rate_for	24	JPTR	down_lot|ATM program|0.7
+hits	24	["ATM program","offering"]
+item	25	{"id":"e53b1cd026c3228b","symbols":["JPTR","ORBP"],"time":"2026-12-08T14:31:07Z","title":"Jupiter Energy Ends Merger Talks with Orbit Power","summary":"","url":"https://example.com/n/25","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["M&A"],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"deal called off","rating_conf":0.6}
+subjects	25	["JPTR","ORBP"]
+rate_for	25	JPTR	down_lot|deal called off|0.6
+rate_for	25	ORBP	down_lot|deal called off|0.6
+hits	25	["deal called off"]
+item	26	{"id":"e7c2974e0000862e","symbols":["KPPA"],"time":"2026-12-08T14:31:07Z","title":"Kappa Labs Short Squeeze Sends Shares Higher","summary":"","url":"https://example.com/n/26","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Short squeeze"],"fetched":"2026-12-08T16:30:00Z","rating":"explode","rating_rule":"short squeeze","rating_conf":0.5}
+subjects	26	["KPPA"]
+rate_for	26	KPPA	explode|short squeeze|0.5
+hits	26	["short squeeze"]
+item	27	{"id":"872990d7de334b7b","symbols":["KPPA"],"time":"2026-12-08T14:31:07Z","title":"Kappa Labs Added to S&P SmallCap 600","summary":"","url":"https://example.com/n/27","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"uplisting / index add","rating_conf":0.6}
+subjects	27	["KPPA"]
+rate_for	27	KPPA	up_lot|uplisting / index add|0.6
+hits	27	["uplisting / index add"]
+item	28	{"id":"695a024faecb8056","symbols":["KPPA"],"time":"2026-12-08T14:31:07Z","title":"Kappa Labs Restates Previously Issued Financial Statements","summary":"","url":"https://example.com/n/28","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"filing","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"restatement / non-reliance","rating_conf":0.6}
+subjects	28	["KPPA"]
+rate_for	28	KPPA	down_lot|restatement / non-reliance|0.6
+hits	28	["restatement / non-reliance","lawsuit / probe"]
+item	29	{"id":"fbf2e396a02a85d5","symbols":["KPPA"],"time":"2026-12-08T14:31:07Z","title":"Kappa Labs Delays Annual Report on Form 10-K","summary":"","url":"https://example.com/n/29","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"filing","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"dumped","rating_rule":"late filing","rating_conf":0.7}
+subjects	29	["KPPA"]
+rate_for	29	KPPA	dumped|late filing|0.7
+hits	29	["late filing"]
+item	30	{"id":"550e9914c54b1cfb","symbols":["LMAU"],"time":"2026-12-08T14:31:07Z","title":"Lumen Auto Unveils New EV Platform","summary":"","url":"https://example.com/n/30","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Product"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"contract / launch","rating_conf":0.4}
+subjects	30	["LMAU"]
+rate_for	30	LMAU	up_little|contract / launch|0.4
+hits	30	["contract / launch"]
+item	31	{"id":"4b0d3d50c5b4549e","symbols":["ACME","DGRD"],"time":"2026-12-08T14:31:07Z","title":"Top Stocks Today: Acme Robotics Soars, Delta Grid Falls","summary":"Acme Robotics soars 40% on the buyout news.","url":"https://example.com/n/31","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["M&A"],"fetched":"2026-12-08T16:30:00Z","rating":"up_lot","rating_rule":"surge","rating_conf":0.5}
+subjects	31	["ACME","DGRD"]
+rate_for	31	ACME	up_lot|surge|0.5
+rate_for	31	DGRD	up_lot|surge|0.5
+hits	31	["surge"]
+item	32	{"id":"04f6307a90b395bc","symbols":["MIRA"],"time":"2026-12-08T14:31:07Z","title":"Mira Health Receives FDA Breakthrough Therapy Designation","summary":"","url":"https://example.com/n/32","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Regulatory"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"FDA filing / designation","rating_conf":0.4}
+subjects	32	["MIRA"]
+rate_for	32	MIRA	up_little|FDA filing / designation|0.4
+hits	32	["FDA filing / designation"]
+item	33	{"id":"151994bd867d74fa","symbols":["MIRA"],"time":"2026-12-08T14:31:07Z","title":"Mira Health Subpoenaed in Federal Probe","summary":"","url":"https://example.com/n/33","publisher":"Wire Two","publishers":["Wire Two"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":["Regulatory"],"fetched":"2026-12-08T16:30:00Z","rating":"down_little","rating_rule":"lawsuit / probe","rating_conf":0.5}
+subjects	33	["MIRA"]
+rate_for	33	MIRA	down_little|lawsuit / probe|0.5
+hits	33	["lawsuit / probe"]
+item	34	{"id":"7c4172e459f9df40","symbols":["NOVA"],"time":"2026-12-08T14:31:07Z","title":"Nova Chips to Increase Authorized Share Capital","summary":"","url":"https://example.com/n/34","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"filing","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"down_lot","rating_rule":"authorized share increase","rating_conf":0.7}
+subjects	34	["NOVA"]
+rate_for	34	NOVA	down_lot|authorized share increase|0.7
+hits	34	["authorized share increase"]
+item	35	{"id":"3b60033053f841c8","symbols":["NOVA"],"time":"2026-12-08T14:31:07Z","title":"Nova Chips “Quietly” Ships Record Units 'Ahead' of Schedule","summary":"","url":"https://example.com/n/35","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"good words","rating_conf":0.2}
+subjects	35	["NOVA"]
+rate_for	35	NOVA	up_little|good words|0.2
+hits	35	[]
+item	36	{"id":"9304956529058982","symbols":["OMGV"],"time":"2026-12-08T14:31:07Z","title":"Trading Halt: Omega Ventures","summary":"","url":"https://example.com/n/36","publisher":"Wire Two","publishers":["Wire Two"],"api":"finnhub","apis":["finnhub"],"kind":"halt","tags":["Halt"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"halt ?: direction unknown","rating_conf":0.2}
+subjects	36	["OMGV"]
+rate_for	36	OMGV	up_little|halt ?: direction unknown|0.2
+hits	36	[]
+item	37	{"id":"9ccefd557d7755c7","symbols":["SPY"],"time":"2026-12-08T14:31:07Z","title":"Market Wrap: Stocks Mixed as Investors Await Fed","summary":"","url":"https://example.com/n/37","publisher":"Wire One","publishers":["Wire One"],"api":"yahoo_news","apis":["yahoo_news"],"kind":"news","tags":[],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"no rule (neutral)","rating_conf":0.1}
+subjects	37	[]
+rate_for	37	SPY	up_little|no rule (neutral)|0.1
+hits	37	[]
+item	38	{"id":"5fc3d8de158d9091","symbols":["PISY"],"time":"2026-12-08T14:31:07Z","title":"Pi Systems Announces Special Dividend of $1.00","summary":"","url":"https://example.com/n/38","publisher":"Wire One","publishers":["Wire One"],"api":"finnhub","apis":["finnhub"],"kind":"news","tags":["Capital"],"fetched":"2026-12-08T16:30:00Z","rating":"up_little","rating_rule":"buyback / dividend","rating_conf":0.5}
+subjects	38	["PISY"]
+rate_for	38	PISY	up_little|buyback / dividend|0.5
+hits	38	["buyback / dividend"]
+item	39	null
+item	40	null
+merge	{"id":"53b74cb685215d1b","symbols":["ACME","ZNTH"],"time":"2026-12-08T14:31:07Z","title":"Acme Robotics to be Acquired by Zenith Industries for $12.50 per Share in Cash","summary":"","url":"https://example.com/n/1","publisher":"Wire One","publishers":["Wire One","Wire Three"],"api":"yahoo_news","apis":["yahoo_news","finnhub"],"kind":"news","tags":["M&A"],"fetched":"2026-12-08T16:30:00Z","rating":"explode","rating_rule":"buyout","rating_conf":0.8}	changed
+merge_again	same
+clean	Hello World & Co — ok|Hello...|hello world co ok
+clean	A&B's x|A&B's x|a b s x
+clean	École été|École...|cole t
+tag	["Guidance","Regulatory"]
+tag	["Halt"]
+tag	[]
+symbols	["ACME","BRK.B","TOOLONGSYM","SPY"]
+time	1772953199	2026-03-08T06:59:59Z|2026-03-08|Sun 08 Mar 2026 06:59:59 067 0
+time	1772953200	2026-03-08T07:00:00Z|2026-03-08|Sun 08 Mar 2026 07:00:00 067 0
+time	1772960400	2026-03-08T09:00:00Z|2026-03-08|Sun 08 Mar 2026 09:00:00 067 0
+time	1793512799	2026-11-01T05:59:59Z|2026-11-01|Sun 01 Nov 2026 05:59:59 305 0
+time	1793512800	2026-11-01T06:00:00Z|2026-11-01|Sun 01 Nov 2026 06:00:00 305 0
+time	1793516400	2026-11-01T07:00:00Z|2026-11-01|Sun 01 Nov 2026 07:00:00 305 0
+time	1796747400	2026-12-08T16:30:00Z|2026-12-08|Tue 08 Dec 2026 16:30:00 342 2
+time	1167609600	2007-01-01T00:00:00Z|2006-12-31|Mon 01 Jan 2007 00:00:00 001 1
+time	1143961200	2006-04-02T07:00:00Z|2006-04-02|Sun 02 Apr 2006 07:00:00 092 0
+time	1162101600	2006-10-29T06:00:00Z|2006-10-29|Sun 29 Oct 2006 06:00:00 302 0
+parse	2026-03-08 01:30:00	1772951400.000000
+parse	2026-03-08 02:30:00	1772955000.000000
+parse	2026-03-08 03:30:00	1772955000.000000
+parse	2026-11-01 01:30:00	1793511000.000000
+parse	2026-11-01 02:30:00	1793518200.000000
+parse	2026-12-08	1796706000.000000
+parse	2026-12-08T09:30:00.123456Z	1796722200.123456
+parse	08 Dec 2026 09:30:00 -0500	1796740200.000000
+parse	garbage	none
+parse		none
+parse_iso	2026-12-08T14:31:07Z	1796740267.000000
+parse_iso	2026-12-08T14:31:07.5+00:00	1796740267.500000
+parse_iso	bad	none
+id	5a5cb31521b447d9|4cddf8557dda26c5|e6e6b1686b714af7

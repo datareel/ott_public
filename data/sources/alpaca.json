@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://data.alpaca.markets",
+  "caps": [
+    "bars_daily",
+    "bars_intraday"
+  ],
+  "docs": "https://docs.alpaca.markets/reference/stockbars",
+  "enabled": true,
+  "key": "alpaca_paper",
+  "kind": "keyed",
+  "limits": "free plan: 200 requests a minute; the IEX feed (the full SIP feed is paid)",
+  "min_interval_ms": 350,
+  "name": "alpaca",
+  "retries": 3,
+  "terms": "Alpaca market data terms: personal use; no redistribution",
+  "timeout_s": 30,
+  "title": "Alpaca market data, the free plan's IEX feed (stock bars)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

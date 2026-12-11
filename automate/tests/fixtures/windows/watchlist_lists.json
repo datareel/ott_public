@@ -1,0 +1,15 @@
+{
+ "schema": "ott_watchlists/1",
+ "lists": [
+  {
+   "name": "default",
+   "count": 4,
+   "file": "watchlist.txt"
+  },
+  {
+   "name": "tech",
+   "count": 2,
+   "file": "watchlists/tech.txt"
+  }
+ ]
+}

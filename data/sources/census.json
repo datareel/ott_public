@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.census.gov/data/timeseries",
+  "caps": [
+    "census_calendar",
+    "census_series"
+  ],
+  "docs": "https://www.census.gov/data/developers/data-sets/economic-indicators.html",
+  "enabled": true,
+  "key": "census",
+  "kind": "free",
+  "limits": "calendar: a web page, once a day at most; API: a free key is required (ott keys set census)",
+  "min_interval_ms": 1000,
+  "name": "census",
+  "retries": 3,
+  "terms": "public domain; the Census API terms ask apps to say: This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau",
+  "timeout_s": 30,
+  "title": "Census Bureau economic indicator calendar and time series (retail sales, housing, ...)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

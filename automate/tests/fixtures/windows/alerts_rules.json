@@ -1,0 +1,88 @@
+{
+ "channels": [
+  "desktop",
+  "pushover",
+  "ntfy",
+  "email",
+  "text"
+ ],
+ "file": "~/ott_data/manager/alerts.json",
+ "schema": "ott_alert_rules/1",
+ "settings": {
+  "cooldown_minutes": 60,
+  "daily_cap": 60,
+  "muted": [],
+  "ntfy_server": "https://ntfy.sh",
+  "ntfy_topic": "",
+  "quiet": {
+   "end": "07:00",
+   "start": "22:00"
+  },
+  "rules": [
+   {
+    "channels": [
+     "desktop"
+    ],
+    "enabled": true,
+    "kinds": [],
+    "min_priority": "normal",
+    "name": "desktop",
+    "symbols": []
+   },
+   {
+    "channels": [
+     "pushover",
+     "ntfy",
+     "email",
+     "text"
+    ],
+    "enabled": false,
+    "kinds": [],
+    "min_priority": "high",
+    "name": "phone",
+    "symbols": []
+   },
+   {
+    "channels": [
+     "pushover",
+     "email"
+    ],
+    "cooldown_minutes": 30,
+    "enabled": true,
+    "kinds": [
+     "flow",
+     "halt",
+     "news"
+    ],
+    "min_priority": "high",
+    "name": "my names",
+    "symbols": [
+     "AMD",
+     "NVDA"
+    ]
+   },
+   {
+    "channels": [
+     "desktop",
+     "text"
+    ],
+    "enabled": true,
+    "kinds": [
+     "halt"
+    ],
+    "min_priority": "normal",
+    "name": "halts",
+    "symbols": []
+   }
+  ],
+  "smtp": {
+   "email_to": [],
+   "from": "",
+   "host": "",
+   "port": 587,
+   "security": "starttls",
+   "text_to": []
+  }
+ },
+ "status": {}
+}

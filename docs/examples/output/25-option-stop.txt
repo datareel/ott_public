@@ -1,0 +1,39 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-07T10:00
+SPY  spot 600.00  as of 2026-12-07T10:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (4 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+      13.63     14.18   30.1%  +0.71 |    590.00 |      3.56      3.70   30.1%  -0.29
+       7.75      8.06   30.1%  +0.51 |    600.00 |      7.47      7.78   30.1%  -0.49
+       3.83      3.99   30.1%  +0.32 |    610.00 |     13.35     13.90   30.1%  -0.68
+$ ott price SPY261211C00600000 --at 2026-12-07T10:00
+SPY261211C00600000  american physical, x100, 2026-12-11 (4.25 days)
+  spot 600.0000 (the store at 2026-12-07T09:30:00 ET), vol 30.07% (implied by the quote's mid), rate 0.0400, yield 0.0000
+  quote: bid 7.75  ask 8.06  (2026-12-07T09:30:00 ET)
+  Black-Scholes          price     7.9050  delta +0.5122  gamma 0.02048  theta/day -0.9461  vega/pt 0.2582  rho/pt +0.0349
+  binomial (American, LR) price     7.9050  delta +0.5122  gamma 0.02053  theta/day -1.0073  vega/pt 0.2582  rho/pt +0.0349
+$ ott order buy SPY261211C00600000 2 --limit 8.10 --at 2026-12-07T10:00 --yes
+preview (virtual) at 2026-12-07T10:00:00 ET
+  BTO 2 SPY261211C00600000  limit 8.10  DAY
+  leg BTO 2 SPY261211C00600000  est 8.10  (bid 7.75 / ask 8.06)
+  est price 8.10  fees 1.30  cash change -1621.30
+  buying power 100000.00 -> 98378.70
+order #1 filled: filled 2 at 8.06
+$ ott order sell SPY261211C00600000 2 --stop 5.00 --tif GTC --at 2026-12-07T10:01 --yes
+preview (virtual) at 2026-12-07T10:01:00 ET
+  STC 2 SPY261211C00600000  stop 5.00  GTC
+  leg STC 2 SPY261211C00600000  est 5.00  (bid 7.75 / ask 8.06)
+  est price -5.00  fees 1.30  cash change 998.70
+  buying power 98386.70 -> 99385.40
+order #2 filled: filled 2 at 4.30
+$ ott order list
+  #1    BTO        2 SPY261211C00600000     limit      DAY    filled          filled 2 avg 8.06
+  #2    STC        2 SPY261211C00600000     stop       GTC    filled          filled 2 avg 4.30
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-07T10:00  SPY261211C00600000     option        long           2       8.06       4.30    -$754.60      165
+1 closed (0 won, 1 lost), 0 open; net -$754.60, fees $2.60; win rate 0%, average win $0.00, average loss -$754.60, profit factor 0.00, worst drawdown $754.60

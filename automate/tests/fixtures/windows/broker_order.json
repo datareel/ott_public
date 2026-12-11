@@ -1,0 +1,49 @@
+{
+  "schema": "ott_broker_order/1",
+  "broker": "alpaca",
+  "mode": "paper",
+  "preview": true,
+  "order": {
+    "client_id": "ott-fixture-1",
+    "symbol": "ALFA",
+    "asset": "stock",
+    "side": "buy",
+    "intent": "open",
+    "type": "limit",
+    "qty": 10.0,
+    "limit": 11.8,
+    "stop": 0.0,
+    "tif": "day",
+    "extended": false,
+    "class": "bracket",
+    "take_profit": 12.6,
+    "stop_loss": 11.4
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://paper-api.alpaca.markets/v2/orders",
+    "headers": [],
+    "body": {
+      "client_order_id": "ott-fixture-1",
+      "limit_price": "11.80",
+      "order_class": "bracket",
+      "qty": "10",
+      "side": "buy",
+      "stop_loss": {
+        "stop_price": "11.40"
+      },
+      "symbol": "ALFA",
+      "take_profit": {
+        "limit_price": "12.60"
+      },
+      "time_in_force": "day",
+      "type": "limit"
+    }
+  },
+  "gate": {
+    "ok": true,
+    "value": 118.0,
+    "loss": 4.0000000000000036,
+    "problems": []
+  }
+}

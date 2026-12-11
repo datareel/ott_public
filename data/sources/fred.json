@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "macro"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.stlouisfed.org/fred",
+  "caps": [
+    "series"
+  ],
+  "docs": "https://fred.stlouisfed.org/docs/api/fred/",
+  "enabled": true,
+  "key": "fred",
+  "kind": "keyed",
+  "limits": "120 requests a minute per key",
+  "min_interval_ms": 600,
+  "name": "fred",
+  "retries": 3,
+  "terms": "FRED API terms of use (fred.stlouisfed.org/docs/api/terms_of_use.html): cite FRED; some series belong to their sources",
+  "timeout_s": 30,
+  "title": "FRED economic data series (St. Louis Fed)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

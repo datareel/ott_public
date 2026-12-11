@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://www.alphavantage.co/query",
+  "caps": [
+    "bars_daily",
+    "earnings",
+    "news"
+  ],
+  "docs": "https://www.alphavantage.co/documentation/",
+  "enabled": true,
+  "key": "alphavantage",
+  "kind": "keyed",
+  "limits": "free key: 25 requests a day; daily bars are the latest 100 days (full history and intraday are paid)",
+  "min_interval_ms": 12000,
+  "name": "alphavantage",
+  "retries": 3,
+  "terms": "Alpha Vantage terms of service: personal use on the free key",
+  "timeout_s": 30,
+  "title": "Alpha Vantage daily bars (the latest 100), earnings calendar, news",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

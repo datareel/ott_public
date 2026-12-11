@@ -1,0 +1,151 @@
+{
+ "schema": "ott_scan_sip/1",
+ "session_day": "2026-12-09",
+ "label": "Regular session",
+ "phase": "regular",
+ "inputs": "(test)",
+ "selected": 4,
+ "daytrade": [
+  {
+   "Ticker": "ALFA",
+   "Close": 24.18,
+   "Change": 0.112,
+   "RVOL": 3.4,
+   "SIP_Score": 78.5,
+   "Action": "BUY_PULLBACK",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 23.9,
+   "Stop": 23.1,
+   "Target_1": 25.2,
+   "Target_2": 26.4,
+   "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+  },
+  {
+   "Ticker": "BRVO",
+   "Close": 61.02,
+   "Change": 0.064,
+   "RVOL": 2.1,
+   "SIP_Score": 71.0,
+   "Action": "WATCH",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 60.4,
+   "Stop": 58.9,
+   "Target_1": 63.0,
+   "Target_2": 64.8,
+   "Reasons": "breakout of the 20 day high; news up_lot"
+  }
+ ],
+ "session": [
+  {
+   "Ticker": "ALFA",
+   "Close": 24.18,
+   "Change": 0.112,
+   "RVOL": 3.4,
+   "SIP_Score": 78.5,
+   "Action": "BUY_PULLBACK",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 23.9,
+   "Stop": 23.1,
+   "Target_1": 25.2,
+   "Target_2": 26.4,
+   "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+  },
+  {
+   "Ticker": "BRVO",
+   "Close": 61.02,
+   "Change": 0.064,
+   "RVOL": 2.1,
+   "SIP_Score": 71.0,
+   "Action": "WATCH",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 60.4,
+   "Stop": 58.9,
+   "Target_1": 63.0,
+   "Target_2": 64.8,
+   "Reasons": "breakout of the 20 day high; news up_lot"
+  }
+ ],
+ "shorts": [
+  {
+   "Ticker": "CHRL",
+   "ST_Rank": 1,
+   "Short_Score": 69.0,
+   "Direction": "DOWN",
+   "Squeeze_Risk": "LOW",
+   "Short_Entry": 8.6,
+   "Short_Add": 8.85,
+   "Stop_Cover": 9.05,
+   "Cover_Target_1": 7.9,
+   "Cover_Target_2": 7.5,
+   "Short_Warnings": ""
+  }
+ ],
+ "scored": [
+  {
+   "Ticker": "ALFA",
+   "Close": 24.18,
+   "Change": 0.112,
+   "RVOL": 3.4,
+   "SIP_Score": 78.5,
+   "Action": "BUY_PULLBACK",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 23.9,
+   "Stop": 23.1,
+   "Target_1": 25.2,
+   "Target_2": 26.4,
+   "Reasons": "volume 3.4x; above VWAP; MACD cross 2 bars"
+  },
+  {
+   "Ticker": "BRVO",
+   "Close": 61.02,
+   "Change": 0.064,
+   "RVOL": 2.1,
+   "SIP_Score": 71.0,
+   "Action": "WATCH",
+   "Direction": "UP",
+   "Side": "long",
+   "Entry": 60.4,
+   "Stop": 58.9,
+   "Target_1": 63.0,
+   "Target_2": 64.8,
+   "Reasons": "breakout of the 20 day high; news up_lot"
+  },
+  {
+   "Ticker": "CHRL",
+   "Close": 8.44,
+   "Change": -0.081,
+   "RVOL": 2.8,
+   "SIP_Score": 66.2,
+   "Action": "SHORT_FADE",
+   "Direction": "DOWN",
+   "Side": "short",
+   "Entry": 8.6,
+   "Stop": 9.05,
+   "Target_1": 7.9,
+   "Target_2": 7.5,
+   "Reasons": "gap down; below VWAP; SAR flipped down"
+  },
+  {
+   "Ticker": "DLTA",
+   "Close": 133.7,
+   "Change": 0.021,
+   "RVOL": 1.4,
+   "SIP_Score": 52.9,
+   "Action": "NO_TRADE",
+   "Direction": "FLAT",
+   "Side": "long",
+   "Entry": null,
+   "Stop": null,
+   "Target_1": null,
+   "Target_2": null,
+   "Reasons": "no setup: range day"
+  }
+ ],
+ "failed": {},
+ "log": []
+}

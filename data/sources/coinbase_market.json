@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.coinbase.com/api/v3/brokerage/market",
+  "caps": [
+    "market_products",
+    "market_book"
+  ],
+  "docs": "https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/rest-api",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "public market endpoints: about 10 requests a second per IP",
+  "min_interval_ms": 250,
+  "name": "coinbase_market",
+  "retries": 3,
+  "terms": "Coinbase developer platform terms (coinbase.com/legal/developer-platform/terms-of-service): market data for your own use",
+  "timeout_s": 30,
+  "title": "Coinbase Advanced Trade public market data (products snapshot, order book)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

@@ -1,0 +1,33 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data synth --out qqq.csv --underlying QQQ --spot 520 --days 3 --seed 2 --strikes 510,520,530 --expiries 2026-12-18
+wrote 273 records to qqq.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott data import --csv qqq.csv
+imported 273 records into ~/ott_data/store (store now 780)
+$ ott data span
+~/ott_data/store: 2026-12-07T09:30:00 ET .. 2026-12-09T16:00:00 ET (780 records)
+$ ott quote SPY QQQ SPY261211C00600000
+2026-12-09T16:00:00  SPY  last 586.48
+2026-12-09T16:00:00  QQQ  last 506.41
+2026-12-09T16:00:00  SPY261211C00600000  bid 1.04 x 50  ask 1.09 x 50  last 1.06  vol 520  oi 1000
+$ ott quote SPY --at 2026-12-08T12:00
+2026-12-08T11:40:00  SPY  last 579.22
+$ ott chart SPY --1h --height 6
+SPY  1h bars: 24, 2026-12-07T09:30:00 .. 2026-12-09T16:00:00 ET
+      603.55                   o|    
+             ooo|           ooo oo   
+                oo|       oo      oo 
+                  oo     o|         o
+                    o  oo|           
+      572.54         oo              
+last bar  open 586.48  high 586.48  low 586.48  close 586.48  (1 prints)
+$ ott chart QQQ --1d --json
+{"schema":"ott_bars/1","symbol":"QQQ","interval":"1d","source":"store","bars":[[1796653800,520.0,520.0,504.12,505.65,13],[1796740200,501.66,510.19,500.45,503.69,13],[1796826600,501.5,506.41,494.57,506.41,13]]}
+$ ott screen gainers
+gainers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  QQQ           +0.54%  last       506.41  close       503.69
+$ ott screen losers --limit 5 --min-price 550
+losers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  SPY           -1.77%  last       586.48  close       597.03

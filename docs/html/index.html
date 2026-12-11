@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTT documentation - OTT docs</title>
+<meta name="description" content="Open Trading Tools: a manual set of command line and desktop tools for stocks, crypto and options, with virtual trading, scans, plans, alerts, review and taxes.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html" class="on" aria-current="page">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Start</span><span>/</span><span aria-current="page">OTT documentation</span></nav><h1 class="docs-h1">OTT documentation</h1><p class="docs-lede">Open Trading Tools: a manual set of command line and desktop tools for stocks, crypto and options, with virtual trading, scans, plans, alerts, review and taxes.</p><p>OTT (Open Trading Tools) is one toolset, driven by hand, for <strong>stocks, crypto and options</strong>. It brings the scans and
+plans of OSA (stocks), OCA (crypto) and OOA (options) to the command line (<code>ott</code>) and to the desktop (the OTT
+windows), with <strong>virtual trading</strong> at realistic fills, broker <strong>paper</strong> trading, and <strong>live</strong> trading that stays
+off until you turn it on, one broker and asset at a time, behind a risk gate. OTT is a manual trading platform:
+every trade is made by a person who makes the decision.</p>
+<p><strong>The main purpose of OTT</strong> is to give a human trader the same tools the automated OSA, OCA and OOA platforms use,
+so human trading can be compared with rule-based algorithmic bots and AI traders.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is for data analysis, not financial advice. You decide and place every trade.</p>
+<p><strong>Beta:</strong> this is the first public release, <strong>2026.001-beta1</strong>. Start with the virtual account and a paper
+account, keep live off until you know how OTT behaves, and report problems. Commands, settings and file formats
+can still change before 2026.001.</p>
+</aside>
+<h2 id="where-to-start">Where to start<a class="anchor" href="#where-to-start" title="Permanent link">#</a></h2>
+<div class="cards-grid">
+<a href="install.html"><b>Install</b>The RPM, the Linux tarball, the Windows installer and zip, and building from source.</a>
+<a href="quickstart.html"><b>Quick start</b>Ten minutes, offline: test data, a quote, an option chain, a virtual order.</a>
+<a href="market-data.html"><b>Market data</b>Quotes, charts, screens and chains; the free sources and their limits.</a>
+<a href="virtual-trading.html"><b>Virtual trading</b>Stocks, shorts, crypto, perps, options and margin, with no money at risk.</a>
+<a href="scans-and-plans.html"><b>Scans and plans</b>Stocks and coins in play, swing and long hold plans, cones, patterns, news.</a>
+<a href="manager-and-alerts.html"><b>Manager and alerts</b>Scheduled scans and watchers, alert rules, desktop, e-mail and text alerts.</a>
+<a href="windows.html"><b>The windows</b>The launcher, the order ticket, charts, the chain, the scanner, the monitor.</a>
+<a href="commands.html"><b>Command reference</b>Every <code>ott</code> command and option.</a>
+</div>
+
+<h2 id="what-ott-covers">What OTT covers<a class="anchor" href="#what-ott-covers" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stocks</td>
+<td>quotes, charts, gainers screens, watch lists, stocks in play (day trades, shorts, swings), swing and long hold plans, news ratings, forecast cones, candlestick and chart patterns</td>
+</tr>
+<tr>
+<td>Crypto</td>
+<td>coins in play, technicals, spot and perpetual futures (long and short, with leverage), the 24/7 clock</td>
+</tr>
+<tr>
+<td>Options</td>
+<td>OCC symbols, chains with IV and delta, Black-Scholes and binomial prices, Greeks, combos, an options plan for each underlying, Reg T and portfolio margin</td>
+</tr>
+<tr>
+<td>Trading</td>
+<td>the order ticket (virtual: market, limit, option stops; broker accounts add bracket, OCO and trailing orders), positions and P&amp;L, round trips, the journal</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>trade labels, a scoreboard, the day replay, the tax report, estimates, harvesting and wash sales</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td>the process manager, scheduled scans, real time feeds, watchers, alert rules, alerts to the desktop, e-mail and phone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-three-modes">The three modes<a class="anchor" href="#the-three-modes" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Money</th>
+<th>How you get there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>virtual</td>
+<td>none: a ledger in your data folder, filled at realistic prices</td>
+<td>the default for <code>ott order</code> and the order ticket</td>
+</tr>
+<tr>
+<td>paper</td>
+<td>none: the broker's own paper account</td>
+<td><code>ott broker ...</code> with a paper key in <code>ott keys</code></td>
+</tr>
+<tr>
+<td>live</td>
+<td>real</td>
+<td>off everywhere until you turn on one broker and asset in the settings; every order then passes the risk gate and asks first</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-these-pages-work">How these pages work<a class="anchor" href="#how-these-pages-work" title="Permanent link">#</a></h2>
+<ul>
+<li>Press <kbd>/</kbd> to search every page. Arrow keys move through the results, <kbd>Enter</kbd> opens one.</li>
+<li>Each command block has a <strong>Copy</strong> button. Where Linux and Windows differ, the block has a tab for each; the tab
+  you pick is remembered.</li>
+<li>An AI agent can help you build, set up and connect OTT: <a href="ai-agents.html">AI agents</a>.</li>
+<li>The examples are scripts in <code>docs/examples/</code> (a <code>.sh</code> and a <code>.ps1</code> for each). Each one makes a scratch data
+  folder, runs, prints what you see on the page, and removes the folder. Nothing touches your own data.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><span></span><a class="next" href="install.html"><small>Next</small>Install</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#where-to-start">Where to start</a></li><li><a href="#what-ott-covers">What OTT covers</a></li><li><a href="#the-three-modes">The three modes</a></li><li><a href="#how-these-pages-work">How these pages work</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

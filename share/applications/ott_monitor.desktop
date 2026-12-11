@@ -1,0 +1,20 @@
+# ----------------------------------------------------------- #
+# Desktop Entry File
+# Produced By: DataReel Software Development Team
+# File Creation Date: 12/08/2026
+# Date Last Modified: 12/08/2026
+# Copyright (c) 2001-2026 DataReel Software Development
+# ----------------------------------------------------------- #
+# OTT Monitor in the GNOME menu (share/applications/README.md)
+[Desktop Entry]
+Type=Application
+Name=OTT Monitor
+GenericName=Trading tools process manager
+Comment=Open Trading Tools: the process manager's jobs, alerts and tray icon
+Exec=ott_monitor
+Icon=ott
+Terminal=false
+Categories=Office;Finance;
+Keywords=OTT;ocacore;trading;stocks;options;crypto;alerts;
+StartupNotify=true
+StartupWMClass=ott_monitor

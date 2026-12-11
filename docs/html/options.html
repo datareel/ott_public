@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options - OTT docs</title>
+<meta name="description" content="Option symbols, chains and prices, single-leg orders with stops, spreads and other combos, covered calls and cash-secured puts, option margin, and the options plan - all in the virtual account.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html" class="on" aria-current="page">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Trading</span><span>/</span><span aria-current="page">Options</span></nav><h1 class="docs-h1">Options</h1><p class="docs-lede">Option symbols, chains and prices, single-leg orders with stops, spreads and other combos, covered calls and cash-secured puts, option margin, and the options plan - all in the virtual account.</p><p>Options trade in the same virtual account as stocks, on the same engine: buys fill at the ask, sells at the bid, with
+a fee per contract (0.65 unless you set <code>--per-contract</code>). This page covers what is special about options. The basics
+of the account, previews, <code>--at</code> and the journal are on <a href="virtual-trading.html">Virtual trading</a>.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is for data analysis, not financial advice. The examples use synthetic test data, not market data,
+and the trades in them are illustrations, not recommendations.</p>
+</aside>
+<h2 id="option-symbols-occ">Option symbols (OCC)<a class="anchor" href="#option-symbols-occ" title="Permanent link">#</a></h2>
+<p>OTT names a contract with its OCC symbol: the root, the expiry as YYMMDD, <code>C</code> or <code>P</code>, and the strike times 1,000 in
+eight digits.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Root</th>
+<th>Expiry</th>
+<th>Right</th>
+<th>Strike</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SPY261218C00600000</code></td>
+<td>SPY</td>
+<td>2026-12-18</td>
+<td>call</td>
+<td>600.000</td>
+</tr>
+<tr>
+<td><code>SPY261211P00590000</code></td>
+<td>SPY</td>
+<td>2026-12-11</td>
+<td>put</td>
+<td>590.000</td>
+</tr>
+<tr>
+<td><code>AAPL270115C00200000</code></td>
+<td>AAPL</td>
+<td>2027-01-15</td>
+<td>call</td>
+<td>200.000</td>
+</tr>
+<tr>
+<td><code>F270115C00012500</code></td>
+<td>F</td>
+<td>2027-01-15</td>
+<td>call</td>
+<td>12.500</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same symbol works in <code>ott quote</code>, <code>ott price</code>, <code>ott order</code> and the combo legs. In <code>ott positions</code> an option shows
+as <code>O:&lt;symbol&gt;</code> (a stock as <code>S:&lt;ticker&gt;</code>). Each contract is 100 shares.</p>
+<h2 id="chains-and-prices">Chains and prices<a class="anchor" href="#chains-and-prices" title="Permanent link">#</a></h2>
+<p><code>ott chain TICKER [--exp YYYY-MM-DD] [--rate R] [--at TIME]</code> prints the chain from the quote store: for each expiry and
+strike, the call and put bid and ask with the implied volatility and delta (Black-Scholes on the mid). Without
+<code>--exp</code>, every expiry in the store is shown.</p>
+<p><code>ott price OCC [--spot S] [--vol V] [--rate R] [--yield Q] [--at TIME]</code> prices one contract two ways: Black-Scholes,
+and a Leisen-Reimer binomial tree (American when the contract is). It prints the price and the Greeks: delta, gamma,
+theta a day, vega and rho a point. Spot and volatility come from the store (the volatility implied by the quote's
+mid) unless you give them. <code>--vol 0.25</code> means 25%.</p>
+<p>Use it to check a quote: a bid / ask far from the model price, or an IV far from its neighbours, is worth a second
+look before you trade. Chains and pricing are covered in more depth, with an example, on
+<a href="market-data.html">Market data</a>.</p>
+<p>To get real chains into the store, run the option chain feed (<code>ott feed run --options NVDA</code>; see
+<a href="feeds.html">Real time feeds</a>); <code>ott fetch chain NVDA</code> prints a chain from the free sources without storing it.</p>
+<h2 id="single-leg-orders">Single-leg orders<a class="anchor" href="#single-leg-orders" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>buy a call or put (buy to open)</td>
+<td><code>ott order buy SPY261218C00600000 2 --limit 5.90</code></td>
+</tr>
+<tr>
+<td>sell what you hold (sell to close)</td>
+<td><code>ott order sell SPY261218C00600000 2 --limit 7.50</code></td>
+</tr>
+<tr>
+<td>write an option (sell to open)</td>
+<td><code>ott order short SPY261218P00590000 1 --limit 12.40</code></td>
+</tr>
+<tr>
+<td>buy back a written option (buy to close)</td>
+<td><code>ott order cover SPY261218P00590000 1 --limit 6.00</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Options are the one asset with <strong>stop orders</strong> in the virtual account:</p>
+<ul>
+<li><code>--stop P</code>: a stop; when the option trades through P, it becomes a market order.</li>
+<li><code>--stop P --limit L</code>: a stop limit; when touched, it becomes a limit at L (it may not fill in a fast move).</li>
+</ul>
+<p>The preview shows each leg with its estimated price and the bid / ask behind it.</p>
+<h3 id="example-a-long-call-with-a-stop">Example: a long call with a stop<a class="anchor" href="#example-a-long-call-with-a-stop" title="Permanent link">#</a></h3>
+<p>A look at the chain and the contract's price, a limit buy of two calls, then a GTC sell stop at 5.00 to cap the loss.
+The stock falls the same day and the stop fills. Note the fill, <strong>4.30</strong>: a stop becomes a market order, and the
+option gapped through 5.00 between quotes, so the exit was worse than the stop price. A stop limit would have
+avoided the bad fill, at the risk of not filling at all.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/25-option-stop.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t15l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t15w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t15l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott chain SPY --exp 2026-12-11 --at 2026-12-07T10:00
+ott price SPY261211C00600000 --at 2026-12-07T10:00
+ott order buy SPY261211C00600000 2 --limit 8.10 --at 2026-12-07T10:00 --yes
+ott order sell SPY261211C00600000 2 --stop 5.00 --tif GTC --at 2026-12-07T10:01 --yes
+ott order list
+ott trades all</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t15w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott chain SPY --exp 2026-12-11 --at 2026-12-07T10:00
+ott price SPY261211C00600000 --at 2026-12-07T10:00
+ott order buy SPY261211C00600000 2 --limit 8.10 --at 2026-12-07T10:00 --yes
+ott order sell SPY261211C00600000 2 --stop 5.00 --tif GTC --at 2026-12-07T10:01 --yes
+ott order list
+ott trades all
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-07T10:00
+SPY  spot 600.00  as of 2026-12-07T10:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (4 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+      13.63     14.18   30.1%  +0.71 |    590.00 |      3.56      3.70   30.1%  -0.29
+       7.75      8.06   30.1%  +0.51 |    600.00 |      7.47      7.78   30.1%  -0.49
+       3.83      3.99   30.1%  +0.32 |    610.00 |     13.35     13.90   30.1%  -0.68
+$ ott price SPY261211C00600000 --at 2026-12-07T10:00
+SPY261211C00600000  american physical, x100, 2026-12-11 (4.25 days)
+  spot 600.0000 (the store at 2026-12-07T09:30:00 ET), vol 30.07% (implied by the quote&#x27;s mid), rate 0.0400, yield 0.0000
+  quote: bid 7.75  ask 8.06  (2026-12-07T09:30:00 ET)
+  Black-Scholes          price     7.9050  delta +0.5122  gamma 0.02048  theta/day -0.9461  vega/pt 0.2582  rho/pt +0.0349
+  binomial (American, LR) price     7.9050  delta +0.5122  gamma 0.02053  theta/day -1.0073  vega/pt 0.2582  rho/pt +0.0349
+$ ott order buy SPY261211C00600000 2 --limit 8.10 --at 2026-12-07T10:00 --yes
+preview (virtual) at 2026-12-07T10:00:00 ET
+  BTO 2 SPY261211C00600000  limit 8.10  DAY
+  leg BTO 2 SPY261211C00600000  est 8.10  (bid 7.75 / ask 8.06)
+  est price 8.10  fees 1.30  cash change -1621.30
+  buying power 100000.00 -&gt; 98378.70
+order #1 filled: filled 2 at 8.06
+$ ott order sell SPY261211C00600000 2 --stop 5.00 --tif GTC --at 2026-12-07T10:01 --yes
+preview (virtual) at 2026-12-07T10:01:00 ET
+  STC 2 SPY261211C00600000  stop 5.00  GTC
+  leg STC 2 SPY261211C00600000  est 5.00  (bid 7.75 / ask 8.06)
+  est price -5.00  fees 1.30  cash change 998.70
+  buying power 98386.70 -&gt; 99385.40
+order #2 filled: filled 2 at 4.30
+$ ott order list
+  #1    BTO        2 SPY261211C00600000     limit      DAY    filled          filled 2 avg 8.06
+  #2    STC        2 SPY261211C00600000     stop       GTC    filled          filled 2 avg 4.30
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-07T10:00  SPY261211C00600000     option        long           2       8.06       4.30    -$754.60      165
+1 closed (0 won, 1 lost), 0 open; net -$754.60, fees $2.60; win rate 0%, average win $0.00, average loss -$754.60, profit factor 0.00, worst drawdown $754.60</code></pre></div></div>
+<h2 id="combos-and-spreads">Combos and spreads<a class="anchor" href="#combos-and-spreads" title="Permanent link">#</a></h2>
+<p><code>ott order combo LEGS QTY [--limit NET] [--tif DAY|GTC]</code> enters a multi-leg order whose legs fill together, at once.</p>
+<ul>
+<li><strong>LEGS</strong> is <code>'INTENT:OCC*RATIO|INTENT:OCC*RATIO|...'</code>, 2 to 4 legs. INTENT is <code>BTO</code>, <code>STO</code>, <code>BTC</code> or <code>STC</code>; RATIO is 1
+  to 100 (<code>*1</code> may be left off). Quote LEGS in single quotes: <code>|</code> is a pipe to the shell.</li>
+<li><strong>QTY</strong> is the number of combos; each leg trades RATIO x QTY contracts.</li>
+<li><strong>NET</strong> is the limit for one combo: <strong>a debit is positive, a credit is negative</strong>. With no <code>--limit</code> it is a market
+  combo.</li>
+<li>The combo fills only when every leg can fill at its side (buys at the ask, sells at the bid) and the net is at the
+  limit or better.</li>
+<li>Combos with a short leg need a margin account (<code>ott account init --type margin</code> or <code>--type portfolio</code>).</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Spread</th>
+<th>LEGS (QTY 1)</th>
+<th>NET</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bull call (debit)</td>
+<td><code>'BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1'</code></td>
+<td>debit, e.g. <code>--limit 3.00</code></td>
+</tr>
+<tr>
+<td>bear put (debit)</td>
+<td><code>'BTO:SPY261218P00600000*1|STO:SPY261218P00590000*1'</code></td>
+<td>debit</td>
+</tr>
+<tr>
+<td>bull put (credit)</td>
+<td><code>'STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1'</code></td>
+<td>credit, e.g. <code>--limit -5.50</code></td>
+</tr>
+<tr>
+<td>bear call (credit)</td>
+<td><code>'STO:SPY261218C00600000*1|BTO:SPY261218C00610000*1'</code></td>
+<td>credit</td>
+</tr>
+<tr>
+<td>long straddle</td>
+<td><code>'BTO:SPY261218C00600000*1|BTO:SPY261218P00600000*1'</code></td>
+<td>debit</td>
+</tr>
+<tr>
+<td>iron condor</td>
+<td><code>'BTO:SPY261218P00580000*1|STO:SPY261218P00590000*1|STO:SPY261218C00610000*1|BTO:SPY261218C00620000*1'</code></td>
+<td>credit</td>
+</tr>
+<tr>
+<td>calendar</td>
+<td><code>'STO:SPY261211C00600000*1|BTO:SPY261218C00600000*1'</code></td>
+<td>debit</td>
+</tr>
+</tbody>
+</table></div>
+<p>To close a spread, enter the opposite combo (<code>STC</code> for each long leg, <code>BTC</code> for each short one).</p>
+<h3 id="example-a-call-debit-spread-and-a-put-credit-spread">Example: a call debit spread and a put credit spread<a class="anchor" href="#example-a-call-debit-spread-and-a-put-credit-spread" title="Permanent link">#</a></h3>
+<p>A margin account, the 2026-12-18 chain, then two vertical spreads. The call spread pays 2.73 (the 600 call's ask
+5.97 less the 610 call's bid 3.24), under the 3.00 limit. The put spread takes in a 5.57 credit (the 600 put's bid
+18.40 less the 590 put's ask 12.83), better than the -5.50 limit.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/26-vertical-spread.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t16l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t16w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t16l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --type margin
+ott chain SPY --exp 2026-12-18
+ott order combo &#x27;BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1&#x27; 2 --limit 3.00 --tag bull-call --yes
+ott order combo &#x27;STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1&#x27; 1 --limit -5.50 --tag put-credit --yes
+ott order list
+ott positions</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t16w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --type margin
+ott chain SPY --exp 2026-12-18
+ott order combo &#x27;BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1&#x27; 2 --limit 3.00 --tag bull-call --yes
+ott order combo &#x27;STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1&#x27; 1 --limit -5.50 --tag put-credit --yes
+ott order list
+ott positions
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott account init --type margin
+virtual margin account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott chain SPY --exp 2026-12-18
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-18  (9 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       9.45      9.84   30.0%  +0.47 |    590.00 |     12.33     12.83   30.0%  -0.53
+       5.74      5.97   30.0%  +0.33 |    600.00 |     18.40     19.15   30.0%  -0.67
+       3.24      3.37   30.0%  +0.21 |    610.00 |     25.69     26.74   30.0%  -0.79
+$ ott order combo &#x27;BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1&#x27; 2 --limit 3.00 --tag bull-call --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  COMBO 2 2-leg combo  limit 3.00  DAY
+  leg BTO 2 SPY261218C00600000  est 5.97  (bid 5.74 / ask 5.97)
+  leg STO 2 SPY261218C00610000  est 3.24  (bid 3.24 / ask 3.37)
+  est price 2.73  fees 2.60  cash change -548.60
+  buying power 100000.00 -&gt; 98790.40
+order #1 filled: filled 2 at 2.73
+$ ott order combo &#x27;STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1&#x27; 1 --limit -5.50 --tag put-credit --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  COMBO 1 2-leg combo  limit -5.50  DAY
+  leg STO 1 SPY261218P00600000  est 18.40  (bid 18.40 / ask 19.15)
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price -5.57  fees 1.30  cash change 555.70
+  buying power 98790.40 -&gt; 96468.60
+order #2 filled: filled 1 at -5.57
+$ ott order list
+  #1    COMBO      2 2-leg combo            limit      DAY    filled          filled 2 avg 2.73
+  #2    COMBO      1 2-leg combo            limit      DAY    filled          filled 1 avg -5.57
+$ ott positions
+virtual margin account, as of 2026-12-09T16:00:00 ET
+  cash 100007.10  buying power 96468.60  equity 99897.60
+  realized 0.00  unrealized -98.50  fees 3.90
+  instrument                      qty        basis         mark from            value   unrealized
+  O:SPY261218C00600000              2      1194.00        5.855 mid           1171.00       -23.00
+  O:SPY261218C00610000             -2      -648.00        3.305 mid           -661.00       -13.00
+  O:SPY261218P00590000              1      1283.00        12.58 mid           1258.00       -25.00
+  O:SPY261218P00600000             -1     -1840.00       18.775 mid          -1877.50       -37.50</code></pre></div></div>
+<h3 id="the-payoff-before-you-trade">The payoff before you trade<a class="anchor" href="#the-payoff-before-you-trade" title="Permanent link">#</a></h3>
+<p><code>--preview --json</code> adds what the order ticket window draws: the Greeks of the book before and after, and the payoff
+at the first expiry (max profit, max loss, break-evens and the curve). For the put credit spread above, in a margin
+account (an excerpt of the real answer):</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott order combo &#x27;STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1&#x27; 1 --limit -5.50 --preview --json
+{
+ &quot;schema&quot;: &quot;ott_preview/1&quot;,
+ &quot;kind&quot;: &quot;combo&quot;,
+ ...
+ &quot;requirement_after&quot;: 1000.0,
+ ...
+ &quot;payoff&quot;: {
+  &quot;max_profit&quot;: 556.9999999999998,
+  &quot;max_loss&quot;: -443.00000000000364,
+  &quot;unbounded_profit&quot;: false,
+  &quot;unbounded_loss&quot;: false,
+  &quot;breakevens&quot;: [
+   594.43
+  ],
+  ...</code></pre></div>
+<p>The spread is 10 points wide: the most it can lose is 10.00 - 5.57 = 4.43 a share (443.00), the most it can make is
+the credit, and it breaks even at 600 - 5.57 = 594.43. The margin requirement is the width, 1,000.</p>
+<p><code>ott util payoff --legs "buy call 600 5.97, sell call 610 3.24"</code> draws the same kind of payoff with no account at
+all (<a href="utilities.html">Utilities</a>).</p>
+<h2 id="covered-calls-and-cash-secured-puts">Covered calls and cash-secured puts<a class="anchor" href="#covered-calls-and-cash-secured-puts" title="Permanent link">#</a></h2>
+<p>A <strong>cash account</strong> allows two kinds of written options:</p>
+<ul>
+<li>a <strong>covered call</strong>: a short call against 100 shares you hold for each contract;</li>
+<li>a <strong>cash-secured put</strong>: a short put with the strike x 100 held in cash.</li>
+</ul>
+<p>A naked short call is refused in a cash account, and so is a combo with a short leg:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott order short SPY261218C00610000 1 --preview
+preview (virtual) at 2026-12-09T16:00:00 ET
+  STO 1 SPY261218C00610000  market  DAY
+  leg STO 1 SPY261218C00610000  est 3.24  (bid 3.24 / ask 3.37)
+  would be rejected: naked short call not allowed in a cash account
+ott: order not entered: naked short call not allowed in a cash account</code></pre></div>
+<h3 id="example-a-covered-call-and-a-cash-secured-put">Example: a covered call and a cash-secured put<a class="anchor" href="#example-a-covered-call-and-a-cash-secured-put" title="Permanent link">#</a></h3>
+<p>100 shares, a call written against them, and a put secured by cash. The call takes in 323.35 after the fee and uses
+no buying power. The put takes in 1,232.35, but 59,000 (590 x 100) of cash is held to secure it, so buying power drops
+from 91,646.03 to 33,878.38.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/27-covered-call.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t17l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t17w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t17l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --cash 150000
+ott order buy SPY 100 --yes
+ott order short SPY261218C00610000 1 --yes
+ott order short SPY261218P00590000 1 --yes
+ott positions</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t17w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+ott data import --csv spy.csv
+ott account init --cash 150000
+ott order buy SPY 100 --yes
+ott order short SPY261218C00610000 1 --yes
+ott order short SPY261218P00590000 1 --yes
+ott positions
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott account init --cash 150000
+virtual cash account: starting cash 150000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott order buy SPY 100 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 100 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -58677.32
+  buying power 150000.00 -&gt; 91322.68
+order #1 filled: filled 100 at 586.7732
+$ ott order short SPY261218C00610000 1 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  STO 1 SPY261218C00610000  market  DAY
+  leg STO 1 SPY261218C00610000  est 3.24  (bid 3.24 / ask 3.37)
+  est price -3.24  fees 0.65  cash change 323.35
+  buying power 91322.68 -&gt; 91646.03
+order #2 filled: filled 1 at 3.24
+$ ott order short SPY261218P00590000 1 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  STO 1 SPY261218P00590000  market  DAY
+  leg STO 1 SPY261218P00590000  est 12.33  (bid 12.33 / ask 12.83)
+  est price -12.33  fees 0.65  cash change 1232.35
+  buying power 91646.03 -&gt; 33878.38
+order #3 filled: filled 1 at 12.33
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 92878.38  buying power 33878.38  equity 149937.88
+  realized 0.00  unrealized -60.82  fees 1.30
+  instrument                      qty        basis         mark from            value   unrealized
+  O:SPY261218C00610000             -1      -324.00        3.305 mid           -330.50        -6.50
+  O:SPY261218P00590000             -1     -1233.00        12.58 mid          -1258.00       -25.00
+  S:SPY                           100     58677.32       586.48 last         58648.00       -29.32</code></pre></div></div>
+<h2 id="expiry">Expiry<a class="anchor" href="#expiry" title="Permanent link">#</a></h2>
+<p>The replay settles options at their expiry cutoff. A contract in the money by $0.01 or more is exercised (long) or
+assigned (short): 100 shares per contract at the strike for a stock or ETF option, cash for an index option. One
+out of the money expires worthless. The journal shows <code>exercise</code>, <code>assignment</code>, <code>cash_settlement</code> or
+<code>expired_worthless</code>. An order for an expired contract is refused.</p>
+<h2 id="margin-for-options">Margin for options<a class="anchor" href="#margin-for-options" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Long options</th>
+<th>Covered call / cash-secured put</th>
+<th>Naked short option</th>
+<th>Spreads and combos with short legs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cash</td>
+<td>paid in full</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>margin (Reg T)</td>
+<td>paid in full</td>
+<td>yes</td>
+<td>Reg T's naked option requirement</td>
+<td>the spread's max loss (a vertical: its width)</td>
+</tr>
+<tr>
+<td>portfolio</td>
+<td>paid in full</td>
+<td>yes</td>
+<td>the worst loss over the stress moves</td>
+<td>the worst loss over the stress moves</td>
+</tr>
+</tbody>
+</table></div>
+<p>The figures, previewed in a fresh $100,000 account at the same synthetic prices (buying power used):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Cash</th>
+<th>Reg T margin</th>
+<th>Portfolio margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>short 1 SPY 590 put</td>
+<td>57,767.65 (cash-secured)</td>
+<td>13,013.25</td>
+<td>7,858.81</td>
+</tr>
+<tr>
+<td>short 1 SPY 610 call, no stock</td>
+<td>refused</td>
+<td>9,715.25</td>
+<td>6,198.85</td>
+</tr>
+<tr>
+<td>600/590 put credit spread</td>
+<td>refused</td>
+<td>2,321.80</td>
+<td>1,701.22</td>
+</tr>
+</tbody>
+</table></div>
+<p>Portfolio margin values each underlying's shares and options together across moves of -15% to +15% (a broad index:
+-8% to +6%), so a hedge lowers the requirement: a protective put can raise buying power. There is a worked example on
+<a href="virtual-trading.html">Virtual trading</a> and the method is described there.</p>
+<h2 id="the-options-plan-ott-options">The options plan: <code>ott options</code><a class="anchor" href="#the-options-plan-ott-options" title="Permanent link">#</a></h2>
+<p><code>ott options SYMBOL</code> is OOA's options plan for one stock. It reads the option chain, the bars and the short interest
+from the data sources (it needs the network) and prints:</p>
+<ul>
+<li><strong>the flow read</strong>: 30 day call / put volume, the ratio, the put share, near-the-money volume, the busiest strikes and
+  a tag (heavy calls, heavy puts, balanced or thin), and the same for the near expiry (7 days)</li>
+<li><strong>who is buying</strong>: each contract's volume at the ask, at the bid or between</li>
+<li><strong>the history and today's session</strong>: 5 to 60 day changes, the 20 day range, RSI, the 50 and 200 day averages, the
+  streak; today against the open, VWAP and the prior close; the short interest and days to cover</li>
+<li><strong>the lean</strong>: every signal's vote added up; 2 or more is bull, -2 or less bear</li>
+<li><strong>defined risk ideas</strong> on the first expiry 7 to 45 days out: long call, bull call spread, bull put credit spread,
+  long put, bear put spread, bear call credit spread, iron condor and long straddle, each priced at the bid / ask with
+  its net, max loss, max gain, break-evens, each leg's IV, delta, open interest and volume, a liquidity note and
+  whether it agrees with the lean</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--days N</code></td>
+<td>how far out the chain and the ideas reach (45 days unless set); the flow read stays 30 days</td>
+</tr>
+<tr>
+<td><code>--chain</code></td>
+<td>also print the near-the-money chain</td>
+</tr>
+<tr>
+<td><code>--expiries N</code>, <code>--strikes N</code></td>
+<td>how many expiries, and strikes each side, <code>--chain</code> shows</td>
+</tr>
+<tr>
+<td><code>--source NAME</code></td>
+<td>the data source to use</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>the answer as JSON (the option chain and vol surface windows read it)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott options NVDA
+ott options NVDA --chain --expiries 3 --strikes 5
+ott options AAPL --days 10 --json</code></pre></div>
+<p>Nothing is ordered. To trade an idea, enter its legs as a combo (above) or open it in the order ticket. Not financial
+advice: the plan is a reading of the data, and you decide.</p>
+<h2 id="the-windows">The windows<a class="anchor" href="#the-windows" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Option chain</strong> (<code>ott_chain</code>): calls and puts by strike for an expiry, with bid, ask, IV, delta, volume and open
+  interest, the flow read and the lean. Double click a call or put to build a position; <strong>Ticket</strong> hands its legs to
+  the order ticket.</li>
+<li><strong>Vol surface</strong> (<code>ott_vol</code>): the implied volatility by strike and expiry as a heat map, the smiles, the term
+  structure, the at-the-money IV and its implied move, and the skew. Use it to see whether options are cheap or dear
+  before you pick a strategy.</li>
+<li><strong>Order ticket</strong> (<code>ott_ticket --legs='BTO:OCC*1|STO:OCC*1'</code>): a single option or a 2 to 4 leg combo, with the payoff
+  and the Greeks before and after.</li>
+</ul>
+<p>See <a href="windows.html">The windows</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>The combo limit's sign.</strong> A debit is positive and a credit negative. On a credit spread, <code>--limit 5.50</code> means
+  "pay up to 5.50", which protects nothing: it fills at whatever net the market gives. Write <code>--limit -5.50</code> to take
+  in at least 5.50.</li>
+<li><strong>"multi-leg orders with short legs need a margin account"</strong>: <code>ott account init --type margin</code> (with <code>--reset</code> once
+  the account has orders).</li>
+<li><strong>A stop is not a guaranteed price.</strong> It becomes a market order, and options can gap between quotes.</li>
+<li><strong>Wide markets.</strong> A contract with a wide bid / ask or little open interest costs you the spread twice. The options
+  plan's liquidity note flags them.</li>
+<li><strong>Expiry in the replay.</strong> An option you hold through its expiry is settled by the replay; an in-the-money short
+  call or put becomes a stock position.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>Paper trading options at Alpaca, Schwab and Webull: <a href="brokers.html">Brokers</a>.</li>
+<li>Stocks and coins in play, and the swing plans: <a href="scans-and-plans.html">Scans and plans</a>.</li>
+<li>The option and payoff calculators: <a href="utilities.html">Utilities</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="virtual-trading.html"><small>Previous</small>Virtual trading</a><a class="next" href="brokers.html"><small>Next</small>Brokers</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#option-symbols-occ">Option symbols (OCC)</a></li><li><a href="#chains-and-prices">Chains and prices</a></li><li><a href="#single-leg-orders">Single-leg orders</a><ul><li><a href="#example-a-long-call-with-a-stop">Example: a long call with a stop</a></li></ul></li><li><a href="#combos-and-spreads">Combos and spreads</a><ul><li><a href="#example-a-call-debit-spread-and-a-put-credit-spread">Example: a call debit spread and a put credit spread</a></li><li><a href="#the-payoff-before-you-trade">The payoff before you trade</a></li></ul></li><li><a href="#covered-calls-and-cash-secured-puts">Covered calls and cash-secured puts</a><ul><li><a href="#example-a-covered-call-and-a-cash-secured-put">Example: a covered call and a cash-secured put</a></li></ul></li><li><a href="#expiry">Expiry</a></li><li><a href="#margin-for-options">Margin for options</a></li><li><a href="#the-options-plan-ott-options">The options plan: ott options</a></li><li><a href="#the-windows">The windows</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

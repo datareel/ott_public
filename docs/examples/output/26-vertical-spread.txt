@@ -1,0 +1,43 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott account init --type margin
+virtual margin account: starting cash 100000.00, fees 0.65 a contract, 0.00 a share, borrow 3.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott chain SPY --exp 2026-12-18
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-18  (9 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       9.45      9.84   30.0%  +0.47 |    590.00 |     12.33     12.83   30.0%  -0.53
+       5.74      5.97   30.0%  +0.33 |    600.00 |     18.40     19.15   30.0%  -0.67
+       3.24      3.37   30.0%  +0.21 |    610.00 |     25.69     26.74   30.0%  -0.79
+$ ott order combo 'BTO:SPY261218C00600000*1|STO:SPY261218C00610000*1' 2 --limit 3.00 --tag bull-call --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  COMBO 2 2-leg combo  limit 3.00  DAY
+  leg BTO 2 SPY261218C00600000  est 5.97  (bid 5.74 / ask 5.97)
+  leg STO 2 SPY261218C00610000  est 3.24  (bid 3.24 / ask 3.37)
+  est price 2.73  fees 2.60  cash change -548.60
+  buying power 100000.00 -> 98790.40
+order #1 filled: filled 2 at 2.73
+$ ott order combo 'STO:SPY261218P00600000*1|BTO:SPY261218P00590000*1' 1 --limit -5.50 --tag put-credit --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  COMBO 1 2-leg combo  limit -5.50  DAY
+  leg STO 1 SPY261218P00600000  est 18.40  (bid 18.40 / ask 19.15)
+  leg BTO 1 SPY261218P00590000  est 12.83  (bid 12.33 / ask 12.83)
+  est price -5.57  fees 1.30  cash change 555.70
+  buying power 98790.40 -> 96468.60
+order #2 filled: filled 1 at -5.57
+$ ott order list
+  #1    COMBO      2 2-leg combo            limit      DAY    filled          filled 2 avg 2.73
+  #2    COMBO      1 2-leg combo            limit      DAY    filled          filled 1 avg -5.57
+$ ott positions
+virtual margin account, as of 2026-12-09T16:00:00 ET
+  cash 100007.10  buying power 96468.60  equity 99897.60
+  realized 0.00  unrealized -98.50  fees 3.90
+  instrument                      qty        basis         mark from            value   unrealized
+  O:SPY261218C00600000              2      1194.00        5.855 mid           1171.00       -23.00
+  O:SPY261218C00610000             -2      -648.00        3.305 mid           -661.00       -13.00
+  O:SPY261218P00590000              1      1283.00        12.58 mid           1258.00       -25.00
+  O:SPY261218P00600000             -1     -1840.00       18.775 mid          -1877.50       -37.50

@@ -1,0 +1,48 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott order buy SPY 20 --limit 575 --tif GTC --tag dip --at 2026-12-07T16:30 --yes
+preview (virtual) at 2026-12-07T16:30:00 ET
+  BTO 20 SPY  limit 575.00  GTC
+  est price 575.00  fees 0.00  cash change -11500.00
+  buying power 100000.00 -> 88500.00
+order #1 filled: filled 20 at 573.5766
+$ ott order sell SPY 20 --limit 600 --tif GTC --tag dip --at 2026-12-08T16:30 --yes
+preview (virtual) at 2026-12-08T16:30:00 ET
+  STC 20 SPY  limit 600.00  GTC
+  est price -600.00  fees 0.00  cash change 12000.00
+  buying power 88528.468 -> 100528.468
+order #2 filled: filled 20 at 603.2483
+$ ott order buy SPY 10 --tag breakout --at 2026-12-09T11:45 --yes
+preview (virtual) at 2026-12-09T11:45:00 ET
+  BTO 10 SPY  market  DAY
+  est price 603.7217  fees 0.00  cash change -6037.217
+  buying power 100593.434 -> 94556.217
+order #3 filled: filled 10 at 603.7217
+$ ott order sell SPY 10 --tag breakout --at 2026-12-09T15:55 --yes
+preview (virtual) at 2026-12-09T15:55:00 ET
+  STC 10 SPY  market  DAY
+  est price -589.745  fees 0.00  cash change 5897.45
+  buying power 94556.217 -> 100453.667
+order #4 filled: filled 10 at 589.745
+$ ott journal note "bought the breakout late, after the move" --kind loss_review --symbol SPY --at 2026-12-09T16:05
+noted (loss_review) at 2026-12-09T16:05:00
+$ ott journal 2026-12-09
+2026-12-09T11:07:00  fill order_id=2 symbol=SPY stock=true intent=STC qty=20 price=603.2483 fee=0 cash=12064.966 realized=593.434 bid=0 ask=0 last=603.55 multiplier=1 filled=20 remaining=0 state=filled position=0
+2026-12-09T11:45:00  order order_id=3 symbol=SPY stock=true intent=BTO side=buy type=market limit=null qty=10 tif=DAY tag=breakout state=new
+2026-12-09T11:45:00  accepted order_id=3 reserved=6037.217
+2026-12-09T11:45:00  fill order_id=3 symbol=SPY stock=true intent=BTO qty=10 price=603.7217 fee=0 cash=-6037.217 realized=0 bid=0 ask=0 last=603.42 multiplier=1 filled=10 remaining=0 state=filled position=10
+2026-12-09T15:55:00  order order_id=4 symbol=SPY stock=true intent=STC side=sell type=market limit=null qty=10 tif=DAY tag=breakout state=new
+2026-12-09T15:55:00  accepted order_id=4 reserved=0
+2026-12-09T15:55:00  fill order_id=4 symbol=SPY stock=true intent=STC qty=10 price=589.745 fee=0 cash=5897.45 realized=-139.767 bid=0 ask=0 last=590.04 multiplier=1 filled=10 remaining=0 state=filled position=0
+2026-12-09T16:05:00  note kind=loss_review symbol=SPY text=bought the breakout late, after the move
+$ ott trades all
+opened            symbol                 kind          dir         size      entry       exit         net  minutes
+2026-12-08T09:30  SPY                    stock         long          20     573.58     603.25     $593.43     1537
+2026-12-09T11:45  SPY                    stock         long          10     603.72     589.75    -$139.77      250
+2 closed (1 won, 1 lost), 0 open; net $453.67, fees $0.00; win rate 50%, average win $593.43, average loss -$139.77, profit factor 4.25, worst drawdown $139.77
+$ ott trades export all --csv trips.csv
+wrote 2 round trips to trips.csv
+$ ott journal export all --csv journal.csv
+wrote 13 journal entries to journal.csv

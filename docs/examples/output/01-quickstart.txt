@@ -1,0 +1,26 @@
+$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to syn.csv
+$ ott data import --csv syn.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott quote SPY
+2026-12-09T16:00:00  SPY  last 586.48
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-09T16:00
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (2 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       3.62      3.77   30.0%  +0.40 |    590.00 |      6.94      7.22   30.0%  -0.60
+       1.04      1.09   30.0%  +0.16 |    600.00 |     14.16     14.74   30.0%  -0.84
+       0.20      0.22   30.0%  +0.04 |    610.00 |     23.12     24.06   29.9%  -0.96
+$ ott order buy SPY 10 --yes
+preview (virtual) at 2026-12-09T16:00:00 ET
+  BTO 10 SPY  market  DAY
+  est price 586.7732  fees 0.00  cash change -5867.732
+  buying power 100000.00 -> 94132.268
+order #1 filled: filled 10 at 586.7732
+$ ott positions
+virtual cash account, as of 2026-12-09T16:00:00 ET
+  cash 94132.268  buying power 94132.268  equity 99997.068
+  realized 0.00  unrealized -2.932  fees 0.00
+  instrument                      qty        basis         mark from            value   unrealized
+  S:SPY                            10     5867.732       586.48 last          5864.80       -2.932

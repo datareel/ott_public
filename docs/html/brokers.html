@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brokers - OTT docs</title>
+<meta name="description" content="Connect OTT to Alpaca, Webull, Schwab and Coinbase - paper trading first at Alpaca, every order previewed and checked by the risk gate, and live trading off until you turn it on.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html" class="on" aria-current="page">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Trading</span><span>/</span><span aria-current="page">Brokers</span></nav><h1 class="docs-h1">Brokers</h1><p class="docs-lede">Connect OTT to Alpaca, Webull, Schwab and Coinbase - paper trading first at Alpaca, every order previewed and checked by the risk gate, and live trading off until you turn it on.</p><p><code>ott broker</code> talks to your broker accounts: Alpaca, Webull, Schwab and Coinbase, one adapter for each. It reads the
+account, positions and orders, and it can send orders. Paper accounts come first. Live trading is built and tested,
+and it is <strong>off</strong>. OTT is a <strong>manual trading platform</strong>: every trade is made by a person who makes the decision
+(<a href="#a-manual-trading-platform">A manual trading platform</a>).</p>
+<p>Everything that could send an order sits behind three locks:</p>
+<ol>
+<li><strong>a switch</strong> for each broker, mode (paper or live) and asset; every switch starts off;</li>
+<li><strong>the risk gate</strong>: limits on order size, loss per trade, loss per day and more, checked before every order;</li>
+<li><strong><code>--yes</code></strong> on the command: without it, an order is only a preview.</li>
+</ol>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT is for data analysis, not financial advice. Practice in the virtual account
+(<a href="virtual-trading.html">Virtual trading</a>) and then on a paper account before you think about real money.</p>
+</aside>
+<p>The commands on this page reach a broker over the network, so they are shown as plain commands, not as runnable
+examples, and no output is shown for them.</p>
+<h2 id="the-brokers">The brokers<a class="anchor" href="#the-brokers" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Broker</th>
+<th>Assets in OTT</th>
+<th>Paper account</th>
+<th>Keys (<code>ott keys set ...</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alpaca</td>
+<td>stock, short, option (single and multi-leg)</td>
+<td>yes</td>
+<td><code>alpaca_paper</code>, <code>alpaca_live</code>: the key id as the username, the secret as the password</td>
+</tr>
+<tr>
+<td>Webull</td>
+<td>stock, short, option</td>
+<td>yes (Webull's sandbox)</td>
+<td><code>webull_paper</code>, <code>webull_live</code>: the app key (username), the app secret (password), a 2FA token (notes, when set)</td>
+</tr>
+<tr>
+<td>Schwab</td>
+<td>stock, short, option (single and multi-leg)</td>
+<td>no</td>
+<td><code>schwab</code>: the app key (username), the app secret (password), the refresh token (notes)</td>
+</tr>
+<tr>
+<td>Coinbase</td>
+<td>crypto spot, crypto futures (CFM)</td>
+<td>no</td>
+<td><code>coinbase_trade</code>: the CDP key name (username), its PEM EC private key (password)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keys live in OTT's encrypted keys database and nowhere else (<a href="keys.html">API keys</a>). A key is read when a request is
+signed and wiped after it; OTT never writes a key to a file, an argument, the environment or a log.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys init
+ott keys set alpaca_paper
+ott keys check alpaca_paper</code></pre></div>
+<p><code>ott keys set</code> asks for each field with no echo. Paste the key id and the secret when it asks; never put a key on the
+command line.</p>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> If OTT reads its keys from a shared drsecrets copy (<a href="keys.html">API keys</a>), those are another program's
+accounts: OTT reads them (account, positions, orders) but refuses every order, cancel and change on them. To trade,
+store OTT's own keys with <code>ott keys set</code>.</p>
+</aside>
+<h2 id="paper-trading-at-alpaca">Paper trading at Alpaca<a class="anchor" href="#paper-trading-at-alpaca" title="Permanent link">#</a></h2>
+<p><strong>Alpaca paper is the paper broker to use with OTT.</strong> It supports stocks, shorts and options (single and
+multi-leg), and it is the first account the order ticket lists after the virtual account (<code>alpaca:paper</code>).</p>
+<p>Webull has a paper sandbox too, and OTT supports it for a Webull account of your own (<code>webull_paper</code>). If your Webull
+paper account is already used by another tool, keep it out of OTT and use Alpaca paper, so two programs never trade
+the same paper account.</p>
+<ol>
+<li>Open an Alpaca account and make a <strong>paper</strong> API key in Alpaca's dashboard.</li>
+<li>Store it: <code>ott keys set alpaca_paper</code>.</li>
+<li>Read the account and positions, to check the key works.</li>
+<li>Turn on the paper switch for stocks.</li>
+<li>Preview an order: the request OTT would send and the risk gate's answer. Nothing is sent.</li>
+<li>When the preview is what you want, run the same command with <code>--yes</code> in place of <code>--preview</code> to send it to the
+   paper account.</li>
+</ol>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys set alpaca_paper
+ott broker account alpaca
+ott broker positions alpaca
+ott broker enable alpaca --mode paper --asset stock
+ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop 11.40 --preview
+ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop 11.40 --yes</code></pre></div>
+<p><code>--mode</code> is <code>paper</code> by default for a broker that has a paper account (Alpaca, Webull), else <code>live</code>.</p>
+<h2 id="the-commands">The commands<a class="anchor" href="#the-commands" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott broker list [--json]</code></td>
+<td>the brokers, their assets, the keys they read, and every switch</td>
+</tr>
+<tr>
+<td><code>ott broker account BROKER [--mode paper|live] [--json]</code></td>
+<td>cash, equity, buying power, today's change, day trades</td>
+</tr>
+<tr>
+<td><code>ott broker positions BROKER [--mode ...] [--json]</code></td>
+<td>the positions (a short is a negative quantity)</td>
+</tr>
+<tr>
+<td><code>ott broker orders BROKER [--all] [--mode ...] [--json]</code></td>
+<td>the open orders; <code>--all</code>: recent orders of every status</td>
+</tr>
+<tr>
+<td><code>ott broker order BROKER ... --preview</code> / <code>--yes</code></td>
+<td>an order (below)</td>
+</tr>
+<tr>
+<td><code>ott broker cancel BROKER ID --yes</code></td>
+<td>cancel a working order</td>
+</tr>
+<tr>
+<td><code>ott broker replace BROKER ID [--qty N] [--limit P] [--stop P] --yes</code></td>
+<td>change a working order</td>
+</tr>
+<tr>
+<td><code>ott broker enable|disable BROKER --mode paper|live --asset A [--confirm "LIVE BROKER ASSET"]</code></td>
+<td>turn a switch on or off</td>
+</tr>
+<tr>
+<td><code>ott broker risk [--mode paper|live] [--json]</code></td>
+<td>the risk limits</td>
+</tr>
+<tr>
+<td><code>ott broker risk set KEY=VALUE ... --mode paper|live</code></td>
+<td>change risk limits</td>
+</tr>
+<tr>
+<td><code>ott broker log [DAY] [--json]</code></td>
+<td>every write sent or refused (no key, no account number)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cancel and replace need the broker's switch for that mode to be on. Exit codes: 0 done, 1 a broker or network error,
+2 a bad command, 3 refused (a switch, the risk gate, or a key OTT may only read).</p>
+<h3 id="an-order">An order<a class="anchor" href="#an-order" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker order BROKER --symbol S --side buy|sell --qty N
+    [--type market|limit|stop|stop_limit] [--limit P] [--stop P]
+    [--asset stock|option|crypto_spot|crypto_future] [--intent open|close]
+    [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended]
+    [--legs SYM:buy:open,SYM:sell:open] [--leverage X]
+    [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P | --trail-price P]
+    [--preview | --yes] [--json]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--risk-stop P</code></td>
+<td>your planned stop: where you are wrong. The gate needs it to know the trade's loss before it is sent</td>
+</tr>
+<tr>
+<td><code>--intent open|close</code></td>
+<td>opening a position or closing one; a close that lowers a held position passes the gate's limits (it lowers risk)</td>
+</tr>
+<tr>
+<td><code>--price P</code></td>
+<td>the quote the gate uses for an exit order that has no limit price</td>
+</tr>
+<tr>
+<td><code>--extended</code></td>
+<td>allow pre-market and after-hours trading where the broker allows it</td>
+</tr>
+<tr>
+<td><code>--legs</code></td>
+<td>a multi-leg option order in place of <code>--symbol</code>: each leg <code>OCC:buy|sell[:open|close[:ratio]]</code>, comma separated; <code>--side</code> is the combo's side (buy for a debit, sell for a credit)</td>
+</tr>
+<tr>
+<td><code>--preview</code></td>
+<td>show the request and the gate's answer; send nothing</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>send it, when the switch and the gate pass</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bracket-oco-and-trailing-stop-orders">Bracket, OCO and trailing stop orders<a class="anchor" href="#bracket-oco-and-trailing-stop-orders" title="Permanent link">#</a></h3>
+<p>These are broker orders; the virtual account does not have them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Flags</th>
+<th>What the broker gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bracket</td>
+<td><code>--class bracket --take-profit P --stop-loss P</code> with a limit (or market) entry</td>
+<td>the entry, then, once it fills, a take profit limit and a stop loss that cancel each other</td>
+</tr>
+<tr>
+<td>OCO</td>
+<td><code>--class oco --take-profit P --stop-loss P</code> (an exit for a position you hold)</td>
+<td>a take profit limit and a stop loss; one filling cancels the other</td>
+</tr>
+<tr>
+<td>trailing stop</td>
+<td><code>--trail-percent P</code> or <code>--trail-price P</code> (or <code>--type trailing_stop</code>)</td>
+<td>a stop that follows the price by that percent or amount</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a long position the take profit sits above the stop loss (a bracket that buys, an OCO that sells); for a short,
+below it. A bracket's limit sits between them. A bracket's stop loss is its planned stop for the risk gate unless
+<code>--risk-stop</code> names another. An OCO or a trailing stop is an exit: the gate treats it as closing unless you give
+<code>--intent open</code> (an OCO cannot open).</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --class bracket --take-profit 12.60 --stop-loss 11.40 --preview
+ott broker order alpaca --symbol F --side sell --qty 10 --class oco --take-profit 12.60 --stop-loss 11.40 --price 11.80 --preview
+ott broker order alpaca --symbol F --side sell --qty 10 --trail-percent 2 --price 11.80 --preview</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Broker</th>
+<th>Bracket</th>
+<th>OCO</th>
+<th>Trailing stop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alpaca</td>
+<td>stock (day or gtc, no extended hours)</td>
+<td>stock</td>
+<td>stock</td>
+</tr>
+<tr>
+<td>Schwab</td>
+<td>stock, option</td>
+<td>stock, option</td>
+<td>stock, option (from the mark)</td>
+</tr>
+<tr>
+<td>Webull</td>
+<td>stock</td>
+<td>stock</td>
+<td>stock, day only</td>
+</tr>
+<tr>
+<td>Coinbase</td>
+<td>spot and futures, with a limit entry</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="options-at-a-broker">Options at a broker<a class="anchor" href="#options-at-a-broker" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker order alpaca --asset option --symbol SPY261218C00600000 --side buy --intent open --qty 1 --limit 5.90 --risk-stop 3.00 --preview
+ott broker order alpaca --asset option --side buy --qty 1 --limit 2.80 --legs SPY261218C00600000:buy:open,SPY261218C00610000:sell:open --risk-stop 1.40 --preview</code></pre></div>
+<p>At Webull, a multi-leg order (2 to 4 legs of one underlying, one contract each) is sent as the strategy Webull names
+for those legs: vertical, straddle, strangle, calendar, diagonal, butterfly, condor, iron butterfly or iron condor;
+other leg sets are refused. <code>--side</code> is the combo's side (buy for a debit, sell for a credit). Webull options are day
+or gtc, regular session only, with no bracket, OCO or trailing stop.</p>
+<h3 id="crypto-at-coinbase">Crypto at Coinbase<a class="anchor" href="#crypto-at-coinbase" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker order coinbase --asset crypto_spot --symbol BTC-USD --side buy --qty 0.01 --limit 88000 --risk-stop 85000 --preview</code></pre></div>
+<p>Coinbase has no paper account, so every Coinbase order is live and needs the live switch (below).</p>
+<h2 id="the-risk-gate">The risk gate<a class="anchor" href="#the-risk-gate" title="Permanent link">#</a></h2>
+<p>Every order passes the gate before it is sent, and <code>--preview</code> shows the gate's answer. The limits are kept per mode
+in <code>&lt;data&gt;/trading/risk.json</code>; 0 turns a limit off.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Paper default</th>
+<th>Live default</th>
+<th>Refuses an order when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>require_stop</code></td>
+<td>true</td>
+<td>true</td>
+<td>no <code>--risk-stop</code> is given: every order's loss is known first</td>
+</tr>
+<tr>
+<td><code>max_order_value</code></td>
+<td>25,000</td>
+<td>1,000</td>
+<td>qty x price (x 100 for options) is above it</td>
+</tr>
+<tr>
+<td><code>max_loss_trade</code></td>
+<td>500</td>
+<td>50</td>
+<td>qty x (price - risk stop) is above it</td>
+</tr>
+<tr>
+<td><code>max_loss_day</code></td>
+<td>1,500</td>
+<td>150</td>
+<td>today's loss (the account's change today, where the broker reports it) has reached it: no new trades today</td>
+</tr>
+<tr>
+<td><code>max_open_positions</code></td>
+<td>20</td>
+<td>3</td>
+<td>that many positions are open and the order opens another symbol</td>
+</tr>
+<tr>
+<td><code>max_position_pct</code></td>
+<td>25</td>
+<td>10</td>
+<td>the order is above that % of the account's equity</td>
+</tr>
+<tr>
+<td><code>max_contracts</code></td>
+<td>20</td>
+<td>2</td>
+<td>an option or futures order is above that many contracts</td>
+</tr>
+<tr>
+<td><code>max_orders_minute</code></td>
+<td>30</td>
+<td>5</td>
+<td>that many orders went to this broker and mode in the last 60 seconds (closes too: a runaway script stops either way)</td>
+</tr>
+<tr>
+<td><code>max_orders_day</code></td>
+<td>200</td>
+<td>20</td>
+<td>that many opening orders went to this broker and mode today</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gate also refuses a stop on the wrong side of the price and an order above the buying power. A closing order
+(<code>--intent close</code>) passes the limits, because it lowers the risk, but never a switch that is off, nor
+<code>max_orders_minute</code>. The gate checks the claim first: a close must be the other side of a position the account
+holds (a sell against a long, a buy against a short; every leg of a combo) and no bigger than that position less the
+orders already open on the same side. Anything else (no position, a buy that adds to a long, a size that would flip the
+position) is held to every limit as an opening order, and counts toward <code>max_orders_day</code>. The order counts come from the broker log: an order or a replace that was sent counts even when the
+broker's answer was an error (it may have arrived), a refused one never does. One order is sent at a time per data folder,
+so scripts running side by side cannot all pass the count. An order is not sent when the log cannot be written or read.
+A replace counts toward <code>max_orders_minute</code> too, and a new size at a known price must stay within <code>max_order_value</code>.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker risk --mode paper
+ott broker risk set max_loss_trade=200 max_order_value=5000 --mode paper</code></pre></div>
+<h2 id="the-kill-switch">The kill switch<a class="anchor" href="#the-kill-switch" title="Permanent link">#</a></h2>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker halt                      # every switch of every broker off, paper and live
+ott broker halt alpaca --mode live   # one broker, one mode</code></pre></div>
+<p><code>ott broker halt</code> turns the switches off at once, with no confirmation: stopping is always allowed. It sends nothing
+to the broker, so orders already there stay: list them with <code>ott broker orders BROKER</code> and cancel them with <code>ott
+broker cancel BROKER ID --yes</code>, or in the broker's own app. The Brokers window's <strong>HALT</strong> button does the same.</p>
+<h2 id="key-permissions-and-privacy">Key permissions and privacy<a class="anchor" href="#key-permissions-and-privacy" title="Permanent link">#</a></h2>
+<aside class="callout note" role="note">
+<p><strong>Important:</strong> Make every broker key a <strong>trade-only key, with withdrawals and transfers turned off</strong> wherever the
+broker lets you choose. For crypto (Coinbase) this matters most: give the API key view and trade, never transfer.</p>
+</aside>
+<p>Alpaca's trading keys cannot move money out of the account; Schwab and Webull keys come from their developer apps
+with the access those grant. Keys live only in OTT's encrypted key store (<a href="keys.html">Keys</a>). OTT has <strong>no
+telemetry</strong>: no crash reports, no usage data, nothing sent anywhere except the data sources and brokers you use, and
+its logs hold no key, no account number and no balance.</p>
+<p>Size your trades so the gate rarely has to stop you: <code>ott util position_size</code> works out the shares for a given
+account, risk and stop (<a href="utilities.html">Utilities</a>).</p>
+<h2 id="a-manual-trading-platform">A manual trading platform<a class="anchor" href="#a-manual-trading-platform" title="Permanent link">#</a></h2>
+<p>OTT is a manual trading platform: <strong>every trade is made by a person who makes the decision.</strong> As shipped, OTT does
+not decide or place a trade by itself. An AI agent may help install and configure OTT, including the live key in the
+encrypted key store, but it does not decide, place, change or cancel a trade: you type the live key, turn the live
+switch on, type its confirmation and send every live order.</p>
+<p><strong>Scripted, rule-based trading is allowed, live too.</strong> A script or a set of rules you write yourself (for example a
+shell script that runs <code>ott broker order ... --yes</code> when your conditions are met) carries out your own decisions: it
+is rule-based trading, not AI. An AI agent may help write such a script; you run it.</p>
+<p><strong>You can make any necessary change on your end, with the appropriate warnings.</strong> Everything above is how OTT
+ships, and your copy is yours to change: a flat file for keys, looser
+limits, live trading, your own order program, or anything else. An AI agent may make such a change when you ask for
+it, after warning you of the risk first (for a flat key file: encrypt it if at all possible; the changed code prints
+that warning each time it reads the file). An agent never reads your key values, even if you ask, and whatever you change, you answer for
+the orders your copy sends.</p>
+<p>OTT is free source code that runs on your own computer, with your own broker account and your own keys (encrypted on
+your computer, never on a server). It gives no personalized advice and trades for no one else. It is built to stay a
+self-directed tool, clear of the U.S. requirements for firms that trade or advise for others: the <strong>Securities and
+Exchange Commission (SEC)</strong> (broker-dealer and investment adviser rules, for stocks and options) and the <strong>Commodity
+Futures Trading Commission (CFTC)</strong> (commodity trading advisor rules, for futures, including crypto futures), with
+<strong>FINRA</strong> and the <strong>National Futures Association (NFA)</strong>, the self-regulatory organizations they oversee, and the
+state securities regulators. This is not legal or financial advice.</p>
+<h2 id="the-switches-and-live-trading">The switches and live trading<a class="anchor" href="#the-switches-and-live-trading" title="Permanent link">#</a></h2>
+<p>The switches are kept in <code>&lt;data&gt;/trading/brokers.json</code>, one for each broker, mode and asset: <code>stock</code>, <code>short</code> (a
+stock sold to open has its own switch), <code>option</code>, <code>crypto_spot</code> and <code>crypto_future</code>. Every switch starts off, and
+<code>brokers.json</code> records when each one last changed.</p>
+<ul>
+<li>While every <strong>live</strong> switch of a broker is off, OTT sends that broker nothing at all, not even a read.</li>
+<li>A <strong>paper</strong> switch turns on with <code>ott broker enable alpaca --mode paper --asset stock</code>.</li>
+<li>A <strong>live</strong> switch also needs a typed confirmation of the broker, mode and asset.</li>
+<li><code>ott broker disable ...</code> turns a switch off.</li>
+</ul>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> Live orders spend real money, and losses can exceed what you planned: prices gap, stops slip, and
+options and futures can lose fast. OTT never turns live trading on by itself. Leave it off unless you have
+practiced the same trades in the virtual and paper accounts, understand every order you send, and accept the risk.
+Not financial advice.</p>
+</aside>
+<p>To turn on live trading for one broker and one asset, all of these are your own steps:</p>
+<ol>
+<li>Store the live key: <code>ott keys set alpaca_live</code> (or <code>schwab</code>, <code>webull_live</code>, <code>coinbase_trade</code>).</li>
+<li>Check the live limits, and tighten them if you like: <code>ott broker risk --mode live</code>.</li>
+<li>Turn on that one switch, typing the confirmation exactly: <code>--confirm "LIVE alpaca stock"</code> for Alpaca stocks.</li>
+<li>Every live order still needs <code>--risk-stop</code>, must pass the gate, and is sent only with <code>--yes</code>. Preview first.</li>
+</ol>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys set alpaca_live
+ott broker risk --mode live
+ott broker enable alpaca --mode live --asset stock --confirm &quot;LIVE alpaca stock&quot;
+ott broker order alpaca --mode live --symbol F --side buy --qty 5 --limit 11.80 --risk-stop 11.40 --preview</code></pre></div>
+<p>Turn it off again at any time:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker disable alpaca --mode live --asset stock</code></pre></div>
+<p><code>ott broker log</code> keeps every write that was sent or refused, by day, so you can always see what OTT did.</p>
+<h2 id="the-order-tickets-broker-mode">The order ticket's broker mode<a class="anchor" href="#the-order-tickets-broker-mode" title="Permanent link">#</a></h2>
+<p>The order ticket window (<code>ott_ticket</code>) has an <strong>Account</strong> choice: the virtual account (the default), or a broker's
+paper or live account (<code>alpaca:paper</code> first). With a broker account chosen, <strong>Preview</strong> shows the request and the
+risk gate's answer (from <code>ott broker order ... --preview --json</code>), and <strong>Place</strong> opens only when the gate passes. The
+ticket offers the bracket, OCO and trailing stop orders there.</p>
+<p>To open the ticket on a broker account: <code>ott_ticket --account=alpaca:paper --symbol=F</code>. The <strong>Brokers</strong> window
+(<code>ott_brokers</code>) shows every switch, the risk limits, the accounts, positions and open orders, and the log; it turns
+switches on and off (live: with the typed confirmation). See <a href="windows.html">The windows</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>"refused" with exit code 3</strong>: a switch is off, the gate said no, or the key is one OTT may only read. The
+  preview says which.</li>
+<li><strong>"require_stop"</strong>: add <code>--risk-stop P</code>. It is the price where your trade idea is wrong, even if you do not place a
+  stop order there.</li>
+<li><strong>A read of a live-only broker does nothing</strong>: with every live switch of a broker off, OTT does not contact it.
+  Schwab and Coinbase have no paper account, so they stay silent until you turn a live switch on.</li>
+<li><strong>Paper fills are not real fills.</strong> A paper account fills more easily than a real market, especially for options
+  and small stocks.</li>
+</ul>
+<h2 id="next">Next<a class="anchor" href="#next" title="Permanent link">#</a></h2>
+<ul>
+<li>The keys database: <a href="keys.html">API keys</a>.</li>
+<li>The virtual account, where to practice first: <a href="virtual-trading.html">Virtual trading</a>.</li>
+<li>Options and combos: <a href="options.html">Options</a>.</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="options.html"><small>Previous</small>Options</a><a class="next" href="scans-and-plans.html"><small>Next</small>Scans and plans</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-brokers">The brokers</a></li><li><a href="#paper-trading-at-alpaca">Paper trading at Alpaca</a></li><li><a href="#the-commands">The commands</a><ul><li><a href="#an-order">An order</a></li><li><a href="#bracket-oco-and-trailing-stop-orders">Bracket, OCO and trailing stop orders</a></li><li><a href="#options-at-a-broker">Options at a broker</a></li><li><a href="#crypto-at-coinbase">Crypto at Coinbase</a></li></ul></li><li><a href="#the-risk-gate">The risk gate</a></li><li><a href="#the-kill-switch">The kill switch</a></li><li><a href="#key-permissions-and-privacy">Key permissions and privacy</a></li><li><a href="#a-manual-trading-platform">A manual trading platform</a></li><li><a href="#the-switches-and-live-trading">The switches and live trading</a></li><li><a href="#the-order-tickets-broker-mode">The order ticket&#x27;s broker mode</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#next">Next</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

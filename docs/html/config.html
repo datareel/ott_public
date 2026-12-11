@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration - OTT docs</title>
+<meta name="description" content="The data folder and every file in it, the environment variables, each settings file and its keys, the launcher&#x27;s tiles, the broker switches and the manager&#x27;s settings.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html" class="on" aria-current="page">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">Configuration</span></nav><h1 class="docs-h1">Configuration</h1><p class="docs-lede">The data folder and every file in it, the environment variables, each settings file and its keys, the launcher&#x27;s tiles, the broker switches and the manager&#x27;s settings.</p><p>OTT keeps everything it writes in one <strong>data folder</strong>. Its settings are small files in that folder, and
+<code>ott settings</code> reads, checks, changes and restores each of them. This page lists the folder's layout, the
+environment variables, and every settings file with its keys.</p>
+<h2 id="the-data-folder">The data folder<a class="anchor" href="#the-data-folder" title="Permanent link">#</a></h2>
+<p>The folder is the first of:</p>
+<ol>
+<li><code>--data-dir DIR</code> on the command (every command and window takes it),</li>
+<li>the <code>OTT_DATA</code> environment variable,</li>
+<li><code>~/ott_data</code> on Linux, <code>%USERPROFILE%\ott_data</code> on Windows.</li>
+</ol>
+<div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t32l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t32w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t32l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>export OTT_DATA=~/ott_test          # this shell only
+ott --data-dir ~/ott_test positions # this command only</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t32w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$env:OTT_DATA = &quot;$HOME\ott_test&quot;            # this PowerShell only
+ott --data-dir &quot;$HOME\ott_test&quot; positions   # this command only</code></pre></div></div></div>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> OTT never writes inside a folder named <code>osa_data</code>, <code>oca_data</code> or <code>ooa_data</code>; a command pointed there
+stops with an error. OTT can read those folders when OSA, OCA or OOA run on the same computer.</p>
+</aside>
+<p>Folders and files are made the first time a command needs them. You never need to make them by hand.</p>
+<h3 id="the-layout">The layout<a class="anchor" href="#the-layout" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+<th>Written by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>store/</code></td>
+<td>the quote store (DataReel 7.5 database)</td>
+<td><code>ott data import</code>, <code>ott feed run</code></td>
+</tr>
+<tr>
+<td><code>virtual/account.json</code></td>
+<td>the virtual accounts' settings</td>
+<td><code>ott account init</code>, <code>ott settings set account</code></td>
+</tr>
+<tr>
+<td><code>virtual/orders.csv</code>, <code>virtual/cancels.csv</code></td>
+<td>every stock and option order and cancel, in time order</td>
+<td><code>ott order</code></td>
+</tr>
+<tr>
+<td><code>virtual/journal.jsonl</code></td>
+<td>the books: a replay of the store with the orders (never edit it)</td>
+<td>every command that reads the account</td>
+</tr>
+<tr>
+<td><code>virtual/crypto_orders.csv</code>, <code>crypto_cancels.csv</code>, <code>crypto_journal.jsonl</code></td>
+<td>the crypto account, the same way</td>
+<td><code>ott order</code> on a crypto symbol</td>
+</tr>
+<tr>
+<td><code>virtual/ott.lock</code></td>
+<td>held while a command writes the account (one writer at a time)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>virtual/reset_&lt;date&gt;_&lt;time&gt;/</code></td>
+<td>the old accounts after <code>ott account init --reset</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>borrow.csv</code></td>
+<td>the borrow table for virtual shorts</td>
+<td><code>ott borrow</code></td>
+</tr>
+<tr>
+<td><code>alerts.csv</code></td>
+<td>the price alerts</td>
+<td><code>ott alert</code></td>
+</tr>
+<tr>
+<td><code>watchlist.txt</code></td>
+<td>the default watch list (one symbol a line, <code>#</code> comments)</td>
+<td><code>ott watchlist</code></td>
+</tr>
+<tr>
+<td><code>watchlists/NAME.txt</code></td>
+<td>the other watch lists</td>
+<td><code>ott watchlist --list NAME</code></td>
+</tr>
+<tr>
+<td><code>sources/NAME.json</code>, <code>sources/order.json</code></td>
+<td>your changes to a data source's settings; the fallback order</td>
+<td><code>ott sources order</code>, by hand</td>
+</tr>
+<tr>
+<td><code>cache/bars/</code></td>
+<td>the bar cache: every bar a source answered</td>
+<td><code>ott fetch bars</code>, the scans</td>
+</tr>
+<tr>
+<td><code>cache/fam/fundamentals/</code></td>
+<td>company fundamentals for <code>ott scan long</code> (kept 72 hours)</td>
+<td><code>ott scan long</code></td>
+</tr>
+<tr>
+<td><code>keys/ott_keys.ehd</code></td>
+<td>the encrypted keys database (folder mode 700)</td>
+<td><code>ott keys</code></td>
+</tr>
+<tr>
+<td><code>keys/drsecrets.json</code></td>
+<td>the settings for reading a drsecrets copy (optional)</td>
+<td>by hand</td>
+</tr>
+<tr>
+<td><code>ref/</code></td>
+<td>the standalone data jobs' tables: symbols, short volume, rates, earnings</td>
+<td><code>ott jobs</code></td>
+</tr>
+<tr>
+<td><code>jobs/state.json</code>, <code>jobs/jobs.lock</code>, <code>jobs.json</code></td>
+<td>the data jobs' last runs, lock, and schedule changes</td>
+<td><code>ott jobs</code></td>
+</tr>
+<tr>
+<td><code>feed/status.json</code></td>
+<td>each real time feed's state, quote count and last error</td>
+<td><code>ott feed run</code></td>
+</tr>
+<tr>
+<td><code>manager/</code></td>
+<td>the manager's settings (<code>manager.json</code>, <code>alerts.json</code>, <code>watch.json</code>), <code>status.json</code>, <code>alert_state.json</code>, <code>events/DAY.jsonl</code>, <code>control/</code>, <code>jobs/</code>, <code>manager.lock</code></td>
+<td><code>ott manager</code></td>
+</tr>
+<tr>
+<td><code>logs/manager.log</code>, <code>logs/job_&lt;job&gt;.log</code></td>
+<td>the manager's and each job's output</td>
+<td><code>ott manager</code></td>
+</tr>
+<tr>
+<td><code>scans/sip/</code>, <code>scans/cip/</code></td>
+<td>saved scan runs and their inputs</td>
+<td><code>ott scan ... --save</code></td>
+</tr>
+<tr>
+<td><code>review/picks/</code>, <code>review/labels/</code>, <code>review/notes.jsonl</code></td>
+<td>kept picks, their outcome labels, your journal notes</td>
+<td><code>ott scan --record</code>, <code>ott review</code>, <code>ott journal note</code></td>
+</tr>
+<tr>
+<td><code>tax/trades.csv</code>, <code>tax/profile.json</code>, <code>tax/marks.csv</code>, <code>tax/replacements.json</code></td>
+<td>the tax records and profile</td>
+<td><code>ott tax</code></td>
+</tr>
+<tr>
+<td><code>trading/brokers.json</code>, <code>trading/risk.json</code>, <code>trading/broker_log.jsonl</code></td>
+<td>the broker switches, the risk limits, every broker write</td>
+<td><code>ott broker</code></td>
+</tr>
+<tr>
+<td><code>settings_history/NAME/</code></td>
+<td>the version of each settings file before each change</td>
+<td><code>ott settings set</code>, <code>restore</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>To start a fresh account but keep everything else, use <code>ott account init --reset</code>. To start completely fresh, point
+<code>OTT_DATA</code> at an empty folder.</p>
+<h2 id="environment-variables">Environment variables<a class="anchor" href="#environment-variables" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OTT_DATA</code></td>
+<td>the data folder (default <code>~/ott_data</code>)</td>
+</tr>
+<tr>
+<td><code>OTT_STANDALONE</code></td>
+<td><code>1</code> lets OTT run its own data jobs (<code>ott jobs run</code>, <code>ott jobs due</code>) and turns on the manager's <code>data_jobs</code> job. Leave it unset on a computer where OSA, OCA or OOA already fetch the data</td>
+</tr>
+<tr>
+<td><code>OTT_KEYS_DB</code></td>
+<td>another keys database file (in place of <code>&lt;data&gt;/keys/ott_keys.ehd</code>; <code>--keys-db</code> wins)</td>
+</tr>
+<tr>
+<td><code>OTT_DRSECRETS</code></td>
+<td>another drsecrets settings file (in place of <code>&lt;data&gt;/keys/drsecrets.json</code>)</td>
+</tr>
+<tr>
+<td><code>OTT_EPDB_AUTH_TOOL</code></td>
+<td>where <code>epdb_auth_tool</code> is (<code>--epdb-auth-tool</code> wins; else the <code>PATH</code>, then <code>/usr/bin/epdb_auth_tool</code>)</td>
+</tr>
+<tr>
+<td><code>OTT_PYTHON_DIR</code></td>
+<td>the folder of OTT's Python bridge (the yfinance source); found next to the program when unset</td>
+</tr>
+<tr>
+<td><code>OTT_CALENDAR</code></td>
+<td>a <code>config.json</code> with an <code>early_closes</code> object, in place of the built-in early close days</td>
+</tr>
+<tr>
+<td><code>OTT_LAUNCHER_CONFIG</code></td>
+<td>the launcher's tiles file (default <code>~/.config/ott/ott_launcher.cfg</code>)</td>
+</tr>
+<tr>
+<td><code>OTT_LAUNCHER_EXAMPLE</code></td>
+<td>the example tiles file the launcher copies on its first run</td>
+</tr>
+<tr>
+<td><code>OTT_LAUNCHER_EDITOR</code></td>
+<td>the editor the launcher's "edit" opens the tiles file in (<code>VISUAL</code> is tried first)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-settings-files">The settings files<a class="anchor" href="#the-settings-files" title="Permanent link">#</a></h2>
+<p><code>ott settings list</code> shows each settings file, where it is, and how many older versions are kept:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott settings list
+account      (none) 0 older  ~/ott_data/virtual/account.json
+manager      (none) 0 older  ~/ott_data/manager/manager.json
+alerts       (none) 0 older  ~/ott_data/manager/alerts.json
+watch        (none) 0 older  ~/ott_data/manager/watch.json
+tax_profile  (none) 0 older  ~/ott_data/tax/profile.json
+sources      (none) 0 older  ~/ott_data/sources/order.json
+watchlist    (none) 0 older  ~/ott_data/watchlist.txt
+borrow       (none) 0 older  ~/ott_data/borrow.csv
+launcher     (none) 0 older  ~/.config/ott/ott_launcher.cfg</code></pre></div>
+<p><code>(none)</code> means the file does not exist yet and the built-in values apply.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>File</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>account</td>
+<td><code>virtual/account.json</code></td>
+<td>the virtual accounts: starting cash, cash, margin or portfolio margin, commissions, the borrow rate</td>
+</tr>
+<tr>
+<td>manager</td>
+<td><code>manager/manager.json</code></td>
+<td>the process manager: its jobs, their times and switches</td>
+</tr>
+<tr>
+<td>alerts</td>
+<td><code>manager/alerts.json</code></td>
+<td>the alert rules: channels, priorities, quiet hours, the muted symbols</td>
+</tr>
+<tr>
+<td>watch</td>
+<td><code>manager/watch.json</code></td>
+<td>the watchers: move and volume thresholds, the gainers, news and earnings settings</td>
+</tr>
+<tr>
+<td>tax_profile</td>
+<td><code>tax/profile.json</code></td>
+<td>the tax profile: filing status, the year, other income, the lot method</td>
+</tr>
+<tr>
+<td>sources</td>
+<td><code>sources/order.json</code></td>
+<td>the data sources' order (which source is asked first for what)</td>
+</tr>
+<tr>
+<td>watchlist</td>
+<td><code>watchlist.txt</code></td>
+<td>the default watch list</td>
+</tr>
+<tr>
+<td>borrow</td>
+<td><code>borrow.csv</code></td>
+<td>the hard to borrow table for virtual shorts</td>
+</tr>
+<tr>
+<td>launcher</td>
+<td><code>~/.config/ott/ott_launcher.cfg</code></td>
+<td>the launcher's tiles</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="changing-a-setting-safely">Changing a setting safely<a class="anchor" href="#changing-a-setting-safely" title="Permanent link">#</a></h3>
+<p>Edit a copy, then save it with <code>ott settings set</code>. OTT checks the new file with the same loader the program uses,
+and refuses it when it is wrong. The old version goes to <code>&lt;data&gt;/settings_history/NAME/</code> under an Eastern time stamp.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott settings show alerts &gt; alerts.json       # a copy to edit
+ott settings set alerts --file alerts.json   # checked, then saved
+ott settings history alerts                  # the stamps of the older versions
+ott settings diff alerts 20261209-140624     # what changed since that version
+ott settings restore alerts 20261209-140624  # put it back</code></pre></div>
+<p>A wrong file is refused and nothing changes:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott settings set account --file bad.json
+ott: account: not saved: ~/ott_data/virtual/.settings_check/virtual/account.json: type must be cash, margin or portfolio</code></pre></div>
+<p>The Settings window (<code>ott_settings</code>) does the same with a form, a line diff and a Restore button.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/91-config.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t33l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t33w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t33l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott account init --type margin --cash 50000 --per-contract 0.50 --borrow-rate 0.04
+ott settings show account
+ott borrow set GME htb --rate 0.25
+ott borrow
+ott settings show borrow</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t33w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott account init --type margin --cash 50000 --per-contract 0.50 --borrow-rate 0.04
+ott settings show account
+ott borrow set GME htb --rate 0.25
+ott borrow
+ott settings show borrow
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott account init --type margin --cash 50000 --per-contract 0.50 --borrow-rate 0.04
+virtual margin account: starting cash 50000.00, fees 0.50 a contract, 0.00 a share, borrow 4.00% a year
+virtual crypto account: starting cash 100000.00 (~/ott_data/virtual/account.json)
+$ ott settings show account
+{
+  &quot;mode&quot;: &quot;virtual&quot;,
+  &quot;starting_cash&quot;: &quot;50000&quot;,
+  &quot;type&quot;: &quot;margin&quot;,
+  &quot;per_contract&quot;: &quot;0.5&quot;,
+  &quot;per_share&quot;: &quot;0&quot;,
+  &quot;borrow_rate&quot;: 0.04,
+  &quot;crypto_cash&quot;: &quot;100000&quot;
+}
+$ ott borrow set GME htb --rate 0.25
+GME: htb at 25.00% a year
+$ ott borrow
+general (easy to borrow) rate 4.00% a year; symbols not listed are easy to borrow
+  GME      htb     25.00%
+$ ott settings show borrow
+symbol,status,annual_rate
+GME,htb,0.25</code></pre></div></div>
+<h3 id="account">account<a class="anchor" href="#account" title="Permanent link">#</a></h3>
+<p><code>ott account init</code> writes it; every option sets one key.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode</code></td>
+<td><code>virtual</code></td>
+<td>always virtual</td>
+</tr>
+<tr>
+<td><code>starting_cash</code></td>
+<td><code>100000</code></td>
+<td>the stock and options account's cash (<code>--cash</code>)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>cash</code></td>
+<td><code>cash</code>, <code>margin</code> (Reg T) or <code>portfolio</code> (portfolio margin) (<code>--type</code>); shorts need margin</td>
+</tr>
+<tr>
+<td><code>per_contract</code></td>
+<td><code>0.65</code></td>
+<td>the commission an option contract (<code>--per-contract</code>)</td>
+</tr>
+<tr>
+<td><code>per_share</code></td>
+<td><code>0</code></td>
+<td>the commission a share (<code>--per-share</code>)</td>
+</tr>
+<tr>
+<td><code>borrow_rate</code></td>
+<td><code>0.03</code></td>
+<td>the general annual borrow rate for short stock (<code>--borrow-rate</code>)</td>
+</tr>
+<tr>
+<td><code>crypto_cash</code></td>
+<td><code>100000</code></td>
+<td>the crypto account's starting cash (<code>--crypto-cash</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing the account replays the books from the start with the new settings.</p>
+<h3 id="borrow">borrow<a class="anchor" href="#borrow" title="Permanent link">#</a></h3>
+<p><code>symbol,status,annual_rate</code>, one line a symbol. Status <code>etb</code> (easy to borrow), <code>htb</code> (hard to borrow: the short
+needs <code>--locate</code>), <code>none</code> (no shares). A symbol not listed is easy to borrow at the general rate. Use <code>ott borrow set</code>
+and <code>ott borrow rm</code>.</p>
+<h3 id="watchlist">watchlist<a class="anchor" href="#watchlist" title="Permanent link">#</a></h3>
+<p>One symbol a line (<code>AAPL</code>, <code>BTC-USD</code>); <code>#</code> starts a comment. The manager's watchers, the feeds, the data jobs and
+<code>ott news</code> read the default list.</p>
+<h3 id="sources">sources<a class="anchor" href="#sources" title="Permanent link">#</a></h3>
+<p><code>sources/order.json</code> holds one list per capability; sources not named follow in the built-in order. Change it with
+<code>ott sources order CAP --set A,B</code> and <code>--reset</code>. To change one source's own settings, write <code>sources/NAME.json</code> with
+only the keys to change:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;enabled&quot;: false}
+{&quot;min_interval_ms&quot;: 2000, &quot;retries&quot;: 5}
+{&quot;user_agent&quot;: &quot;Your Name your-address@example.com&quot;}</code></pre></div>
+<p>The keys: <code>enabled</code>, <code>min_interval_ms</code>, <code>retries</code>, <code>backoff_ms</code>, <code>timeout_s</code>, <code>user_agent</code>, <code>base_url</code>, <code>key</code> (the
+<code>ott keys</code> record name), <code>caps</code>, <code>assets</code>, <code>title</code>, <code>docs</code>, <code>limits</code>, <code>terms</code>; keys starting with <code>_</code> are comments.
+SEC EDGAR sends no request until <code>user_agent</code> is set. See <a href="market-data.html">Market data</a>.</p>
+<h3 id="manager">manager<a class="anchor" href="#manager" title="Permanent link">#</a></h3>
+<p>Only your changes to the built-in jobs. <code>ott manager init</code> writes a starting file:</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;max_parallel&quot;: 2, &quot;max_load&quot;: 0,
+ &quot;jobs&quot;: {&quot;news&quot;: {&quot;every_minutes&quot;: 10, &quot;start&quot;: &quot;05:00&quot;, &quot;end&quot;: &quot;23:00&quot;},
+          &quot;scan_sip&quot;: {&quot;times&quot;: [&quot;08:45&quot;, &quot;09:45&quot;, &quot;10:30&quot;, &quot;12:00&quot;, &quot;14:00&quot;, &quot;15:30&quot;]},
+          &quot;crypto_movers&quot;: {&quot;enabled&quot;: true}}}</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_parallel</code></td>
+<td>how many jobs run at once (2)</td>
+</tr>
+<tr>
+<td><code>max_load</code></td>
+<td>no job starts while the load average is over it (0: no limit)</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.enabled</code></td>
+<td>the job on or off</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.every_minutes</code> or <code>times</code></td>
+<td>every N minutes, or at these Eastern times</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.start</code>, <code>end</code></td>
+<td>the window it runs in</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.sessions</code></td>
+<td><code>pre</code>, <code>regular</code>, <code>after</code></td>
+</tr>
+<tr>
+<td><code>jobs.NAME.market</code></td>
+<td><code>stocks</code> (trading days) or <code>crypto</code> / <code>any</code> (every day)</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.timeout_seconds</code>, <code>stale_minutes</code></td>
+<td>the time limit; when a missing good run raises a health alert</td>
+</tr>
+<tr>
+<td><code>jobs.NAME.args</code>, <code>what</code></td>
+<td>a new job's <code>ott</code> command line and its description</td>
+</tr>
+</tbody>
+</table></div>
+<p>The built-in jobs: gainers, crypto_movers, prices, news, positions, earnings, wash, halts, options_watch, scan_sip,
+scan_swing, scan_cip, data_jobs, feed (off until you turn it on). See <a href="manager-and-alerts.html">Manager and alerts</a>.</p>
+<h3 id="watch">watch<a class="anchor" href="#watch" title="Permanent link">#</a></h3>
+<p>The watchers' thresholds (<code>ott manager init</code> writes them all):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gainer_pct</code></td>
+<td>10.0</td>
+<td><code>crypto_pct</code></td>
+<td>8.0</td>
+</tr>
+<tr>
+<td><code>gainer_min_price</code></td>
+<td>1.0</td>
+<td><code>crypto_min_volume_usd</code></td>
+<td>5000000</td>
+</tr>
+<tr>
+<td><code>gainer_min_volume</code></td>
+<td>500000</td>
+<td><code>crypto_top</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>gainer_top</code></td>
+<td>10</td>
+<td><code>move_pct</code></td>
+<td>3.0</td>
+</tr>
+<tr>
+<td><code>move_minutes</code></td>
+<td>15</td>
+<td><code>volume_x</code></td>
+<td>3.0</td>
+</tr>
+<tr>
+<td><code>news_max_age_minutes</code></td>
+<td>180</td>
+<td><code>news_per_symbol</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>position_loss_pct</code></td>
+<td>5.0</td>
+<td><code>position_gain_pct</code></td>
+<td>10.0</td>
+</tr>
+<tr>
+<td><code>expiry_days</code></td>
+<td>2</td>
+<td><code>liquidation_pct</code></td>
+<td>10.0</td>
+</tr>
+<tr>
+<td><code>earnings_days</code></td>
+<td>3</td>
+<td><code>iv_jump_points</code></td>
+<td>5.0</td>
+</tr>
+<tr>
+<td><code>iv_jump_pct</code></td>
+<td>20.0</td>
+<td><code>iv_min_days</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>flow_volume_oi_x</code></td>
+<td>2.0</td>
+<td><code>flow_min_volume</code></td>
+<td>500</td>
+</tr>
+<tr>
+<td><code>flow_min_premium</code></td>
+<td>100000</td>
+<td><code>flow_top</code></td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="alerts">alerts<a class="anchor" href="#alerts" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>{&quot;cooldown_minutes&quot;: 60, &quot;quiet&quot;: {&quot;start&quot;: &quot;22:00&quot;, &quot;end&quot;: &quot;07:00&quot;}, &quot;daily_cap&quot;: 60, &quot;muted&quot;: [],
+ &quot;ntfy_server&quot;: &quot;https://ntfy.sh&quot;, &quot;ntfy_topic&quot;: &quot;&quot;,
+ &quot;smtp&quot;: {&quot;host&quot;: &quot;&quot;, &quot;port&quot;: 587, &quot;security&quot;: &quot;starttls&quot;, &quot;from&quot;: &quot;&quot;, &quot;email_to&quot;: [], &quot;text_to&quot;: []},
+ &quot;rules&quot;: [{&quot;name&quot;: &quot;desktop&quot;, &quot;min_priority&quot;: &quot;normal&quot;, &quot;channels&quot;: [&quot;desktop&quot;]},
+           {&quot;name&quot;: &quot;phone&quot;, &quot;min_priority&quot;: &quot;high&quot;, &quot;channels&quot;: [&quot;pushover&quot;, &quot;ntfy&quot;, &quot;email&quot;, &quot;text&quot;]}]}</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cooldown_minutes</code></td>
+<td>how long before the same event is sent again</td>
+</tr>
+<tr>
+<td><code>quiet.start</code>, <code>quiet.end</code></td>
+<td>quiet hours: the desktop and phone wait; urgent passes</td>
+</tr>
+<tr>
+<td><code>daily_cap</code></td>
+<td>sends a channel a day</td>
+</tr>
+<tr>
+<td><code>muted</code></td>
+<td>symbols or keys that are only logged (<code>ott alerts mute</code>)</td>
+</tr>
+<tr>
+<td><code>ntfy_server</code>, <code>ntfy_topic</code></td>
+<td>the ntfy channel (use a long random topic)</td>
+</tr>
+<tr>
+<td><code>smtp</code></td>
+<td>e-mail and text: <code>host</code>, <code>port</code>, <code>security</code> (<code>starttls</code> or <code>tls</code>), <code>from</code>, <code>email_to</code>, <code>text_to</code></td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>each rule: <code>name</code>, <code>min_priority</code>, <code>channels</code>, and optionally <code>kinds</code>, <code>symbols</code>, <code>cooldown_minutes</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The Pushover and SMTP logins live in the keys database (<code>pushover</code>, <code>smtp</code> records), never in this file.
+<code>ott alerts rule set|enable|disable|rm</code> changes the rules from the command line.</p>
+<h3 id="tax_profile">tax_profile<a class="anchor" href="#tax_profile" title="Permanent link">#</a></h3>
+<p><code>ott tax profile</code> writes it: filing status, year, other income, qualified dividends, gains and carryforwards from
+outside OTT, investment income, itemized deductions, state rate, lot method, IRA accounts and the crypto wash sale
+switch. The options are listed under <a href="commands.html#ott-tax"><code>ott tax</code></a>; see <a href="taxes.html">Taxes</a>.</p>
+<h2 id="the-launchers-tiles">The launcher's tiles<a class="anchor" href="#the-launchers-tiles" title="Permanent link">#</a></h2>
+<p>The launcher (<code>ott_launcher</code>) shows one tile per section of <code>~/.config/ott/ott_launcher.cfg</code>
+(<code>%USERPROFILE%\.config\ott\ott_launcher.cfg</code> on Windows; <code>OTT_LAUNCHER_CONFIG</code> names another). On its first run it
+copies the example file installed with OTT (<code>share/ott_launcher.example.cfg</code>). Lines starting with <code>#</code> or <code>;</code> are
+comments.</p>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>[launcher]
+title = OTT apps
+
+[OTT Monitor]
+command = {bin}/ott_monitor
+description = The process manager: jobs, alerts and the tray icon
+group = Monitor
+label = MON
+added = 2026-12-08</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command</code></td>
+<td>what to run, split like a shell line; <code>{bin}</code> the launcher's folder, <code>{home}</code> the home folder, <code>{data}</code> the data folder; a leading <code>~/</code> is the home folder</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>the line shown when the mouse is over the tile</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>the tile's group (Trade, Analyze, Review, Monitor; default Apps)</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>the big letters on the tile</td>
+</tr>
+<tr>
+<td><code>added</code></td>
+<td>the day an app joined the example: a new app is offered to an existing file once</td>
+</tr>
+</tbody>
+</table></div>
+<p>To pass options, add them to the command, for example <code>command = {bin}/ott_chart --data-dir={home}/ott_test</code>.
+<code>ott_launcher --list</code> prints the tiles and <code>ott_launcher --check</code> checks that every one can start.</p>
+<h2 id="broker-switches-and-the-risk-gate">Broker switches and the risk gate<a class="anchor" href="#broker-switches-and-the-risk-gate" title="Permanent link">#</a></h2>
+<p>Two files in <code>&lt;data&gt;/trading/</code> decide whether an order can reach a broker:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brokers.json</code></td>
+<td>one switch per broker, mode (paper or live) and asset (stock, short, option, crypto_spot, crypto_future); every switch starts off</td>
+</tr>
+<tr>
+<td><code>risk.json</code></td>
+<td>the risk limits per mode: <code>require_stop</code>, <code>max_order_value</code>, <code>max_loss_trade</code>, <code>max_loss_day</code>, <code>max_open_positions</code>, <code>max_position_pct</code>, <code>max_contracts</code>, <code>max_orders_minute</code>, <code>max_orders_day</code> (0 turns one off)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Change them only through <code>ott broker enable|disable</code> and <code>ott broker risk set KEY=VALUE --mode paper|live</code>, or the
+Brokers window. A live switch needs a typed confirmation. Paper trading uses an Alpaca paper account.</p>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> Live trading is off by default and sends real orders with real money when you turn it on. Read
+<a href="brokers.html">Brokers</a> in full first, keep the live limits small, and use paper trading to test. OTT never
+turns live trading on by itself: it is a manual trading platform, and every trade is yours. Not financial advice.</p>
+</aside><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="commands.html"><small>Previous</small>Command reference</a><a class="next" href="troubleshooting.html"><small>Next</small>Troubleshooting</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#the-data-folder">The data folder</a><ul><li><a href="#the-layout">The layout</a></li></ul></li><li><a href="#environment-variables">Environment variables</a></li><li><a href="#the-settings-files">The settings files</a><ul><li><a href="#changing-a-setting-safely">Changing a setting safely</a></li><li><a href="#account">account</a></li><li><a href="#borrow">borrow</a></li><li><a href="#watchlist">watchlist</a></li><li><a href="#sources">sources</a></li><li><a href="#manager">manager</a></li><li><a href="#watch">watch</a></li><li><a href="#alerts">alerts</a></li><li><a href="#tax_profile">tax_profile</a></li></ul></li><li><a href="#the-launchers-tiles">The launcher&#x27;s tiles</a></li><li><a href="#broker-switches-and-the-risk-gate">Broker switches and the risk gate</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+$ ott data synth --out syn.csv --underlying SPY --spot 600 --days 5 --start 2026-12-03 --seed 1 --strikes 600
+wrote 325 records to syn.csv
+$ ott data import --csv syn.csv
+imported 325 records into ~/ott_data/store (store now 325)
+$ ott screen gainers
+gainers on 2026-12-09 (as of 2026-12-09T16:00:00 ET)
+  SPY           +3.80%  last       605.13  close       582.99
+$ ott chart SPY --5m --bars 0 --json > spy5m.json
+$ ott chart SPY --1m --bars 0 --json > spy1m.json
+$ ott review import-bars spy5m.json
+imported 65 5m bars of SPY into the bar cache
+$ ott review import-bars spy1m.json
+imported 65 1m bars of SPY into the bar cache
+$ ott cone SPY --day 2026-12-09 --at 15:00 --buy 607 --t1 612 --stop 603 --source cache
+SPY forecast cone (OSA SIP, baseline: the normal quantiles of its own volatility): from 608.1 at 2026-12-09 15:00 ET (the regular session), 5 minute volatility 0.44%
+  minutes        10%        25%     median        75%        90%    P(up)
+  5            604.7      606.3      608.1      609.9      611.5      50%
+  15           602.2        605      608.1      611.2      614.1      50%
+  30           599.8      603.7      608.1      612.5      616.5      50%
+  60           596.4      601.9      608.1      614.4      620.1      50%
+  worst dip to expect in the next 60 minutes: 1.02%
+  levels: buy 607, Sell 1 612, stop 603
+Not financial advice: OSA's cone on public market data; a range of outcomes, not a promise.
+$ ott patterns SPY --day 2026-12-09 --at 15:00 --no-daily --all --source cache
+SPY patterns (OSA's detectors) 2026-12-09, 11 one minute bars to 14:55 ET; every bar of each time frame (no patterns folder: every verdict UNTESTED; --patterns-dir)
+  tf   time     pattern                    dir     verdict    score     price     level      stop    target  phase
+  1m   10:02    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  5m   10:00    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  15m  10:00    orb_break_up               long    UNTESTED    0.25     594.4     589.9     589.9     603.3  regular
+  candles (last 12 one minute bars): VWAP pass, hold pass, RVOL fail, higher lows pass
+Not financial advice: OSA's pattern detectors on public market data; a pattern is a setup, not a promise.
+$ ott watchlist add SPY NVDA AMD --list day
+day: 3 symbol(s)
+$ ott watchlist --list day
+day (~/ott_data/watchlists/day.txt): 3 symbol(s)
+  SPY
+  NVDA
+  AMD

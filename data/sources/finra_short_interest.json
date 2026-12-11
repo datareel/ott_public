@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest",
+  "caps": [
+    "short_interest"
+  ],
+  "docs": "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "query API: 5,000 rows a request; public datasets need no account; twice a month (settlement mid-month and month end, out about 8 business days later)",
+  "min_interval_ms": 1000,
+  "name": "finra_short_interest",
+  "retries": 3,
+  "terms": "FINRA data terms of use (finra.org/finra-data): your own use, credit FINRA",
+  "timeout_s": 30,
+  "title": "FINRA consolidated short interest (twice a month; days to cover)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

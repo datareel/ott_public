@@ -1,0 +1,22 @@
+{
+  "assets": [
+    "crypto"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://api.alternative.me",
+  "caps": [
+    "fear_greed"
+  ],
+  "docs": "https://alternative.me/crypto/fear-and-greed-index/",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "60 requests a minute; the index changes once a day",
+  "min_interval_ms": 2000,
+  "name": "alternative_me",
+  "retries": 3,
+  "terms": "free; credit alternative.me where the index is shown",
+  "timeout_s": 30,
+  "title": "The crypto Fear & Greed index (alternative.me)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

@@ -1,0 +1,24 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://www.sec.gov",
+  "caps": [
+    "symbols",
+    "filings",
+    "company_facts"
+  ],
+  "docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+  "enabled": true,
+  "key": "",
+  "kind": "free",
+  "limits": "10 requests a second at most; a User-Agent with your name and e-mail is required",
+  "min_interval_ms": 250,
+  "name": "sec_edgar",
+  "retries": 3,
+  "terms": "SEC fair access policy (sec.gov/os/accessing-edgar-data); public information",
+  "timeout_s": 30,
+  "title": "SEC EDGAR (the ticker / CIK list, company filings, XBRL company facts)",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

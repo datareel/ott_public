@@ -1,0 +1,64 @@
+{
+ "schema": "ott_scan_cip/1",
+ "generated": "2026-12-09 14:30:00",
+ "universe": 120,
+ "analyzed": 2,
+ "market_peak": "09:00-12:00 ET",
+ "failed": {},
+ "daytrade": [
+  {
+   "Product": "HTL-USD",
+   "CIP_Score": 72.0,
+   "Action": "BUY",
+   "Direction": "UP",
+   "Side": "long",
+   "Close": 1.2345,
+   "Change_1h": 0.012,
+   "Change_4h": 0.034,
+   "Change_24h": 0.081,
+   "Entry": 1.21,
+   "Stop": 1.17,
+   "Target_1": 1.3,
+   "Reasons": "volume 2x; above VWAP",
+   "DT_Rank": 1
+  }
+ ],
+ "ranked": [
+  {
+   "Product": "HTL-USD",
+   "CIP_Score": 72.0,
+   "Action": "BUY",
+   "Direction": "UP",
+   "Side": "long",
+   "Close": 1.2345,
+   "Change_1h": 0.012,
+   "Change_4h": 0.034,
+   "Change_24h": 0.081,
+   "Entry": 1.21,
+   "Stop": 1.17,
+   "Target_1": 1.3,
+   "Reasons": "volume 2x; above VWAP",
+   "DT_Rank": 1
+  },
+  {
+   "Product": "IND-USD",
+   "CIP_Score": 55.0,
+   "Action": "WATCH",
+   "Direction": "FLAT",
+   "Side": "long",
+   "Close": 0.04512,
+   "Change_1h": -0.004,
+   "Change_4h": 0.002,
+   "Change_24h": -0.03,
+   "Entry": null,
+   "Stop": null,
+   "Target_1": null,
+   "Reasons": "quiet"
+  }
+ ],
+ "gainers": {
+  "1h": [],
+  "4h": [],
+  "24h": []
+ }
+}

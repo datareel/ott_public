@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "stock"
+  ],
+  "backoff_ms": 1000,
+  "base_url": "https://finnhub.io/api/v1",
+  "caps": [
+    "earnings",
+    "news"
+  ],
+  "docs": "https://finnhub.io/docs/api/earnings-calendar",
+  "enabled": true,
+  "key": "finnhub",
+  "kind": "keyed",
+  "limits": "free plan: 60 calls a minute; US stocks",
+  "min_interval_ms": 1100,
+  "name": "finnhub",
+  "retries": 3,
+  "terms": "Finnhub terms of service: personal, non-commercial use on the free plan",
+  "timeout_s": 30,
+  "title": "Finnhub earnings calendar and company news",
+  "user_agent": "ott_public/1 (Open Trading Tools; read only)"
+}

@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxes - OTT docs</title>
+<meta name="description" content="Every lot and its gain, wash sales, the year&#x27;s tax estimate, which positions to sell for a loss, the wash sale guard before a buy, and Form 8949 rows - from your broker exports or the virtual trades.">
+<meta name="theme-color" content="#04060d">
+<link rel="stylesheet" href="assets/ocacore.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="p-ott docs-page">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="OTT docs home">
+      <img src="assets/ocacore_mark.svg" alt="" width="34" height="34">
+      <span>OTT<b>DOCS</b></span>
+    </a>
+    <ul class="menu"><li><a href="index.html" class="active">Docs</a></li><li><a href="https://ocacore.com/tools/">ocacore.com/tools</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<section class="docs wrap"><button class="docs-menu" type="button" aria-expanded="false" aria-controls="docs-side">Docs menu</button><div class="docs-grid"><div id="docs-side" class="docs-side"><nav class="docs-nav" aria-label="Documentation"><div class="docs-search"><input type="search" id="docs-q" placeholder="Search the docs  ( / )" aria-label="Search the docs" autocomplete="off"><div id="docs-hits" class="docs-hits" hidden></div></div><div class="nav-group"><div class="nav-title">Start</div><ul><li><a href="index.html">OTT documentation</a></li><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick start</a></li></ul></div><div class="nav-group"><div class="nav-title">Data</div><ul><li><a href="market-data.html">Market data</a></li><li><a href="keys.html">Keys</a></li><li><a href="feeds.html">Real time feeds</a></li></ul></div><div class="nav-group"><div class="nav-title">Trading</div><ul><li><a href="virtual-trading.html">Virtual trading</a></li><li><a href="options.html">Options</a></li><li><a href="brokers.html">Brokers</a></li></ul></div><div class="nav-group"><div class="nav-title">Analysis</div><ul><li><a href="scans-and-plans.html">Scans and plans</a></li><li><a href="review.html">Review</a></li><li><a href="taxes.html" class="on" aria-current="page">Taxes</a></li><li><a href="utilities.html">Utilities</a></li></ul></div><div class="nav-group"><div class="nav-title">Automation</div><ul><li><a href="manager-and-alerts.html">Manager and alerts</a></li><li><a href="windows.html">The windows</a></li></ul></div><div class="nav-group"><div class="nav-title">Reference</div><ul><li><a href="commands.html">Command reference</a></li><li><a href="config.html">Configuration</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="ai-agents.html">AI agents</a></li></ul></div></nav></div><article class="docs-main"><nav class="crumbs" aria-label="Breadcrumbs"><a href="index.html">OTT docs</a><span>/</span><span>Analysis</span><span>/</span><span aria-current="page">Taxes</span></nav><h1 class="docs-h1">Taxes</h1><p class="docs-lede">Every lot and its gain, wash sales, the year&#x27;s tax estimate, which positions to sell for a loss, the wash sale guard before a buy, and Form 8949 rows - from your broker exports or the virtual trades.</p><p><code>ott tax</code> keeps your lots, finds wash sales, estimates the year's tax, suggests which positions to sell or trim for a
+loss, checks a buy against the wash sale rule before you place it, and writes Form 8949 rows. It works on your
+brokers' trade exports, and on the virtual trades for a what-if.</p>
+<aside class="callout warn" role="note">
+<p><strong>Warning:</strong> Planning estimates, not tax advice. Your broker's 1099-B or 1099-DA and a tax professional have the
+final word. OTT never sells anything: every sale it suggests is an order you place by hand.</p>
+</aside>
+<h2 id="setting-up">Setting up<a class="anchor" href="#setting-up" title="Permanent link">#</a></h2>
+<p>Three steps: your profile, your trades, then the reports.</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott tax profile --status single --other-income 110000 --state-rate 0.05 --ira roth
+$ ott tax import schwab_2026.csv
+$ ott tax import coinbase_2026.csv
+$ ott tax report</code></pre></div>
+<p><code>ott tax import</code> adds a broker export to <code>&lt;data&gt;/tax/trades.csv</code>. Run it again for each broker; a trade already there
+is skipped, and <code>--replace</code> starts over.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File (in the data folder)</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tax/trades.csv</code></td>
+<td>every trade, written by <code>ott tax import</code> (or give one with <code>--trades FILE</code>)</td>
+</tr>
+<tr>
+<td><code>tax/profile.json</code></td>
+<td>filing status, other income, carryforwards, state rate, lot method, IRA accounts (<code>ott tax profile</code>)</td>
+</tr>
+<tr>
+<td><code>tax/marks.csv</code></td>
+<td><code>year,symbol,price</code>: Section 1256 contracts' year-end prices (optional)</td>
+</tr>
+<tr>
+<td><code>tax/replacements.json</code></td>
+<td>your own wash sale groups and replacement ideas (optional)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-trades-csv">The trades CSV<a class="anchor" href="#the-trades-csv" title="Permanent link">#</a></h3>
+<div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>date,account,symbol,action,qty,price,fees,kind[,multiplier,underlying,lot]
+2026-03-02,schwab,NVDA,BUY,100,120,0.00,stock
+03/05/2026,schwab,AAPL261218C00250000,BTO,2,4.10,1.30,option
+2026-04-01,coinbase,ETH-USD,SELL,0.5,3900,2.10,crypto
+2026-04-01,schwab,SPX261218C05000000,BUY,1,25.00,0.65,1256</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What to put</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date</code></td>
+<td><code>YYYY-MM-DD</code> (a time after it is ignored) or <code>MM/DD/YYYY</code></td>
+</tr>
+<tr>
+<td><code>account</code></td>
+<td>any name: <code>schwab</code>, <code>roth</code>, <code>coinbase</code>. Name your IRA accounts in the profile (<code>--ira</code>)</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>BUY, SELL, SHORT, COVER, EXPIRE; BTO, STC, STO, BTC, "sell short" and "buy to cover" are read too</td>
+</tr>
+<tr>
+<td><code>qty</code></td>
+<td>shares, contracts or coins, always positive</td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>per share or coin; for an option, per share of the option (the multiplier makes the contract)</td>
+</tr>
+<tr>
+<td><code>fees</code></td>
+<td>the whole trade's commission and fees (<code>$</code> and commas are fine)</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>stock (or etf), option (an OCC symbol is read as an option even when empty), crypto, or 1256 (index options such as SPX and NDX, regulated futures)</td>
+</tr>
+<tr>
+<td><code>multiplier</code>, <code>underlying</code>, <code>lot</code></td>
+<td>optional: 100 for an option unless set; the underlying from the OCC symbol; a specific lot id for a sale</td>
+</tr>
+</tbody>
+</table></div>
+<p>A BUY while short covers first, and a SELL of an option or future with nothing held opens a short. A stock or coin
+sale beyond what is held is flagged and left out: import the earlier buys.</p>
+<h3 id="the-profile">The profile<a class="anchor" href="#the-profile" title="Permanent link">#</a></h3>
+<p><code>ott tax profile</code> with no options shows it; with options it sets them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--status single|mfj|mfs|hoh</code>, <code>--year Y</code></td>
+<td>filing status and tax year</td>
+</tr>
+<tr>
+<td><code>--other-income N</code>, <code>--qualified-dividends N</code></td>
+<td>wages, interest and ordinary dividends; qualified dividends</td>
+</tr>
+<tr>
+<td><code>--other-st N</code>, <code>--other-lt N</code></td>
+<td>gains outside OTT (short and long term)</td>
+</tr>
+<tr>
+<td><code>--st-carryforward N</code>, <code>--lt-carryforward N</code></td>
+<td>losses carried in from last year</td>
+</tr>
+<tr>
+<td><code>--investment-income N</code></td>
+<td>other investment income (for the 3.8% NIIT)</td>
+</tr>
+<tr>
+<td><code>--itemized N</code></td>
+<td>itemized deductions (-1 for the standard deduction)</td>
+</tr>
+<tr>
+<td><code>--state-rate 0.05</code></td>
+<td>a flat state rate</td>
+</tr>
+<tr>
+<td><code>--method fifo|lifo|hifo|lofo</code></td>
+<td>the lot method (use your broker's)</td>
+</tr>
+<tr>
+<td><code>--ira roth,ira</code></td>
+<td>accounts where a buy makes a loss permanent</td>
+</tr>
+<tr>
+<td><code>--crypto-wash on|off</code></td>
+<td>apply the wash sale rule to spot crypto (off under 2026 law)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-commands">The commands<a class="anchor" href="#the-commands" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ott tax lots [--all] [--symbol S]</code></td>
+<td>open lots: basis (wash sale adjusted), value and gain today, the day each turns long term; <code>--all</code> adds the closed lots</td>
+</tr>
+<tr>
+<td><code>ott tax report [--year Y] [--account A]</code></td>
+<td>realized gains: short term, long term, Section 1256 (60 / 40), by account; every wash sale; the flags</td>
+</tr>
+<tr>
+<td><code>ott tax estimate [--year Y]</code></td>
+<td>federal tax, NIIT, state tax, the $3,000 loss limit and carryforward, the tax with and without OTT's trades, a trader tax status what-if</td>
+</tr>
+<tr>
+<td><code>ott tax harvest [--mode st|all|amount] [--amount N]</code></td>
+<td>the lots to sell or trim for a loss, the first safe day to buy back, replacements</td>
+</tr>
+<tr>
+<td><code>ott tax wash SYMBOL</code></td>
+<td>the wash sale guard before a buy</td>
+</tr>
+<tr>
+<td><code>ott tax wash --all [--events FILE]</code></td>
+<td>every recent loss's wash window (the manager's wash job)</td>
+</tr>
+<tr>
+<td><code>ott tax methods SYMBOL QTY --price P [--account A]</code></td>
+<td>which lots a sale closes under FIFO, LIFO, HIFO and LOFO, and the tax each way</td>
+</tr>
+<tr>
+<td><code>ott tax 8949 [--year Y] [--out FILE]</code></td>
+<td>Form 8949 rows as CSV; Section 1256 rows for Form 6781</td>
+</tr>
+<tr>
+<td><code>ott tax import FILE.csv [--replace]</code></td>
+<td>add a broker export</td>
+</tr>
+<tr>
+<td><code>ott tax profile [...]</code></td>
+<td>show or set the profile</td>
+</tr>
+</tbody>
+</table></div>
+<p>Options for every command:</p>
+<ul>
+<li><code>--date YYYY-MM-DD</code>: "today" (default: the real today). <code>--year Y</code>: the tax year.</li>
+<li><code>--virtual</code>: add the virtual trader's fills (account <code>virtual</code> for stocks and options, <code>virtual-crypto</code> for crypto).</li>
+<li>Prices for the open lots: <code>--price SYM=P,SYM=P</code>, <code>--prices FILE</code> (<code>symbol,price</code> lines), or <code>--fetch</code> (the last
+  close from the data sources; options still need <code>--price</code>).</li>
+<li><code>--trades FILE</code>, <code>--tables FILE</code>, <code>--data-dir DIR</code>; <code>--status</code> and <code>--method</code> override the profile.</li>
+<li><code>--json</code> on lots, report, estimate, harvest and wash.</li>
+</ul>
+<h2 id="a-year-in-a-few-commands">A year in a few commands<a class="anchor" href="#a-year-in-a-few-commands" title="Permanent link">#</a></h2>
+<p>This example makes three days of synthetic SPY and ETH-USD quotes and places virtual trades: SPY bought and sold at
+a loss on 12/07 and bought back on 12/08 and 12/09 (a wash sale), and ETH-USD sold at a loss on 12/08 and bought back
+on 12/09 (no wash sale: spot crypto). Then it runs every report with <code>--virtual</code>.</p>
+<div class="example"><div class="example-head"><span class="badge">Example</span> <code>docs/examples/32-taxes.sh</code> / <code>.ps1</code></div><div class="tabs" data-tabs="os"><div class="tab-row" role="tablist"><button role="tab" type="button" class="on" data-os="linux" aria-selected="true" id="t21l">Linux</button><button role="tab" type="button" data-os="windows" aria-selected="false" id="t21w">Windows</button></div><div class="tab-pane on" data-os="linux" role="tabpanel" aria-labelledby="t21l"><div class="code "><div class="code-bar"><span>bash</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+ott data synth --out eth.csv --underlying ETH-USD --spot 3000 --days 3 --seed 2 --expiries 2026-12-01
+ott data import --csv spy.csv
+ott data import --csv eth.csv
+ott order buy SPY 100 --at 2026-12-07T10:00 --yes
+ott order sell SPY 100 --at 2026-12-07T15:30 --yes
+ott order buy SPY 60 --at 2026-12-08T10:00 --yes
+ott order buy SPY 20 --at 2026-12-09T11:00 --yes
+ott order buy ETH-USD 2 --at 2026-12-07T10:00 --yes
+ott order sell ETH-USD 2 --at 2026-12-08T15:00 --yes
+ott order buy ETH-USD 1 --at 2026-12-09T10:00 --yes
+ott tax profile --status single --other-income 90000 --state-rate 0.05
+ott tax report --virtual --year 2026
+ott tax lots --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+ott tax wash ETH-USD --virtual --date 2026-12-09
+ott tax wash SPY --virtual --date 2027-01-10
+ott tax methods SPY 30 --price 590 --virtual --date 2026-12-09
+ott tax estimate --virtual --year 2026 --date 2026-12-09
+ott tax harvest --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+ott tax 8949 --virtual --year 2026</code></pre></div></div><div class="tab-pane" data-os="windows" role="tabpanel" aria-labelledby="t21w"><div class="code "><div class="code-bar"><span>powershell</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+ott data synth --out eth.csv --underlying ETH-USD --spot 3000 --days 3 --seed 2 --expiries 2026-12-01
+ott data import --csv spy.csv
+ott data import --csv eth.csv
+ott order buy SPY 100 --at 2026-12-07T10:00 --yes
+ott order sell SPY 100 --at 2026-12-07T15:30 --yes
+ott order buy SPY 60 --at 2026-12-08T10:00 --yes
+ott order buy SPY 20 --at 2026-12-09T11:00 --yes
+ott order buy ETH-USD 2 --at 2026-12-07T10:00 --yes
+ott order sell ETH-USD 2 --at 2026-12-08T15:00 --yes
+ott order buy ETH-USD 1 --at 2026-12-09T10:00 --yes
+ott tax profile --status single --other-income 90000 --state-rate 0.05
+ott tax report --virtual --year 2026
+ott tax lots --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+ott tax wash ETH-USD --virtual --date 2026-12-09
+ott tax wash SPY --virtual --date 2027-01-10
+ott tax methods SPY 30 --price 590 --virtual --date 2026-12-09
+ott tax estimate --virtual --year 2026 --date 2026-12-09
+ott tax harvest --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+ott tax 8949 --virtual --year 2026
+Pop-Location; Remove-OttScratch</code></pre></div></div></div><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output (run in a scratch data folder)</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 600
+wrote 195 records to spy.csv
+$ ott data synth --out eth.csv --underlying ETH-USD --spot 3000 --days 3 --seed 2 --expiries 2026-12-01
+wrote 39 records to eth.csv
+$ ott data import --csv spy.csv
+imported 195 records into ~/ott_data/store (store now 195)
+$ ott data import --csv eth.csv
+imported 39 records into ~/ott_data/store (store now 234)
+$ ott order buy SPY 100 --at 2026-12-07T10:00 --yes
+preview (virtual) at 2026-12-07T10:00:00 ET
+  BTO 100 SPY  market  DAY
+  est price 600.30  fees 0.00  cash change -60030.00
+  buying power 100000.00 -&gt; 39970.00
+order #1 filled: filled 100 at 600.30
+$ ott order sell SPY 100 --at 2026-12-07T15:30 --yes
+preview (virtual) at 2026-12-07T15:30:00 ET
+  STC 100 SPY  market  DAY
+  est price -583.0284  fees 0.00  cash change 58302.84
+  buying power 39970.00 -&gt; 98272.84
+order #2 filled: filled 100 at 583.0284
+$ ott order buy SPY 60 --at 2026-12-08T10:00 --yes
+preview (virtual) at 2026-12-08T10:00:00 ET
+  BTO 60 SPY  market  DAY
+  est price 573.5766  fees 0.00  cash change -34414.596
+  buying power 98272.84 -&gt; 63858.244
+order #3 filled: filled 60 at 573.5766
+$ ott order buy SPY 20 --at 2026-12-09T11:00 --yes
+preview (virtual) at 2026-12-09T11:00:00 ET
+  BTO 20 SPY  market  DAY
+  est price 595.6776  fees 0.00  cash change -11913.552
+  buying power 63858.244 -&gt; 51944.692
+order #4 filled: filled 20 at 595.6776
+$ ott order buy ETH-USD 2 --at 2026-12-07T10:00 --yes
+preview (virtual crypto) at 2026-12-07T10:00:00 ET
+  buy 2 ETH-USD  market  GTC
+  est price 3001.50  notional 6003.00  fee 36.018
+  crypto cash 100000.00
+order C1 filled: filled 2 at 3001.50, fee 36.018
+$ ott order sell ETH-USD 2 --at 2026-12-08T15:00 --yes
+preview (virtual crypto) at 2026-12-08T15:00:00 ET
+  sell 2 ETH-USD  market  GTC
+  est price 2885.7864  notional 5771.5728  fee 34.6294
+  crypto cash 93960.982
+order C2 filled: filled 2 at 2885.7864, fee 34.6294
+$ ott order buy ETH-USD 1 --at 2026-12-09T10:00 --yes
+preview (virtual crypto) at 2026-12-09T10:00:00 ET
+  buy 1 ETH-USD  market  GTC
+  est price 2894.6866  notional 2894.6866  fee 17.3681
+  crypto cash 99697.9254
+order C3 filled: filled 1 at 2894.6866, fee 17.3681
+$ ott tax profile --status single --other-income 90000 --state-rate 0.05
+~/ott_data/tax/profile.json (saved)
+  year 2026, filing status single, lot method fifo
+  other ordinary income $90000.00, qualified dividends $0.00, other investment income $0.00
+  gains outside OTT: short $0.00, long $0.00
+  losses carried in: short $0.00, long $0.00
+  deductions standard, state rate 5%
+  IRA accounts: none; wash sale rule on spot crypto off (2026 law)
+$ ott tax report --virtual --year 2026
+Realized 2026: 2 closed lot(s)
+                                 proceeds           cost     wash adj           gain
+  short term (8949 part I)      $64039.78      $66069.02     $1381.73       -$647.51
+  long term (8949 part II)          $0.00          $0.00        $0.00          $0.00
+  Section 1256 (6781)                                                          $0.00  (60% long $0.00 / 40% short $0.00)
+  net: -$647.51
+    virtual: -$345.43
+    virtual-crypto: -$302.07
+
+Wash sales (loss disallowed now; added to the replacement&#x27;s basis):
+  2026-12-07 sold 60 SPY (lot #1): $1036.30 -&gt; lot #3 SPY bought 2026-12-08 (virtual)
+  2026-12-07 sold 20 SPY (lot #1): $345.43 -&gt; lot #4 SPY bought 2026-12-09 (virtual)
+  total disallowed $1381.73
+Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax lots --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+lot   account      symbol                 side            qty opened            basis        value         gain  term
+3     virtual      SPY                    long             60 2026-12-08    $35450.89    $35188.80     -$262.09  short until 2027-12-09, wash +$1036.30
+4     virtual      SPY                    long             20 2026-12-09    $12258.98    $11729.60     -$529.38  short until 2027-12-10, wash +$345.43
+5     virtual-crypto ETH-USD                long              1 2026-12-09     $2912.05     $2921.60        $9.55  short until 2027-12-10
+unrealized gain on the priced lots: -$781.93 (prices: --prices, --price, --fetch)
+$ ott tax wash ETH-USD --virtual --date 2026-12-09
+CHECK spot crypto: no wash sale rule under 2026 law (crypto_wash_sales off)
+      (any loss sale of ETH-USD in the next 30 days also washes against this buy)
+$ ott tax wash SPY --virtual --date 2027-01-10
+OK    buying SPY on 2027-01-10 washes no recent loss in OTT&#x27;s records
+      (any loss sale of SPY in the next 30 days also washes against this buy)
+$ ott tax methods SPY 30 --price 590 --virtual --date 2026-12-09
+  fifo: lot #3 x30  short -$25.45, long $0.00, tax -$6.87
+  lifo: lot #4 x20 lot #3 x10  short -$467.47, long $0.00, tax -$126.22
+  hifo: lot #4 x20 lot #3 x10  short -$467.47, long $0.00, tax -$126.22
+  lofo: lot #3 x30  short -$25.45, long $0.00, tax -$6.87
+$ ott tax estimate --virtual --year 2026 --date 2026-12-09
+Tax estimate 2026 (single; tables: IRS Rev. Proc. 2025-32 (tax year 2026, a...)
+  OTT trades: short -$647.51, long $0.00, 1256 $0.00; other ordinary income $90000.00
+  after netting and carryforwards: short -$647.51, long $0.00, net -$647.51
+  net loss: $647.51 against ordinary income; carried to 2027: short $0.00, long $0.00
+  AGI $89352.49, taxable $73252.49 (ordinary $73252.49, long-term + qualified dividends $0.00)
+  long-term rates: 0% on $0.00, 15% on $0.00, 20% on $0.00
+  federal income tax $10827.55, NIIT $0.00, state -$32.38
+  total $10795.17; without OTT&#x27;s trades $10970.00 -&gt; the trades&#x27; tax -$174.83
+  the next dollar: short term 27%, long term 27%
+  wash sales disallowed this year: $1381.73 (in the replacements&#x27; basis)
+  trader tax status what-if (475(f) mark-to-market: all ordinary, no wash sales, no $3,000 limit): total $10422.11
+Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax harvest --virtual --date 2026-12-09 --price SPY=586.48,ETH-USD=2921.60
+Tax-loss harvest 2026-12-09 (2026): realized short -$647.51, long $0.00, 1256 $0.00
+  goal (offset every net gain plus the loss limit): a loss of $2352.49
+  nothing to sell: no priced lot at a loss
+  WAIT lot #3 SPY (-$262.09): lot #4 (virtual) was bought 2026-12-09: a sale at a loss before 2027-01-09 is a wash sale unless that lot is sold too
+  WAIT lot #4 SPY (-$529.38): lot #3 (virtual) was bought 2026-12-08: a sale at a loss before 2027-01-08 is a wash sale unless that lot is sold too
+Every sale is yours to place by hand. Planning estimate only, not tax advice: your 1099-B / 1099-DA and a tax professional have the final word.
+$ ott tax 8949 --virtual --year 2026
+form,part,box,description,date_acquired,date_sold,proceeds,cost,code,adjustment,gain,account,lot
+8949,I,A,100 sh SPY,12/07/2026,12/07/2026,58302.84,60030.00,W,1381.73,-345.43,virtual,1
+8949,I,G,2 ETH-USD,12/07/2026,12/08/2026,5736.94,6039.02,,0.00,-302.07,virtual-crypto,2</code></pre></div></div>
+<aside class="callout note" role="note">
+<p><strong>Note:</strong> Virtual trades are not taxable. <code>--virtual</code> is a what-if: what your tax would look like if those trades
+were real. Your real trades come from <code>ott tax import</code>.</p>
+</aside>
+<h3 id="reading-the-report">Reading the report<a class="anchor" href="#reading-the-report" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Realized gains</strong> are split into short term (Form 8949 part I), long term (part II) and Section 1256 (Form 6781),
+  with proceeds, cost, the wash sale adjustment and the gain, then the net by account.</li>
+<li><strong>Wash sales</strong> lists each loss that was disallowed: which sale, how much, and which replacement lot got it added
+  to its basis. In the example, the 12/07 SPY loss is spread over the two buy-backs: 60 shares on 12/08 and 20 on 12/09.
+  The remaining 20 shares' loss (-$345.43) is the part still allowed.</li>
+<li><strong>Lots</strong> shows <code>wash +$...</code> on each replacement lot: the disallowed loss is in its basis, so you get it back when
+  you sell that lot.</li>
+</ul>
+<h3 id="the-wash-sale-guard">The wash sale guard<a class="anchor" href="#the-wash-sale-guard" title="Permanent link">#</a></h3>
+<p>Before you buy, ask:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott tax wash SPY --virtual --date 2026-12-09
+WASH  buying SPY on 2026-12-09 makes up to $690.86 of the loss on the sale of 40 SPY on 2026-12-07 (lot #1, virtual) a wash sale; the first safe day is 2027-01-07
+      (any loss sale of SPY in the next 30 days also washes against this buy)</code></pre></div>
+<p>(That answer is from the same kind of data with only the 12/08 buy-back.) The verdicts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WASH</code></td>
+<td>a recent loss this buy would disallow: how much, and the first safe day</td>
+</tr>
+<tr>
+<td><code>NOTE</code></td>
+<td>an open lot at a loss that this buy would block from harvesting</td>
+</tr>
+<tr>
+<td><code>CHECK</code></td>
+<td>a look-alike: an option on the stock, a fund on the same index, or spot crypto (no rule today)</td>
+</tr>
+<tr>
+<td><code>OK</code></td>
+<td>no recent loss in OTT's records</td>
+</tr>
+</tbody>
+</table></div>
+<p>The exit code is 3 when a buy now is a wash sale, so a script can stop before a buy. <code>ott tax wash --all</code> lists every
+recent loss's window; the manager runs it as its wash job and can alert you (<a href="manager-and-alerts.html">The manager and alerts</a>).</p>
+<h3 id="harvesting-losses">Harvesting losses<a class="anchor" href="#harvesting-losses" title="Permanent link">#</a></h3>
+<p><code>ott tax harvest</code> picks the lots to sell or trim for a loss. At each step it takes the lot that saves the most tax per
+dollar of loss, and trims the last one to the loss still needed (whole shares and contracts; coins to 8 decimals).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>--mode</code></th>
+<th>The goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>st</code></td>
+<td>offset the net short-term gain</td>
+</tr>
+<tr>
+<td><code>all</code> (the default)</td>
+<td>offset every net gain plus $3,000 against ordinary income</td>
+</tr>
+<tr>
+<td><code>amount --amount N</code></td>
+<td>a dollar loss you choose</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each line gives the loss, the first safe day to buy back, and replacements that keep a similar exposure (from
+<code>replacements.json</code>: check each fund's index yourself). A lot that a buy in the last 30 days would turn into a wash sale
+is listed as <strong>WAIT</strong>, as in the example: both SPY lots were bought within 30 days, so selling either at a loss now
+would be washed by the other. Under "Gains" it lists lots about to turn long term and the room left at the 0% rate.</p>
+<p>To price the lots from the data sources instead of <code>--price</code>:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott tax harvest --fetch
+$ ott tax lots --fetch</code></pre></div>
+<h3 id="the-estimate">The estimate<a class="anchor" href="#the-estimate" title="Permanent link">#</a></h3>
+<p><code>ott tax estimate</code> nets short against long term after the carryforwards, takes up to $3,000 of a net loss ($1,500
+married filing separately) against ordinary income and carries the rest forward, stacks long-term gains and qualified
+dividends at 0 / 15 / 20%, adds the 3.8% NIIT and your state rate. It prints the total with and without OTT's trades
+(<strong>the trades' tax</strong>), the rate on the next dollar of short and long term gain, and a trader tax status (475(f))
+what-if: every gain ordinary, no wash sales, no loss limit.</p>
+<h2 id="the-rules-it-applies">The rules it applies<a class="anchor" href="#the-rules-it-applies" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Holding period.</strong> Long term when sold more than one year after the purchase; the one-year anniversary is still
+  short term. A short sale is short term.</li>
+<li><strong>Wash sales.</strong> A loss sale is a wash sale when the same security, or one in the same identical group, is bought
+  within 30 days before or after it, in any account. The disallowed loss goes into the replacement lot's basis (code W
+  on Form 8949) and the holding period carries over. Replacement shares are matched in the order bought, each share
+  once. A replacement bought in an IRA makes the loss <strong>permanently</strong> lost.</li>
+<li><strong>Look-alikes are flagged, not adjusted:</strong> options on the same stock, funds on the same index (SPY / IVV / VOO),
+  short sales against a long position, and offsetting positions such as stock and a put (straddle rules).</li>
+<li><strong>Crypto.</strong> Spot crypto is property, not a security: no wash sale rule under 2026 law, so a loss can be harvested and
+  bought back at once (the ETH-USD trade in the example). <code>--crypto-wash on</code> applies the rule if the law changes.
+  Crypto ETFs are securities and follow the stock rules. On Form 8949 the crypto rows get their own box (G in the
+  example).</li>
+<li><strong>Section 1256</strong> contracts are 60% long term and 40% short term, marked at year end from <code>marks.csv</code>, with no wash
+  sale rule.</li>
+</ul>
+<p><strong>Not covered; check by hand:</strong> exercises and assignments (the premium is in the stock's basis), mutual fund and DRIP
+buys that are replacements, wash sales against a replacement already sold before the loss sale, the low-income limit
+on the carryover, collectibles and section 1250 gains, AMT, state rules beyond a flat rate, straddle loss deferral
+amounts, and constructive sale amounts.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Import every account.</strong> A wash sale can come from a buy in another account, an IRA included. Leave one out and
+  OTT cannot see it.</li>
+<li><strong>Use your broker's lot method.</strong> <code>ott tax methods</code> shows how much the choice changes the tax.</li>
+<li><strong>Look at the date.</strong> The reports use today unless you give <code>--date</code> and <code>--year</code>; for last year's return use
+  <code>--year</code>.</li>
+<li><strong>A new tax year</strong> needs that year's federal tables in <code>data/tax/&lt;year&gt;/federal.json</code> (a law change is a data
+  change).</li>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="review.html"><small>Previous</small>Review</a><a class="next" href="utilities.html"><small>Next</small>Utilities</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#setting-up">Setting up</a><ul><li><a href="#the-trades-csv">The trades CSV</a></li><li><a href="#the-profile">The profile</a></li></ul></li><li><a href="#the-commands">The commands</a></li><li><a href="#a-year-in-a-few-commands">A year in a few commands</a><ul><li><a href="#reading-the-report">Reading the report</a></li><li><a href="#the-wash-sale-guard">The wash sale guard</a></li><li><a href="#harvesting-losses">Harvesting losses</a></li><li><a href="#the-estimate">The estimate</a></li></ul></li><li><a href="#the-rules-it-applies">The rules it applies</a></li><li><a href="#pitfalls">Pitfalls</a></li></ul></aside></div></section>
+</main>
+<footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
+education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the
+additional terms in NOTICE.</div><div class="foot-bottom" style="margin-top:18px"><span>&copy; 2026 DataReel Software
+Development</span><span>OTT 2026.001-beta1</span></div></div></footer>
+<script src="assets/ocacore.js"></script>
+<script src="assets/search_index.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

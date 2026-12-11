@@ -1,0 +1,41 @@
+{
+  "_about": "Wash sale groups and harvest replacements. 'identical': treated as the same security (the loss is adjusted). 'similar': possibly substantially identical (flagged, not adjusted; funds on the same index are the usual question). 'replacements': ideas that keep the exposure without being substantially identical; check each fund's index yourself. Review and edit for your own holdings.",
+  "identical": [
+    ["BRK.B", "BRK-B", "BRK/B"],
+    ["GOOGL", "GOOG"],
+    ["BF.B", "BF-B"]
+  ],
+  "similar": [
+    ["SPY", "IVV", "VOO", "SPLG"],
+    ["QQQ", "QQQM"],
+    ["IWM", "VTWO"],
+    ["GLD", "IAU", "GLDM"],
+    ["IBIT", "FBTC", "BITB", "ARKB"],
+    ["VTI", "ITOT", "SCHB"]
+  ],
+  "replacements": {
+    "SPY": ["VTI", "SCHX", "RSP"],
+    "IVV": ["VTI", "SCHX", "RSP"],
+    "VOO": ["VTI", "SCHX", "RSP"],
+    "QQQ": ["VGT", "XLK", "ONEQ"],
+    "IWM": ["IJR", "VB"],
+    "DIA": ["VTV", "SCHD"],
+    "AAPL": ["XLK", "VGT"],
+    "MSFT": ["XLK", "IGV"],
+    "NVDA": ["SMH", "SOXX"],
+    "AMD": ["SMH", "SOXX"],
+    "AVGO": ["SMH", "SOXX"],
+    "TSLA": ["DRIV", "XLY"],
+    "AMZN": ["XLY", "VCR"],
+    "META": ["XLC", "VOX"],
+    "GOOGL": ["XLC", "VOX"],
+    "JPM": ["XLF", "KBE"],
+    "XOM": ["XLE", "VDE"],
+    "IBIT": ["BITO", "BTC-USD (spot, outside the fund)"],
+    "GLD": ["SGOL", "GDX"],
+    "XLK": ["VGT", "QQQ"],
+    "XLF": ["VFH", "KBE"],
+    "XLE": ["VDE", "IYE"],
+    "SMH": ["SOXX", "XSD"]
+  }
+}

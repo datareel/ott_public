@@ -1,0 +1,38 @@
+$ ott data synth --out spy.csv --underlying SPY --spot 600 --days 3 --seed 1 --strikes 590,600,610
+wrote 507 records to spy.csv
+$ ott data import --csv spy.csv
+imported 507 records into ~/ott_data/store (store now 507)
+$ ott chain SPY --exp 2026-12-18
+SPY  spot 586.48  as of 2026-12-09T16:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-18  (9 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       9.45      9.84   30.0%  +0.47 |    590.00 |     12.33     12.83   30.0%  -0.53
+       5.74      5.97   30.0%  +0.33 |    600.00 |     18.40     19.15   30.0%  -0.67
+       3.24      3.37   30.0%  +0.21 |    610.00 |     25.69     26.74   30.0%  -0.79
+$ ott chain SPY --exp 2026-12-11 --at 2026-12-08T12:00
+SPY  spot 579.22  as of 2026-12-08T12:00:00 ET  (IV and delta: Black-Scholes on the mid, rate 0.04)
+
+expiry 2026-12-11  (3 days)
+   call bid  call ask      iv  delta |    strike |   put bid   put ask      iv  delta
+       2.51      2.61   30.1%  +0.26 |    590.00 |     12.87     13.40   30.1%  -0.74
+       0.82      0.86   30.1%  +0.11 |    600.00 |     20.98     21.84   30.0%  -0.89
+       0.21      0.23   30.1%  +0.03 |    610.00 |     30.17     31.40   30.1%  -0.97
+$ ott price SPY261218C00600000
+SPY261218C00600000  american physical, x100, 2026-12-18 (9 days)
+  spot 586.4800 (the store at 2026-12-09T16:00:00 ET), vol 30.01% (implied by the quote's mid), rate 0.0400, yield 0.0000
+  quote: bid 5.74  ask 5.97  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price     5.8550  delta +0.3303  gamma 0.01311  theta/day -0.5769  vega/pt 0.3336  rho/pt +0.0463
+  binomial (American, LR) price     5.8550  delta +0.3307  gamma 0.01315  theta/day -0.5889  vega/pt 0.3336  rho/pt +0.0463
+$ ott price SPY261218C00600000 --spot 595 --vol 0.25
+SPY261218C00600000  american physical, x100, 2026-12-18 (9 days)
+  spot 595.0000 (--spot), vol 25.00% (--vol), rate 0.0400, yield 0.0000
+  quote: bid 5.74  ask 5.97  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price     7.3129  delta +0.4331  gamma 0.01684  theta/day -0.5378  vega/pt 0.3675  rho/pt +0.0617
+  binomial (American, LR) price     7.3129  delta +0.4333  gamma 0.01688  theta/day -0.5520  vega/pt 0.3675  rho/pt +0.0617
+$ ott price SPY261218P00590000 --rate 0.05 --yield 0.013
+SPY261218P00590000  american physical, x100, 2026-12-18 (9 days)
+  spot 586.4800 (the store at 2026-12-09T16:00:00 ET), vol 29.95% (implied by the quote's mid), rate 0.0500, yield 0.0130
+  quote: bid 12.33  ask 12.83  (2026-12-09T16:00:00 ET)
+  Black-Scholes          price    12.5800  delta -0.5334  gamma 0.01441  theta/day -0.5754  vega/pt 0.3660  rho/pt -0.0802
+  binomial (American, LR) price    12.6180  delta -0.5355  gamma 0.01455  theta/day -0.5973  vega/pt 0.3656  rho/pt -0.0683

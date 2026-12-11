@@ -1,0 +1,25 @@
+{
+ "schema": "ott_price_alerts/1",
+ "alerts": [
+  {
+   "id": 1,
+   "symbol": "ALFA",
+   "op": "above",
+   "level": 25.0,
+   "state": "active",
+   "created": "2026-12-08T10:00:00",
+   "fired_time": "",
+   "fired_price": 0.0
+  },
+  {
+   "id": 2,
+   "symbol": "BRVO",
+   "op": "below",
+   "level": 8.5,
+   "state": "fired",
+   "created": "2026-12-08T10:05:00",
+   "fired_time": "2026-12-09T09:41:00",
+   "fired_price": 8.47
+  }
+ ]
+}
