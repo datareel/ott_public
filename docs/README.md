@@ -21,6 +21,7 @@ the windows (phases 1 to 3), review and learning (phase 4); paper and live tradi
 | brokers.md | the broker accounts: `ott broker`, paper and live trading, the switches, the risk gate, the keys |
 | review.md | review and learning: picks, outcome labels, the scoreboard, replay, notes, the CSV exports |
 | tax.md | the tax tools: the trades file, lots and methods, wash sales, the estimate, harvesting, the guard, Form 8949, what is and is not covered |
+| wash_sales.md | the wash sale rules (accounts, IRAs, spouse, options, shorts, partial lots, year end, crypto) and how OTT warns before an order |
 | engine.md | OOA's engine in OTT: the ooa_prod source commit, what was copied, OTT's changes, how to carry OOA fixes over |
 | README_FORMAT.md | the README.md format every directory follows (checked by automate/readme_check.sh) |
 

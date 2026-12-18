@@ -475,6 +475,8 @@ private:
     const bool ok = JV(g, "ok").is_boolean() && JV(g, "ok").get<bool>();
     t += "\nRisk gate: " + std::string(ok ? "passes" : "REFUSES") + "   value " + Money(JD(g, "value")) + "   loss to the stop " + Money(JD(g, "loss")) + "\n";
     for(const auto &x : JA(g, "problems")) t += "  - " + (x.is_string() ? x.get<std::string>() : x.dump()) + "\n";
+    // the wash sale check against the tax records (ott tax): a warning, never a refusal
+    if(p.contains("wash_sale") && !JS(JV(p, "wash_sale"), "text").empty()) t += "\n" + JS(JV(p, "wash_sale"), "text");
     t += "\nThe request:\n" + JS(q, "method") + " " + JS(q, "url") + "\n" + JV(q, "body").dump(2) + "\n";
     preview_->SetValue(wxString::FromUTF8(t));
   }

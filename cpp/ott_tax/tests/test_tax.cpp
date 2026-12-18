@@ -497,6 +497,127 @@ TEST(form_8949_and_files) {
   std::filesystem::remove_all(dir);
 }
 
+// One order's what-if (check_order): the warning before an order, across accounts (Webull, a Chase brokerage
+// account, a Chase IRA), partial lots, the year a December loss moves out of, the look-back on a sale, options
+TEST(order_check_buy_back) {
+  Settings s;
+  s.ira_accounts.insert("chase_ira");
+  // 100 XYZ bought at $50 on Webull, sold at $40 on 2026-12-01: a $1000 loss
+  std::vector<Trade> v = {T("2026-10-01", "BUY", "XYZ", 100, 50, "webull"), T("2026-12-01", "SELL", "XYZ", 100, 40, "webull")};
+  // buy back 40 in the Chase brokerage account at $30: 40 of the 100 sold units washed, $400, +$10/share
+  Trade o = T("2026-12-10", "BUY", "XYZ", 40, 30, "chase");
+  OrderCheck c = check_order(v, s, o, {});
+  CHECK(c.washes_any());
+  CHECK_NEAR(c.disallowed, 400);
+  CHECK_NEAR(c.permanent, 0);
+  CHECK(c.washes.size() == 1);
+  CHECK(c.washes[0].role == "replacement");
+  CHECK_NEAR(c.washes[0].basis_add_ps, 10);
+  CHECK_NEAR(c.washes[0].new_basis_ps, 40);
+  CHECK(c.washes[0].hold_carried == D("2026-12-01") - D("2026-10-01"));
+  CHECK(c.safe_day == D("2027-01-01"));
+  CHECK_NEAR(c.year_change[2026], 400);
+  // the same buy in the Chase IRA: the loss is lost for good
+  o.account = "chase_ira";
+  c = check_order(v, s, o, {});
+  CHECK_NEAR(c.disallowed, 400);
+  CHECK_NEAR(c.permanent, 400);
+  CHECK(c.washes[0].permanent);
+  CHECK_NEAR(c.washes[0].basis_add_ps, 0);
+  // more than sold: only the sold units wash
+  o = T("2026-12-10", "BUY", "XYZ", 250, 30, "chase");
+  c = check_order(v, s, o, {});
+  CHECK_NEAR(c.disallowed, 1000);
+  // after the window: nothing
+  o = T("2027-01-01", "BUY", "XYZ", 100, 30, "chase");
+  c = check_order(v, s, o, {});
+  CHECK(!c.washes_any());
+  // a December loss and a January buy: the loss leaves 2026
+  o = T("2026-12-31", "BUY", "XYZ", 100, 30, "webull");
+  v[1].date = D("2026-12-15");
+  o.date = D("2027-01-05");
+  c = check_order(v, s, o, {});
+  CHECK_NEAR(c.disallowed, 1000);
+  CHECK_NEAR(c.year_change[2026], 1000);
+  CHECK(c.year_change.count(2027) == 0);
+}
+
+TEST(order_check_sale_look_back) {
+  Settings s;
+  s.ira_accounts.insert("chase_ira");
+  // 100 held since June at $50; 30 more bought in the IRA on 2026-12-05; selling the 100 at $40 on 12-15 books a
+  // $1000 loss, and 30 of it washes against the IRA buy (lost for good)
+  std::vector<Trade> v = {T("2026-06-01", "BUY", "ABC", 100, 50, "chase"), T("2026-12-05", "BUY", "ABC", 30, 41, "chase_ira")};
+  Trade o = T("2026-12-15", "SELL", "ABC", 100, 40, "chase");
+  OrderCheck c = check_order(v, s, o, {});
+  CHECK_NEAR(c.realized, -1000);
+  CHECK_NEAR(c.disallowed, 300);
+  CHECK_NEAR(c.permanent, 300);
+  CHECK(c.washes.size() == 1 && c.washes[0].role == "loss_sale");
+  CHECK(c.safe_day == D("2027-01-15"));
+  CHECK_NEAR(c.year_change[2026], -700);
+  // a sale at a gain: nothing to wash
+  o.price = 60;
+  c = check_order(v, s, o, {});
+  CHECK(!c.washes_any());
+  CHECK(c.safe_day == 0);
+  // no price for a sale: no amounts, a note
+  o.price = 0;
+  c = check_order(v, s, o, {});
+  CHECK(!c.washes_any());
+  CHECK(!c.notes.empty());
+}
+
+TEST(order_check_options_crypto_short) {
+  Settings s;
+  std::vector<Trade> v = {T("2026-11-01", "BUY", "NVDA", 100, 150), T("2026-12-01", "SELL", "NVDA", 100, 130)};
+  // a call on the stock: flagged (an option to buy is a replacement under section 1091(a)), not adjusted
+  Trade o = T("2026-12-10", "BUY", "NVDA270115C00140000", 1, 5, "brk", Kind::Option);
+  OrderCheck c = check_order(v, s, o, {});
+  CHECK(!c.washes_any());
+  CHECK(!c.checks.empty());
+  // spot crypto: exempt under 2026 law
+  std::vector<Trade> cv = {T("2026-11-01", "BUY", "BTC-USD", 1, 90000, "brk", Kind::Crypto),
+                           T("2026-12-01", "SELL", "BTC-USD", 1, 80000, "brk", Kind::Crypto)};
+  c = check_order(cv, s, T("2026-12-02", "BUY", "BTC-USD", 1, 79000, "brk", Kind::Crypto), {});
+  CHECK(c.exempt);
+  s.crypto_wash = true;
+  c = check_order(cv, s, T("2026-12-02", "BUY", "BTC-USD", 1, 79000, "brk", Kind::Crypto), {});
+  CHECK(!c.exempt);
+  CHECK_NEAR(c.disallowed, 10000);
+  // a short covered at a loss, shorted again within 30 days (section 1091(e))
+  s = Settings();
+  std::vector<Trade> sv = {T("2026-11-01", "SHORT", "QQQ", 10, 500), T("2026-12-01", "COVER", "QQQ", 10, 520)};
+  c = check_order(sv, s, T("2026-12-05", "SHORT", "QQQ", 10, 515), {});
+  CHECK_NEAR(c.disallowed, 200);
+}
+
+TEST(wash_windows_open) {
+  Settings s;
+  std::vector<Trade> v = {T("2026-10-01", "BUY", "XYZ", 100, 50, "webull"), T("2026-12-01", "SELL", "XYZ", 100, 40, "webull"),
+                          T("2026-12-05", "BUY", "XYZ", 40, 30, "chase"),
+                          T("2026-09-01", "BUY", "AAA", 10, 10, "chase"), T("2026-12-10", "BUY", "AAA", 10, 8, "webull")};
+  Book b = book(v, s);
+  auto w = wash_windows(b, s, D("2026-12-18"));
+  bool loss = false, buy = false;
+  for(const auto &x : w) {
+    if(x.kind == "loss_sale" && x.symbol == "XYZ") {
+      loss = true;
+      CHECK_NEAR(x.qty, 60);
+      CHECK_NEAR(x.loss, 600);
+      CHECK_NEAR(x.washed, 400);
+      CHECK(x.closes == D("2026-12-31"));
+    }
+    if(x.kind == "recent_buy" && x.symbol == "AAA") {
+      buy = true;
+      CHECK(x.closes == D("2027-01-09"));
+    }
+  }
+  CHECK(loss && buy);
+  // a month on, every window has closed
+  CHECK(wash_windows(b, s, D("2027-02-01")).empty());
+}
+
 int main(int argc, char **argv) {
   g_data = argc > 1 ? argv[1] : "../../data";
   return ooa_test::run_all();

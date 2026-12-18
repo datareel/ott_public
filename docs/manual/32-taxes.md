@@ -82,6 +82,8 @@ sale beyond what is held is flagged and left out: import the earlier buys.
 | `ott tax harvest [--mode st\|all\|amount] [--amount N]` | the lots to sell or trim for a loss, the first safe day to buy back, replacements |
 | `ott tax wash SYMBOL` | the wash sale guard before a buy |
 | `ott tax wash --all [--events FILE]` | every recent loss's wash window (the manager's wash job) |
+| `ott tax wash SYMBOL --qty N [--price P] [--side S] [--account A]` | one order's what-if: the loss it washes, the basis it moves, IRA losses lost for good, the first safe day |
+| `ott tax windows` | every wash sale window open today and the day each closes |
 | `ott tax methods SYMBOL QTY --price P [--account A]` | which lots a sale closes under FIFO, LIFO, HIFO and LOFO, and the tax each way |
 | `ott tax 8949 [--year Y] [--out FILE]` | Form 8949 rows as CSV; Section 1256 rows for Form 6781 |
 | `ott tax import FILE.csv [--replace]` | add a broker export |
@@ -138,6 +140,31 @@ WASH  buying SPY on 2026-12-09 makes up to $690.86 of the loss on the sale of 40
 
 The exit code is 3 when a buy now is a wash sale, so a script can stop before a buy. `ott tax wash --all` lists every
 recent loss's window; the manager runs it as its wash job and can alert you ([The manager and alerts](manager-and-alerts.html)).
+
+### Before an order: the wash sale warning
+
+OTT warns and never blocks: buying back lower can be worth a wash sale, because the loss moves into the new shares'
+basis instead of being lost (unless the buy is in an IRA). Ask before any order, at any broker:
+
+```console
+$ ott tax wash XYZ --qty 40 --price 30 --account chase --date 2026-12-18
+WASH SALE WARNING (not blocked): BUY 40 XYZ at $30.00 in chase on 2026-12-18 washes $400.00 of loss
+  - $400.00 of the loss on 40 XYZ sold 2026-12-01 (webull, lot #2)
+    deferred, not lost: +$10.00/share goes into the new shares' basis (now $40.00/share) and their holding period starts 90 days earlier; it comes back when those shares are sold
+  effect on 2026's net realized gain / loss: +$400.00 (that much less loss counts this year)
+  the first day this buy washes nothing: 2027-01-01
+```
+
+- In an IRA account (`ott tax profile --ira chase_ira`) the same buy prints **LOST FOR GOOD**: an IRA buy takes the
+  loss away for good.
+- `--side sell --price P` checks a sale: buys of the same stock in the 30 days before it wash its loss now.
+- A December loss bought back in January leaves December's year: the order check shows each year's change.
+- `ott broker order` and the order ticket run the same check and print the warning above the preview; the order
+  still goes.
+- `ott tax windows` lists every window open today.
+
+The rules, with their sources (accounts, IRAs, your spouse, options, short sales, partial lots, crypto bills):
+docs/wash_sales.md in the source tree.
 
 ### Harvesting losses
 

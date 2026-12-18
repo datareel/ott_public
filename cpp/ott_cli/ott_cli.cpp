@@ -81,6 +81,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include "review_cmd.h"
 #include "broker_cmd.h"
 #include "feed_cmd.h"
+#include "wash_cmd.h"
 #include "market_clock.h"
 #include "alert_router.h"
 #include "watchers.h"
@@ -253,6 +254,10 @@ int fail(const std::string &why) {
 
 std::string upper(std::string s) {
   for(char &c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+  return s;
+}
+std::string lower(std::string s) {
+  for(char &ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
   return s;
 }
 
@@ -4511,7 +4516,7 @@ int tax_load(const Args &a, const char *argv0, TaxCtx &t, bool need_tables) {
   for(const std::string &kv : split_list(a.get("price"))) {
     auto eq = kv.find('=');
     if(eq == std::string::npos) {
-      if(!a.pos.empty() && a.pos[0] == "methods") continue;   // methods' own --price P
+      if(!a.pos.empty() && (a.pos[0] == "methods" || a.pos[0] == "wash")) continue;   // methods' and wash's own --price P
       return fail("--price SYM=P[,SYM=P...]");
     }
     t.prices[upper(kv.substr(0, eq))] = std::atof(kv.substr(eq + 1).c_str());
@@ -4548,7 +4553,11 @@ int cmd_tax(const Args &a, const char *argv0) {
         "       ott tax estimate [--year Y]             federal (brackets, 0/15/20%, NIIT), state, loss limit, carryforward\n"
         "       ott tax harvest [--mode st|all|amount] [--amount N]  lots to sell or trim for a loss; wash windows\n"
         "       ott tax wash SYMBOL                     the wash sale guard: is a buy today a wash sale? first safe day\n"
+        "       ott tax wash SYMBOL --qty N [--price P] [--side buy|sell|short|cover] [--account A]\n"
+        "                                               one order's what-if: the loss it washes, the basis it moves, IRA\n"
         "       ott tax wash --all [--events FILE]      every recent loss's wash window (the manager's wash job)\n"
+        "       ott tax windows                         every wash sale window open today: losses a buy would wash,\n"
+        "                                               recent buys a loss sale would wash, and the day each closes\n"
         "       ott tax methods SYMBOL QTY --price P    the lots a sale closes under FIFO / LIFO / HIFO / LOFO\n"
         "       ott tax 8949 [--year Y] [--out FILE]    Form 8949 / 6781 rows as CSV (wash sale code W)\n"
         "       ott tax profile [--status S --other-income N --state-rate R ...]  the filing profile\n"
@@ -4881,8 +4890,51 @@ int cmd_tax(const Args &a, const char *argv0) {
       }
     return put_events(a, ev, "wash sale windows (" + std::to_string(syms.size()) + " symbols with a loss in 30 days)");
   }
+  if(sub == "windows") {
+    auto w = tax::wash_windows(t.book, t.profile.settings, t.today);
+    if(a.has("json")) std::cout << cli::wash_windows_json(w, t.today).dump(1) << "\n";
+    else {
+      cli::print_wash_windows(w, t.today, std::cout);
+      std::cout << kTaxDisclaimer;
+    }
+    return 0;
+  }
+  if(sub == "wash" && a.pos.size() >= 2 && (a.has("qty") || a.has("side"))) {
+    // one order's what-if: run it through the books with every trade so far (warns; never blocks)
+    tax::Trade o;
+    o.date = t.today;
+    o.symbol = upper(a.pos[1]);
+    o.account = a.get("account", "default");
+    const std::string side = lower(a.get("side", "buy"));
+    if(side != "buy" && side != "sell" && side != "short" && side != "cover") return fail("tax wash: --side buy|sell|short|cover");
+    o.action = upper(side);
+    o.qty = std::atof(a.get("qty", "0").c_str());
+    if(o.qty <= 0) return fail("tax wash: --qty N (shares, contracts or coins)");
+    const std::string pp = a.get("price");
+    if(!pp.empty() && pp.find('=') == std::string::npos) o.price = std::atof(pp.c_str());
+    for(const auto &l : t.book.lots)
+      if(l.symbol == o.symbol) o.kind = l.kind, o.multiplier = l.mult, o.underlying = l.underlying;
+    if(lower(a.get("kind")) == "crypto") o.kind = tax::Kind::Crypto;
+    const tax::OrderCheck c = tax::check_order(t.trades, t.profile.settings, o, t.prices);
+    if(a.has("json")) {
+      std::cout << cli::order_check_json(c).dump(1) << "\n";
+      return c.washes_any() ? 3 : 0;
+    }
+    const std::string what = o.action + " " + qtxt(o.qty) + " " + o.symbol + (c.priced ? " at " + money0(c.price) : "") + " in " +
+                             o.account + " on " + tax::date_text(t.today);
+    if(c.exempt) std::cout << "OK    " << what << ": " << c.exempt_why << "\n";
+    else if(!c.washes_any() && c.checks.empty()) {
+      std::cout << "OK    " << what << " washes no loss in OTT's records\n";
+      if(c.safe_day) std::cout << "      buying it back (any account, IRAs included) before " << tax::date_text(c.safe_day) << " washes this sale's loss\n";
+      for(const auto &n : c.notes) std::cout << "      note: " << n << "\n";
+    } else {
+      cli::print_order_check(c, std::cout, what);
+    }
+    std::cout << kTaxDisclaimer;
+    return c.washes_any() ? 3 : 0;
+  }
   if(sub == "wash") {
-    if(a.pos.size() < 2) return fail("tax wash SYMBOL [--date D] | tax wash --all [--events FILE]");
+    if(a.pos.size() < 2) return fail("tax wash SYMBOL [--qty N --price P --side S --account A] | tax wash --all [--events FILE]");
     const std::string sym = upper(a.pos[1]);
     auto lines = tax::wash_guard(t.book, t.profile.settings, sym, t.today, t.prices);
     bool any = false;
@@ -5013,6 +5065,7 @@ int cmd_data(const Args &a, Ctx &c) {
 int main(int argc, char **argv) {
   platform::init_console();
   Args a = parse_args(argc, argv);
+  cli::set_wash_repo_data(repo_data_dir(argv[0]));   // the wash sale warning on broker orders (wash_cmd.h)
   if(a.cmd.empty() || a.cmd == "help" || a.cmd == "--help" || a.cmd == "-h") {
     usage(std::cout);
     return a.cmd.empty() ? 1 : 0;

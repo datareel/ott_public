@@ -20,6 +20,8 @@ The `ott` command line: one program with a subcommand per task (quote, chart, sc
 | manager_cmd.cpp | `ott manager` (start, stop, status, ensure, run, run-now, pause, resume, reload, test, jobs, init, service) and `ott alerts` (list, follow, rules, mute, unmute, test) |
 | settings_cmd.h | `ott settings`: the interface (the settings files, the history folder) |
 | broker_cmd.h | `ott broker`: the interface (the data folder, the key reader, whether the keys are the shared drsecrets copy) |
+| wash_cmd.h | the wash sale warning before an order and the open windows: the interface (docs/wash_sales.md) |
+| wash_cmd.cpp | loads `<data>/tax` for the check, prints and writes one order's check (`ott tax wash --qty`, the broker order warning) and `ott tax windows` |
 | broker_cmd.cpp | `ott broker` list, account, positions, orders, order (preview, the gate, --yes), cancel, replace, enable / disable, risk, log; --recorded |
 | feed_cmd.h | `ott feed`: the interface (the data folder, the sources folder, the quote store, the key reader) |
 | feed_cmd.cpp | `ott feed run` (one thread a feed, the changed quotes into the quote store every few seconds, `<data>/feed/status.json`, reconnects with back-off) and `ott feed status` |

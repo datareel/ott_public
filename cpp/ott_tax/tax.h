@@ -34,6 +34,8 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 //   tables + profile + totals -> estimate()     federal (brackets, 0/15/20%, NIIT), state, loss limit, carryforward
 //   book + prices -> harvest()                  lots to sell or trim for a loss to offset the year's gains
 //   book + symbol + day -> wash_guard()         "buying now makes the loss on <sale> a wash sale; first safe day"
+//   trades + one order -> check_order()        that order's wash sales: the loss, the basis moved, IRA, the year
+//   book + day -> wash_windows()               every window open today
 //
 // The year's tables (brackets, rates, limits) live in data/tax/<year>/federal.json, so a law change is a data
 // change. No DataReel here: the standard library and nlohmann/json only (it builds into ott and its tests alone).
@@ -139,6 +141,7 @@ struct Sale {
   std::string code;          // W, or "1256", "1256 MTM"
   bool long_term = false;
   bool permanent = false;    // the loss went to an IRA replacement: never recovered
+  int close_seq = 0;         // the closing step's order (the order what-if finds its own sales by it)
   double gain() const { return proceeds - cost + adjustment; }
 };
 
@@ -265,6 +268,57 @@ struct GuardLine {
 };
 std::vector<GuardLine> wash_guard(const Book &b, const Settings &s, const std::string &symbol, Day day,
                                   const std::map<std::string, double> &prices);
+
+// ---- one order's what-if: the wash sale warning before an order (it warns, it never blocks) ----
+// The order is run through build_book() with every trade so far, so it gets the same rule as the books: replacement
+// units in buy order, partial lots split, IRA replacements permanent, the holding period carried, every account.
+struct OrderWash {
+  std::string role;          // "replacement": the order buys replacement units for an earlier loss sale
+                             // "loss_sale": the order's own loss is washed by a buy within 30 days before it
+  std::string sale_symbol, sale_account, repl_symbol, repl_account;
+  int sale_lot = 0, repl_lot = 0;
+  Day sold = 0, bought = 0;
+  double qty = 0;            // units washed
+  double disallowed = 0;     // dollars
+  double basis_add_ps = 0;   // per share added to the replacement's basis (0 when permanent)
+  double new_basis_ps = 0;   // the replacement's adjusted basis per share
+  Day hold_carried = 0;      // days of holding period carried to the replacement
+  bool permanent = false;    // the replacement is in an IRA: the loss is lost for good
+};
+struct OrderCheck {
+  std::string symbol, action, account;
+  double qty = 0, price = 0;
+  bool priced = false;
+  Day day = 0;
+  bool exempt = false;               // spot crypto (rule off) or Section 1256: no wash sale rule
+  std::string exempt_why;
+  double realized = 0;               // a sale or cover: the gain (loss below 0) it books before wash sales
+  double disallowed = 0, permanent = 0;
+  std::vector<OrderWash> washes;
+  std::map<int, double> year_change; // year -> change in that year's net realized gain from this order
+  std::vector<std::string> checks;   // options on the stock, same-index funds, straddles: flagged, not adjusted
+  Day safe_day = 0;                  // a buy: the first day it would wash nothing; a loss sale: the first safe buy back
+  std::vector<std::string> notes;
+  bool washes_any() const { return disallowed > 0.005; }
+};
+// order: date, account, symbol, action (BUY SELL SHORT COVER), qty, price (0 when not known), kind, multiplier
+OrderCheck check_order(const std::vector<Trade> &trades, const Settings &s, Trade order,
+                       const std::map<std::string, double> &prices);
+
+// ---- the wash sale windows open today (the "database" view of every loss and buy that can still wash) ----
+struct WashWindow {
+  std::string kind;          // "loss_sale": a loss sold in the last 30 days that a buy can still wash
+                             // "recent_buy": a buy in the last 30 days that a loss sale of other lots would wash
+  std::string symbol, account, group;
+  int lot = 0;
+  Day day = 0;               // the sale or the buy
+  Day closes = 0;            // the last day of the window (day + 30); safe from closes + 1
+  double qty = 0;            // units still exposed
+  double loss = 0;           // loss_sale: the loss a buy can still wash (dollars, positive)
+  double washed = 0;         // loss_sale: already disallowed
+  bool permanent = false;    // loss_sale: some of it went to an IRA buy
+};
+std::vector<WashWindow> wash_windows(const Book &b, const Settings &s, Day today);
 
 // ---- open lots today ----
 struct OpenView {
