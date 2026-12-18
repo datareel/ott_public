@@ -20,11 +20,11 @@ Coinbase API, written again on DataReel's HTTP client so that they build on Linu
 
 | File | What it is for |
 |---|---|
-| broker.h | the interface: Request, Response, the transports (TLS, recorded), Order, OrderState, Account, Position, Result, BrokerInfo, Broker, make_broker, check_order_class (bracket, oco, trailing stop), the JSON forms |
+| broker.h | the interface: Request, Response, the transports (TLS, recorded), Order, OrderState, Fill (fills()), Account, Position, Result, BrokerInfo, Broker, make_broker, check_order_class (bracket, oco, trailing stop), the JSON forms |
 | broker.cpp | the broker table, make_broker (paper refused where the broker has none), TlsTransport, RecordedTransport (key headers redacted), Broker::send (reads retried once), the JSON forms |
 | alpaca.cpp | Alpaca Trading API v2: paper-api / api.alpaca.markets, APCA key headers; stocks, shorts, options and multi-leg (mleg) orders |
 | schwab.cpp | Schwab Trader API: the OAuth refresh (the access token kept in memory), the account hash, orders (the new id from Location), replace by GET + PUT; schwab_symbol |
-| webull.cpp | Webull OpenAPI (stocks, shorts): the HMAC-SHA256 request signature of Webull's SDK 3.0.4 (webull_signature), accounts, balances, positions, orders by client id |
+| webull.cpp | Webull OpenAPI (stocks, shorts): the HMAC-SHA256 request signature of Webull's SDK 3.0.4 (webull_signature), accounts, balances, positions, orders by client id, the filled order history (fills) |
 | coinbase.cpp | Coinbase Advanced Trade: spot and CFM futures, an ES256 token a request (live only: no paper account) |
 | crypto.h | sha256, hmac_sha256, hex, base64 / base64url, random bytes, uuid4 (portable, no OpenSSL) |
 | crypto.cpp | the SHA-256 (FIPS 180-4) and HMAC (RFC 2104) bodies |

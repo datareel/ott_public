@@ -30,6 +30,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 //
 //   ott broker list                                   the brokers, their switches, the keys they read
 //   ott broker account|positions|orders BROKER        read the account (--mode paper|live; orders: --all)
+//   ott broker fills|pnl BROKER                       the filled orders as trades.csv rows; P&L by ticker (tax_more_cmd.h)
 //   ott broker order BROKER --symbol S --side buy|sell --qty N [--type limit --limit P] [--stop P] [--asset A]
 //                    [--intent open|close] [--risk-stop P] [--price P] [--tif day] [--extended]
 //                    [--legs SYM:buy:open,SYM:sell:open] [--preview | --yes]
@@ -47,6 +48,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 // drsecrets copy (OSA's accounts) is always refused.
 // ----------------------------------------------------------- //
 #include "broker_cmd.h"
+#include "tax_more_cmd.h"
 
 #include <chrono>
 #include <cstdio>
@@ -395,8 +397,9 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
       std::printf("live trading is ON for this broker and asset: every order still passes the risk gate (ott broker risk --mode live)\n");
     return 0;
   }
-  if(sub != "account" && sub != "positions" && sub != "orders" && sub != "order" && sub != "cancel" && sub != "replace")
-    return fail("ott broker list|account|positions|orders|order|cancel|replace|enable|disable|risk|log|halt", 2);
+  if(sub != "account" && sub != "positions" && sub != "orders" && sub != "order" && sub != "cancel" && sub != "replace" &&
+     sub != "fills" && sub != "pnl")
+    return fail("ott broker list|account|positions|orders|fills|pnl|order|cancel|replace|enable|disable|risk|log|halt", 2);
   if(a.pos.size() < 2) return fail("ott broker " + sub + " BROKER (alpaca, schwab, webull, coinbase)", 2);
   const std::string broker = a.pos[1];
   const bk::BrokerInfo *info = bk::broker_info(broker);
@@ -405,6 +408,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   if(int rc = open_broker(a, broker, mode, s, keys, c)) return rc;
   bk::Broker &b = *c.b;
   const bool json = a.has("json");
+  if(sub == "fills" || sub == "pnl") return broker_fills(a, broker, mode, b, data);   // reads only (tax_more_cmd.h)
 
   if(sub == "account") {
     bk::Account x;
