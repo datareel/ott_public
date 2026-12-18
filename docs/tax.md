@@ -53,6 +53,8 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
 | `ott tax report [--year Y] [--account A]` | realized gains: short term, long term, Section 1256 (60 / 40), by account; every wash sale (the loss, the replacement lot, IRA losses lost for good); the flags |
 | `ott tax estimate [--year Y]` | the federal tax (brackets, 0 / 15 / 20% long-term rates, 3.8% NIIT), the state tax, the $3,000 loss limit and the carryforward, the tax with and without OTT's trades, the tax on the next dollar, the room left at 0%, a trader tax status (475(f)) what-if |
 | `ott tax harvest [--mode st\|all\|amount] [--amount N]` | the lots to sell or trim for a loss: `st` offsets the net short-term gain, `all` (the default) every net gain plus the $3,000 against ordinary income, `amount` a dollar figure. Each line gives the loss, the first safe day to buy back, and replacements that keep the exposure. Lots a recent buy would make a wash sale are listed as WAIT. Under "Gains": lots about to turn long term (wait N days to save $X) and the room left at 0% |
+| `ott tax wash SYMBOL --qty N [--price P] [--side buy\|sell\|short\|cover] [--account A]` | one order's what-if, run through the books with every trade: the loss it washes (a buy: earlier loss sales; a sale: buys in the 30 days before it), the basis per share it adds and the new basis, the holding period carried, IRA losses lost for good, each year's change in net gain / loss, the first safe day. Warns only; exit code 3 when it washes a loss |
+| `ott tax windows` | every wash sale window open today: each loss sold in the last 30 days that a buy can still wash, and each recent buy that a loss sale of another lot would wash, with the day each window closes |
 | `ott tax wash SYMBOL` | the wash sale guard before a buy: WASH (a recent loss this buy would disallow, how much, and the first safe day), NOTE (an open lot at a loss that this buy would block from harvesting), CHECK (an option on the stock, a fund on the same index). Exit code 3 when a buy now is a wash sale |
 | `ott tax methods SYMBOL QTY --price P [--account A]` | which lots a sale closes under FIFO, LIFO, HIFO and LOFO, and the gain and the tax each way |
 | `ott tax 8949 [--year Y] [--out FILE]` | Form 8949 rows as CSV: part I / II, box, description, dates, proceeds, cost, code W and the adjustment. Section 1256 rows go on Form 6781 |
@@ -77,6 +79,28 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
   - `--ira roth,ira` (accounts where a buy makes a loss permanent)
   - `--crypto-wash on|off`
 
+## Wash sale warnings
+
+OTT warns before a trade that would make a wash sale and never blocks it: buying back lower can be worth it, because
+the loss moves into the new shares' basis (it is not lost unless the buy is in an IRA). The rules, with sources, are
+in [wash_sales.md](wash_sales.md).
+
+- **Before any order** (a Chase trade you place yourself, too): `ott tax wash SYM --qty N --price P --account A`.
+- **Broker orders** (`ott broker order`, the order ticket): the same check runs against `<data>/tax` in the account
+  named for the broker (webull, alpaca, schwab) and prints a `WASH SALE WARNING (not blocked)` above the preview or
+  the send; `--json` carries it as `wash_sale`. Paper orders are checked as if they were the real account. Crypto and
+  Section 1256 orders are not checked (no rule).
+- **Every open window**: `ott tax windows`; the manager's wash job alerts as windows open and close.
+
+    $ ott tax wash XYZ --qty 40 --price 30 --account chase --date 2026-12-18
+    WASH SALE WARNING (not blocked): BUY 40 XYZ at $30.00 in chase on 2026-12-18 washes $400.00 of loss
+      - $400.00 of the loss on 40 XYZ sold 2026-12-01 (webull, lot #2)
+        deferred, not lost: +$10.00/share goes into the new shares' basis (now $40.00/share) and their holding period starts 90 days earlier; it comes back when those shares are sold
+      effect on 2026's net realized gain / loss: +$400.00 (that much less loss counts this year)
+      the first day this buy washes nothing: 2027-01-01
+
+The same buy with `--account chase_ira` (listed with `ott tax profile --ira chase_ira`) prints "LOST FOR GOOD".
+
 ## The rules it applies
 
 - **Holding period.** A lot is long term when sold more than one year after the purchase: the one-year anniversary is still short term. A short sale is short term.
@@ -87,6 +111,7 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
   - Shares from the same purchase that are still held are not replacements.
   - A replacement bought in an IRA account makes the loss permanently disallowed.
   - Checked against IRS Publication 550's two examples (test_tax).
+  - The full rules and what OTT adjusts, flags or leaves to you: [wash_sales.md](wash_sales.md).
 - **Look-alikes (flagged, not adjusted).** Options on the same stock bought around a loss, funds on the same index (SPY / IVV / VOO, in the "similar" groups), and short sales against a long position (section 1259). Offsetting positions such as stock and a put are flagged too, because straddle rules (section 1092) may defer a loss.
 - **Crypto.** Spot crypto is property, not a security: no wash sale rule under 2026 law, so a loss can be harvested and bought back at once. `--crypto-wash on` applies the rule if the law changes. Crypto ETFs are securities and follow the stock rules.
 - **Section 1256.** Gains and losses are 60% long term and 40% short term. Contracts open at year end are marked at the price in marks.csv, and the next year starts from that mark. There is no wash sale rule.

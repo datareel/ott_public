@@ -49,6 +49,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include "broker_cmd.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -60,6 +61,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include "clock.h"
 #include "platform.h"
 #include "risk.h"
+#include "wash_cmd.h"
 
 namespace ott {
 namespace cli {
@@ -543,9 +545,24 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   bk::GateResult g = bk::check_gate(in, s, risk);
   entry["opening"] = !g.closing;   // a "close" that does not lower a held position counts toward max_orders_day
   entry["gate"] = bk::gate_json(g);
+  // The wash sale warning (wash_cmd.h): checked against <data>/tax in the account named for the broker; it warns
+  // and never holds the order back (a wash sale can be worth taking: the loss moves into the new shares' basis)
+  oj wash;
+  if(o.legs.empty() && !o.symbol.empty() && o.qty > 0) {
+    double held = 0, mark = 0;
+    for(const auto &p : in.positions)
+      if(p.symbol == o.symbol) held += p.qty, mark = p.qty != 0 ? p.market_value / p.qty : mark;
+    std::string action = o.side == "buy" ? "BUY" : held > 0 ? "SELL" : "SHORT";
+    if(o.side == "buy" && held < 0) action = "COVER";
+    double at = o.limit > 0 ? o.limit : o.stop > 0 ? o.stop : price > 0 ? price : std::fabs(mark);
+    if(o.asset == "option" && o.side != "buy" && o.limit <= 0 && price <= 0) at = std::fabs(mark) / 100;   // a contract's value per share
+    wash = wash_order_warning(data, broker, o.symbol, action, o.asset, o.qty, at, mode, !json);
+    if(!wash.is_null()) entry["wash_sale"] = {{"disallowed", wash["disallowed"]}, {"permanent", wash["permanent"]}};
+  }
   if(a.has("preview") || json) {
     oj out = {{"schema", "ott_broker_order/1"}, {"broker", broker}, {"mode", mode}, {"preview", a.has("preview")}, {"order", bk::order_json(o)},
               {"request", bk::request_json(req)}, {"gate", bk::gate_json(g)}};
+    if(!wash.is_null()) out["wash_sale"] = wash;
     if(a.has("preview")) {
       std::cout << (json ? out.dump(2) : "") << (json ? "\n" : "");
       if(!json) {
@@ -573,8 +590,12 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   entry["detail"] = r.ok ? "order " + (st.id.empty() ? st.client_id : st.id) : r.error;
   if(!log_write(data, entry)) std::fprintf(stderr, "warning: the order was sent but could not be written to %s\n", log_path(data).c_str());
   if(!r.ok) return show_result(r);
-  if(json) std::cout << oj({{"schema", "ott_broker_order/1"}, {"broker", broker}, {"mode", mode}, {"preview", false}, {"state", bk::order_state_json(st)},
-                            {"gate", bk::gate_json(g)}}).dump(2) << "\n";
+  if(json) {
+    oj done = {{"schema", "ott_broker_order/1"}, {"broker", broker}, {"mode", mode}, {"preview", false}, {"state", bk::order_state_json(st)},
+               {"gate", bk::gate_json(g)}};
+    if(!wash.is_null()) done["wash_sale"] = wash;
+    std::cout << done.dump(2) << "\n";
+  }
   else std::printf("%s %s: order %s %s (%s)\n", broker.c_str(), mode.c_str(), st.id.empty() ? st.client_id.c_str() : st.id.c_str(), st.status.c_str(),
                    o.client_id.c_str());
   return 0;

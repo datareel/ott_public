@@ -19,7 +19,7 @@ wash sale guard and Form 8949 rows. Planning estimates, not tax advice; every sa
 | File | What it is for |
 |---|---|
 | tax.h | the interface: days and holding periods, trades in (CSV and the virtual journals), the books (lots, sales, wash sales, flags), the tables and profile, the estimate, harvest, the guard, the lot method comparison, Form 8949 |
-| tax.cpp | the code: the BUY / SELL split into opens and closes, lot matching, the wash sale rule (30 days either side, every account, IRA buys permanent, the holding period carried), the Section 1256 year-end mark, netting and the loss limit, the 0 / 15 / 20% stacking, the NIIT, the greedy harvest |
+| tax.cpp | the code (also check_order(): one order's wash sale what-if through the books, and wash_windows(): the windows open today): the BUY / SELL split into opens and closes, lot matching, the wash sale rule (30 days either side, every account, IRA buys permanent, the holding period carried), the Section 1256 year-end mark, netting and the loss limit, the 0 / 15 / 20% stacking, the NIIT, the greedy harvest |
 
 ## Directories
 

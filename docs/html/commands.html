@@ -1968,11 +1968,13 @@ ott tax report [--year Y] [--account A]
 ott tax estimate [--year Y]
 ott tax harvest [--mode st|all|amount] [--amount N]
 ott tax wash SYMBOL | wash --all [--events FILE]
+ott tax wash SYMBOL --qty N [--price P] [--side buy|sell|short|cover] [--account A] [--kind crypto]
+ott tax windows
 ott tax methods SYMBOL QTY --price P [--account A]
 ott tax 8949 [--year Y] [--out FILE]
 ott tax profile [--status S --other-income N --state-rate R ...]</code></pre></div>
-<p>Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard and Form 8949 rows. Planning
-estimates, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
+<p>Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard, one order's wash sale
+what-if, the open wash sale windows and Form 8949 rows. Planning estimates, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2012,6 +2014,18 @@ estimates, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
 <tr>
 <td><code>--events FILE</code></td>
 <td>wash --all: as manager events</td>
+</tr>
+<tr>
+<td><code>--qty N</code> <code>--price P</code></td>
+<td>wash: one order's what-if (the units, and the price per share; a sale needs the price)</td>
+</tr>
+<tr>
+<td><code>--side buy|sell|short|cover</code></td>
+<td>wash --qty: the order's side (default buy)</td>
+</tr>
+<tr>
+<td><code>--kind crypto</code></td>
+<td>wash --qty: a crypto symbol the records do not have yet</td>
 </tr>
 <tr>
 <td><code>--virtual</code></td>
@@ -2071,7 +2085,7 @@ estimates, not tax advice. See <a href="taxes.html">Taxes</a>.</p>
 </tr>
 <tr>
 <td><code>--json</code></td>
-<td>the tax answers (<code>ott_tax_lots/1</code>, <code>ott_tax_report/1</code>, ...)</td>
+<td>the tax answers (<code>ott_tax_lots/1</code>, <code>ott_tax_report/1</code>, <code>ott_tax_order_check/1</code>, <code>ott_tax_windows/1</code>, ...)</td>
 </tr>
 </tbody>
 </table></div>

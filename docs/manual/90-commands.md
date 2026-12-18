@@ -913,13 +913,15 @@ ott tax report [--year Y] [--account A]
 ott tax estimate [--year Y]
 ott tax harvest [--mode st|all|amount] [--amount N]
 ott tax wash SYMBOL | wash --all [--events FILE]
+ott tax wash SYMBOL --qty N [--price P] [--side buy|sell|short|cover] [--account A] [--kind crypto]
+ott tax windows
 ott tax methods SYMBOL QTY --price P [--account A]
 ott tax 8949 [--year Y] [--out FILE]
 ott tax profile [--status S --other-income N --state-rate R ...]
 ```
 
-Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard and Form 8949 rows. Planning
-estimates, not tax advice. See [Taxes](taxes.html).
+Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard, one order's wash sale
+what-if, the open wash sale windows and Form 8949 rows. Planning estimates, not tax advice. See [Taxes](taxes.html).
 
 | Option | What it does |
 |---|---|
@@ -931,6 +933,9 @@ estimates, not tax advice. See [Taxes](taxes.html).
 | `--mode st\|all\|amount` `--amount N` | harvest: what to offset |
 | `--out FILE` | 8949: the CSV to write |
 | `--events FILE` | wash --all: as manager events |
+| `--qty N` `--price P` | wash: one order's what-if (the units, and the price per share; a sale needs the price) |
+| `--side buy\|sell\|short\|cover` | wash --qty: the order's side (default buy) |
+| `--kind crypto` | wash --qty: a crypto symbol the records do not have yet |
 | `--virtual` | add the virtual trader's fills (a what-if) |
 | `--trades FILE` `--tables FILE` | another trades file or tax tables file |
 | `--date YYYY-MM-DD` | the day (default today) |
@@ -945,7 +950,7 @@ estimates, not tax advice. See [Taxes](taxes.html).
 | `--state-rate R` | profile: the state rate (0.05) |
 | `--ira roth,ira` | profile: accounts where a buy makes a loss permanent |
 | `--crypto-wash on\|off` | profile: apply the wash sale rule to spot crypto |
-| `--json` | the tax answers (`ott_tax_lots/1`, `ott_tax_report/1`, ...) |
+| `--json` | the tax answers (`ott_tax_lots/1`, `ott_tax_report/1`, `ott_tax_order_check/1`, `ott_tax_windows/1`, ...) |
 
 ## Utilities
 

@@ -658,6 +658,7 @@ class Builder {
       s.acquired = l.opened;
       s.hold_start = l.hold_start;
       s.sold = st.t.date;
+      s.close_seq = st.t.seq;
       const double gross = st.t.price * l.mult * q, fee = st.t.qty > 0 ? st.t.fees * q / st.t.qty : 0;
       if(l.is_short) {
         s.proceeds = l.basis_ps * q;
@@ -1330,6 +1331,166 @@ std::vector<GuardLine> wash_guard(const Book &b, const Settings &s, const std::s
              " is a wash sale; to harvest it, sell it first and buy after " + date_text(day + 30);
     out.push_back(x);
   }
+  return out;
+}
+
+// ---- one order's what-if ----
+
+OrderCheck check_order(const std::vector<Trade> &trades, const Settings &s, Trade order,
+                       const std::map<std::string, double> &prices) {
+  OrderCheck c;
+  order.symbol = upper(order.symbol);
+  order.action = upper(order.action);
+  std::string und;
+  char right;
+  if(occ_parts(order.symbol, und, right)) {
+    order.kind = Kind::Option;
+    if(order.underlying.empty()) order.underlying = und;
+    if(order.multiplier <= 1) order.multiplier = 100;
+  }
+  if(order.qty <= 0) order.qty = 1;
+  c.symbol = order.symbol;
+  c.action = order.action;
+  c.account = order.account;
+  c.qty = order.qty;
+  c.day = order.date;
+  c.price = order.price;
+  c.priced = order.price > 0;
+  if(!c.priced) price_of(prices, order.symbol, order.price), c.priced = order.price > 0, c.price = order.price;
+  if(wash_exempt(s, order.kind)) {
+    c.exempt = true;
+    c.exempt_why = order.kind == Kind::Crypto ? "spot crypto: no wash sale rule under 2026 law (crypto_wash off)"
+                                              : "Section 1256 contract: marked to market, no wash sale rule";
+    return c;
+  }
+  const bool selling = order.action == "SELL" || order.action == "COVER";
+  if(selling && !c.priced) c.notes.push_back("no price for the sale: give one to see its gain or loss and any wash sale");
+  Book before, after;
+  build_book(trades, s, before, nullptr);
+  std::vector<Trade> all = trades;
+  all.push_back(order);
+  build_book(all, s, after, nullptr);
+  // the order's own steps: build_book numbers the trades in date order (stable), 4 apart
+  std::vector<std::size_t> ix(all.size());
+  for(std::size_t i = 0; i < ix.size(); i++) ix[i] = i;
+  std::stable_sort(ix.begin(), ix.end(), [&](std::size_t a, std::size_t b) { return all[a].date < all[b].date; });
+  int hseq = 0;
+  for(std::size_t p = 0; p < ix.size(); p++)
+    if(ix[p] == all.size() - 1) hseq = static_cast<int>(p + 1) * 4;
+  auto mine = [&](int seq) { return seq >= hseq && seq < hseq + 4; };
+  for(const Sale &x : after.sales)
+    if(mine(x.close_seq) && (c.priced || !selling)) c.realized += x.proceeds - x.cost;
+  for(const WashEvent &w : after.washes) {
+    const Sale &x = after.sales[w.sale];
+    const Lot *r = nullptr;
+    for(const Lot &l : after.lots)
+      if(l.id == w.replacement_lot) r = &l;
+    if(!r) continue;
+    const bool own_sale = mine(x.close_seq), own_buy = mine(r->trade_seq);
+    if(!own_sale && !own_buy) continue;
+    if(own_sale && !c.priced) continue;
+    OrderWash o;
+    o.role = own_sale ? "loss_sale" : "replacement";
+    o.sale_symbol = x.symbol;
+    o.sale_account = x.account;
+    o.sale_lot = x.lot_id;
+    o.repl_symbol = r->symbol;
+    o.repl_account = r->account;
+    o.repl_lot = r->id;
+    o.sold = x.sold;
+    o.bought = r->opened;
+    o.qty = w.qty;
+    o.disallowed = w.disallowed;
+    o.permanent = w.permanent;
+    const double mult = r->mult > 0 ? r->mult : 1;
+    if(!w.permanent) {
+      o.basis_add_ps = w.qty > 0 ? w.disallowed / w.qty / mult : 0;
+      o.new_basis_ps = r->basis_ps / mult;
+      if(!x.is_short) o.hold_carried = x.sold - x.hold_start;
+    }
+    c.disallowed += o.disallowed;
+    if(o.permanent) c.permanent += o.disallowed;
+    c.washes.push_back(o);
+  }
+  // what the order does to each year's net realized gain (a December loss washed by a January buy leaves December's year)
+  std::set<int> years;
+  for(const Sale &x : after.sales) years.insert(year_of(x.sold));
+  for(int y : years) {
+    const Totals a = year_totals(after, y), b0 = year_totals(before, y);
+    const double d = (a.st + a.lt + a.s1256) - (b0.st + b0.lt + b0.s1256);
+    if(std::fabs(d) > 0.005) c.year_change[y] = d;
+  }
+  // flags the order adds (options on the stock, look-alike funds, straddles, short against the box)
+  for(const Flag &f : after.flags) {
+    bool old = false;
+    for(const Flag &g : before.flags)
+      if(g.day == f.day && g.symbol == f.symbol && g.text == f.text) old = true;
+    // a sale of more than the records hold: the records are behind the broker (import the trades); not a wash sale matter
+    if(!old && f.text.find("more than the open lots") != std::string::npos) c.notes.push_back(f.text);
+    else if(!old) c.checks.push_back(date_text(f.day) + " " + f.symbol + ": " + f.text);
+  }
+  if(!selling) {
+    for(const GuardLine &g : wash_guard(before, s, order.symbol, c.day, prices)) {
+      if(g.kind == "flag") c.checks.push_back(g.text);
+      if(g.kind == "loss_sale") c.safe_day = std::max(c.safe_day, g.safe_day);
+    }
+  } else if(c.priced && c.realized < -0.005) {
+    c.safe_day = c.day + 31;
+  }
+  return c;
+}
+
+// ---- the wash sale windows open today ----
+
+std::vector<WashWindow> wash_windows(const Book &b, const Settings &s, Day today) {
+  std::vector<WashWindow> out;
+  for(std::size_t i = 0; i < b.sales.size(); i++) {
+    const Sale &x = b.sales[i];
+    const double raw = x.proceeds - x.cost;
+    if(raw >= -0.005 || x.sold > today || today - x.sold > 30 || wash_exempt(s, x.kind) || x.code == "1256 MTM") continue;
+    double used = 0;
+    bool perm = false;
+    for(const WashEvent &w : b.washes)
+      if(w.sale == i) used += w.qty, perm = perm || w.permanent;
+    WashWindow w;
+    w.kind = "loss_sale";
+    w.symbol = x.symbol;
+    w.account = x.account;
+    w.group = wash_group(s, x.symbol);
+    w.lot = x.lot_id;
+    w.day = x.sold;
+    w.closes = x.sold + 30;
+    w.qty = std::max(0.0, x.qty - used);
+    w.loss = -raw / x.qty * w.qty;
+    w.washed = x.adjustment;
+    w.permanent = perm;
+    out.push_back(w);
+  }
+  for(const Lot &l : b.lots) {
+    if(l.split_from || l.opened > today || today - l.opened > 30 || wash_exempt(s, l.kind)) continue;
+    // a buy matters only while another lot of the same group is open: selling that one at a loss washes against it
+    const std::string g = wash_group(s, l.symbol);
+    bool other = false;
+    for(const Lot &m : b.lots)
+      if(m.qty > kEps && m.trade_seq != l.trade_seq && m.is_short == l.is_short && wash_group(s, m.symbol) == g) other = true;
+    double left = 0;
+    for(const Lot &m : b.lots)
+      if(m.trade_seq == l.trade_seq) left += m.repl_left;
+    if(!other || left <= kEps) continue;
+    WashWindow w;
+    w.kind = "recent_buy";
+    w.symbol = l.symbol;
+    w.account = l.account;
+    w.group = g;
+    w.lot = l.id;
+    w.day = l.opened;
+    w.closes = l.opened + 30;
+    w.qty = left;
+    out.push_back(w);
+  }
+  std::stable_sort(out.begin(), out.end(), [](const WashWindow &a, const WashWindow &b) {
+    return a.closes != b.closes ? a.closes < b.closes : a.symbol < b.symbol;
+  });
   return out;
 }
 

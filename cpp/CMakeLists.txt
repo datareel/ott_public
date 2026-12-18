@@ -276,7 +276,7 @@ if(WIN32)
 endif()
 
 # ---- ott_cli: the command line (cpp/bin/ott) ----
-add_executable(ott ott_cli/ott_cli.cpp ott_cli/manager_cmd.cpp ott_cli/settings_cmd.cpp ott_cli/review_cmd.cpp ott_cli/broker_cmd.cpp ott_cli/feed_cmd.cpp ${OTT_RC})
+add_executable(ott ott_cli/ott_cli.cpp ott_cli/manager_cmd.cpp ott_cli/settings_cmd.cpp ott_cli/review_cmd.cpp ott_cli/broker_cmd.cpp ott_cli/feed_cmd.cpp ott_cli/wash_cmd.cpp ${OTT_RC})
 target_link_libraries(ott PRIVATE ott_tools ott_utils ott_keys ott_data ott_scans ott_options ott_news ott_tax ott_manager ott_review ott_broker)
 target_compile_definitions(ott PRIVATE OTT_VERSION="${OTT_VERSION}")
 target_compile_options(ott PRIVATE ${OTT_WARN})

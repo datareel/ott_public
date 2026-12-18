@@ -425,6 +425,16 @@ EOF2
 "$OTT" tax harvest --price TSLA=240 --date 2026-12-08 --mode st --json | grep -q '"symbol": "TSLA"' || fail "tax harvest --json"
 "$OTT" tax wash ABC --date 2026-12-08 --json | grep -q '"safe_day": "2026-12-21"' || fail "tax wash --json"
 ok "tax (lots, wash sales, estimate, 8949, harvest, guard)"
+# the wash sale warning for one order (docs/tax.md, "Wash sale warnings"): it warns, exit 3, never blocks
+"$OTT" tax wash ABC --qty 5 --price 30 --account brk --date 2026-12-08 > "$T/ww"
+[ $? = 3 ] && grep -q "washes \$50.00 of loss" "$T/ww" && grep -q "+\$10.00/share" "$T/ww" || fail "tax wash --qty (a buy back)"
+"$OTT" tax wash ABC --qty 5 --price 30 --account brk --date 2026-12-21 | grep -q "^OK" || fail "tax wash --qty after the window"
+"$OTT" tax wash TSLA --side sell --qty 40 --price 240 --account brk --date 2026-12-08 | grep -q "before 2027-01-08 washes" ||
+  fail "tax wash --side sell (the buy back date)"
+"$OTT" tax wash ABC --qty 5 --price 30 --account brk --date 2026-12-08 --json | grep -q '"disallowed": 50' || fail "tax wash --qty --json"
+"$OTT" tax windows --date 2026-12-08 | grep -q "LOSS  ABC sold 2026-11-20 .*window closes 2026-12-20" || fail "tax windows"
+"$OTT" tax windows --date 2026-12-08 --json | grep -q '"schema": "ott_tax_windows/1"' || fail "tax windows --json"
+ok "tax wash sale warnings (one order's what-if, the open windows)"
 # Brokers (docs/brokers.md): recorded answers only (--recorded: no network, no key); the switches, the risk gate and
 # the refusals
 BA="$(dirname "$0")/fixtures/broker_alpaca.json"
@@ -442,6 +452,17 @@ BA="$(dirname "$0")/fixtures/broker_alpaca.json"
 "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --preview --json > "$T/bp" ||
   fail "order preview passes"
 grep -q '"ok": true' "$T/bp" && grep -q '"url": "https://paper-api.alpaca.markets/v2/orders"' "$T/bp" || fail "preview request"
+# the wash sale warning on a broker order: F sold at a loss 5 days ago in the alpaca account (a scratch data folder)
+W="$T/wash_data"
+printf 'date,account,symbol,action,qty,price,fees,kind\n%s,alpaca,F,BUY,10,14,0,stock\n%s,alpaca,F,SELL,10,12,0,stock\n' \
+  "$(date -d '-60 days' +%F)" "$(date -d '-5 days' +%F)" > "$T/wash.csv"
+"$OTT" tax import "$T/wash.csv" --data-dir "$W" >/dev/null && "$OTT" broker enable alpaca --mode paper --asset stock --data-dir "$W" >/dev/null ||
+  fail "wash sale warning setup"
+"$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --preview --data-dir "$W" > "$T/bp" 2>&1
+[ $? = 0 ] && grep -q "WASH SALE WARNING (not blocked): BUY 2 F at alpaca" "$T/bp" && grep -q "gate: passes" "$T/bp" ||
+  fail "a broker buy warns of a wash sale and is not blocked"
+"$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --preview --json --data-dir "$W" |
+  grep -q '"disallowed": 4' || fail "the wash sale in the preview's JSON"
 "$OTT" broker order alpaca --symbol F --side sell --intent open --qty 2 --limit 11.80 --risk-stop 12.20 --recorded "$BA" --preview 2>&1 |
   grep -q "paper short trading on alpaca is off" || fail "a short has its own switch"
 "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" 2>&1 | grep -q "add --yes" ||
