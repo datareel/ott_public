@@ -751,6 +751,16 @@ TEST(more_sources_calendars_feeds) {
   CHECK_EQ(fa.rows.size(), 2u);
   CHECK_EQ(fa.rows[0][3], std::string("2024-09-28"));
   CHECK(!rt.table("company_facts", {{"symbol", "AAPL"}, {"concept", "../x"}}, fa, n).ok);
+  // EDGAR sends null for some fields (a label, a period): read as empty, never a crash
+  t.on("https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/EarningsPerShareDiluted.json", 200,
+       "{\"taxonomy\":\"us-gaap\",\"tag\":\"EarningsPerShareDiluted\",\"label\":null,\"units\":{\"USD/shares\":["
+       "{\"end\":\"2025-09-27\",\"val\":7.46,\"fy\":2025,\"fp\":\"FY\",\"form\":\"10-K\",\"filed\":\"2025-10-31\"},"
+       "{\"end\":\"2025-06-28\",\"val\":1.57,\"fy\":null,\"fp\":null,\"form\":\"10-Q\",\"filed\":null}]}}");
+  CHECK(rt.table("company_facts", {{"symbol", "AAPL"}, {"concept", "us-gaap:EarningsPerShareDiluted"}}, fa, n).ok);
+  CHECK_EQ(fa.rows.size(), 2u);
+  CHECK_EQ(fa.rows[1][4], std::string("7.46"));
+  CHECK_EQ(fa.rows[0][7], std::string());
+  CHECK_EQ(fa.rows[0][9], std::string());
 }
 
 TEST(more_sources_keyed_made_up_keys) {

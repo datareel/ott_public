@@ -408,17 +408,21 @@ public:
       std::snprintf(b, sizeof(b), "%.15g", v.get<double>());
       return std::string(b);
     };
+    // a field that is null or not a string reads as "" (json::value throws on a null: EDGAR has null labels)
+    auto str = [](const json &o, const char *key) {
+      auto it = o.find(key);
+      return it != o.end() && it->is_string() ? it->get<std::string>() : std::string();
+    };
     auto add = [&](const std::string &tax, const std::string &concept_name, const json &c) {
       if(!c.is_object() || !c.contains("units") || !c["units"].is_object()) return;
-      const std::string label = c.value("label", std::string());
+      const std::string label = str(c, "label");
       for(auto u = c["units"].begin(); u != c["units"].end(); ++u) {
         if(!u.value().is_array()) continue;
         std::vector<std::vector<std::string>> rows;
         for(const auto &f : u.value()) {
           if(!f.is_object()) continue;
-          rows.push_back({tax, concept_name, u.key(), f.value("end", std::string()), num(f.value("val", json())),
-                          f.value("form", std::string()), num(f.value("fy", json())), f.value("fp", std::string()),
-                          f.value("filed", std::string()), label});
+          rows.push_back({tax, concept_name, u.key(), str(f, "end"), num(f.value("val", json())), str(f, "form"),
+                          num(f.value("fy", json())), str(f, "fp"), str(f, "filed"), label});
         }
         std::stable_sort(rows.begin(), rows.end(), [](const auto &a, const auto &b) {
           return a[3] != b[3] ? a[3] < b[3] : a[8] < b[8];
@@ -428,7 +432,7 @@ public:
       }
     };
     if(one_concept) {
-      add(j.value("taxonomy", std::string()), j.value("tag", std::string()), j);
+      add(str(j, "taxonomy"), str(j, "tag"), j);
     } else {
       if(!j.contains("facts") || !j["facts"].is_object()) return Status::bad("XBRL: no facts");
       for(auto t = j["facts"].begin(); t != j["facts"].end(); ++t)
