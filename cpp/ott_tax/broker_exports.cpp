@@ -479,6 +479,7 @@ bool read_chase_activity(const std::string &path, const std::string &account, st
   }
   rep = ImportReport();
   rep.format = "activity";
+  std::vector<Trade> mine;
   Cols c;
   int n = 0;
   if(!find_header(f, c, n, {kDate, kQty})) {
@@ -599,9 +600,34 @@ bool read_chase_activity(const std::string &path, const std::string &account, st
     }
     if(special == "reinvest")
       rep.notes.push_back(where + ": a dividend reinvestment in " + t.symbol + " (a buy: it can be a wash sale replacement)");
-    out.push_back(t);
+    mine.push_back(t);
     rep.used++;
   }
+  // Chase lists the newest first and gives no time of day: read in the order the trades happened (oldest first,
+  // and within a day the bottom row first)
+  if(!mine.empty() && mine.front().date > mine.back().date) std::reverse(mine.begin(), mine.end());
+  // and a same-day round trip whose sell comes first (more than held) gets its buys moved ahead of the sell
+  std::map<std::string, double> held;   // symbol -> shares, from this file
+  for(std::size_t i = 0; i < mine.size(); i++) {
+    const std::string sym = mine[i].symbol;
+    const double qty = mine[i].qty;
+    const Day day = mine[i].date;
+    if(mine[i].kind == Kind::Stock && mine[i].action == "SELL" && held[sym] + 1e-9 < qty) {
+      for(std::size_t k = i + 1; k < mine.size() && mine[k].date == day && held[sym] + 1e-9 < qty; k++)
+        if(mine[k].symbol == sym && mine[k].action == "BUY") {
+          const Trade b = mine[k];
+          mine.erase(mine.begin() + static_cast<long>(k));
+          mine.insert(mine.begin() + static_cast<long>(i), b);
+          rep.notes.push_back(b.source + ": " + sym + " bought and sold on " + date_text(day) + ": the buy is put first");
+          held[sym] += b.qty;
+          i++;
+        }
+    }
+    const Trade &y = mine[i];
+    if(y.action == "BUY") held[y.symbol] += y.qty;
+    else if(y.action == "SELL") held[y.symbol] = std::max(0.0, held[y.symbol] - y.qty);
+  }
+  out.insert(out.end(), mine.begin(), mine.end());
   return true;
 }
 

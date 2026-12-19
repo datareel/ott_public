@@ -684,9 +684,9 @@ TEST(chase_transactions_export_layout) {
   std::string err;
   CHECK(read_chase_activity(dir + "/tx.csv", "chase", tr, rep, &err));
   CHECK(tr.size() == 2 && rep.rows == 8);
-  if(tr.size() == 2) {
-    CHECK(tr[0].symbol == "MARA" && tr[0].action == "BUY" && near(tr[0].qty, 1000) && near(tr[0].price, 5.64) && near(tr[0].fees, 0));
-    CHECK(tr[1].symbol == "ANT" && tr[1].action == "SELL" && near(tr[1].qty, 100) && near(tr[1].fees, 0.17));   // the fee is in the amount
+  if(tr.size() == 2) {   // newest first in the file: read oldest first
+    CHECK(tr[1].symbol == "MARA" && tr[1].action == "BUY" && near(tr[1].qty, 1000) && near(tr[1].price, 5.64) && near(tr[1].fees, 0));
+    CHECK(tr[0].symbol == "ANT" && tr[0].action == "SELL" && near(tr[0].qty, 100) && near(tr[0].fees, 0.17));   // the fee is in the amount
   }
   bool split = false, bond = false;
   for(const auto &n : rep.notes) {
@@ -707,6 +707,41 @@ TEST(sale_before_the_history_then_a_buy) {
     if(l.qty > 0 && !l.is_short) open += l.qty;
   CHECK_NEAR(open, 500);
   CHECK(b.sales.empty() && b.flags.size() == 1);
+}
+
+TEST(chase_same_day_round_trip) {
+  // newest first, no time of day: a buy and a sell of the same shares on one day are a round trip, buy first
+  const std::string dir = (std::filesystem::temp_directory_path() / "ott_test_tax_chase3").u8string();
+  std::filesystem::create_directories(dir);
+  {
+    std::ofstream f(dir + "/tx.csv");
+    f << "Trade Date,Type,Description,Ticker,Security Type,Price USD,Quantity,Amount USD\n"
+         "6/2/2026,Sell,PALANTIR,PLTR,Stock,165,-500,82500\n"
+         "6/1/2026,Buy,PALANTIR,PLTR,Stock,159.79,1000,-159790\n"
+         "6/1/2026,Sell,PALANTIR,PLTR,Stock,161,-1000,161000\n"
+         "5/1/2026,Buy,PALANTIR,PLTR,Stock,150,1000,-150000\n";
+  }
+  std::vector<Trade> tr;
+  ImportReport rep;
+  std::string err;
+  CHECK(read_chase_activity(dir + "/tx.csv", "chase", tr, rep, &err) && tr.size() == 4);
+  if(tr.size() == 4) CHECK(tr[0].action == "BUY" && tr[1].action == "SELL" && tr[2].action == "BUY" && tr[3].action == "SELL");
+  // the 6/1 sell closes the 5/1 lot (FIFO; it held 1000), so the 6/1 buy stays the order the file gave (bottom row first)
+  Book b = book(tr);
+  CHECK(b.flags.empty());
+  // a same-day round trip on shares not held before: the buy is moved ahead of the sell
+  {
+    std::ofstream f(dir + "/tx2.csv");
+    f << "Trade Date,Type,Description,Ticker,Security Type,Price USD,Quantity,Amount USD\n"
+         "5/11/2026,Buy,JOBY,JOBY,Stock,11,10000,-110000\n"
+         "5/11/2026,Sell,JOBY,JOBY,Stock,11.5,-9000,103500\n";
+  }
+  tr.clear();
+  CHECK(read_chase_activity(dir + "/tx2.csv", "chase", tr, rep, &err) && tr.size() == 2);
+  if(tr.size() == 2) CHECK(tr[0].action == "BUY" && tr[1].action == "SELL");
+  Book c = book(tr);
+  CHECK(c.flags.empty() && c.sales.size() == 1 && near(year_totals(c, 2026).st, 4500));
+  std::filesystem::remove_all(dir);
 }
 
 int main(int argc, char **argv) {
