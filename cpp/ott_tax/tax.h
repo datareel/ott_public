@@ -125,6 +125,7 @@ struct Lot {
   double mult = 1;
   double repl_left = 0;     // units not yet used as a wash sale replacement
   int split_from = 0;
+  bool ira = false;         // held in an IRA account (Settings::ira_accounts): its sales are not taxable
 };
 
 struct Sale {
@@ -139,6 +140,9 @@ struct Sale {
   std::string code;          // W, or "1256", "1256 MTM"
   bool long_term = false;
   bool permanent = false;    // the loss went to an IRA replacement: never recovered
+  bool ira = false;          // sold in an IRA account: not taxable, left out of the totals
+  bool superseded = false;   // the broker's realized gain / loss file covers this account and year (realized.csv)
+  std::string source;        // where a sale from realized.csv came from (file:line)
   double gain() const { return proceeds - cost + adjustment; }
 };
 
@@ -175,6 +179,7 @@ struct Totals {
   double wash_disallowed = 0, wash_permanent = 0;
   int sales = 0;
 };
+// IRA sales and superseded sales are left out
 Totals year_totals(const Book &b, int year, const std::string &account = "");
 
 // ---- the tables and the estimate ----
@@ -294,6 +299,109 @@ bool read_prices(const std::string &path, std::map<std::string, double> &out, st
 // replacements.json: {"identical": [[...]], "similar": [[...]], "replacements": {"SPY": ["VTI", ...]}}
 bool load_replacements(const std::string &path, Settings &s, std::map<std::string, std::vector<std::string>> &repl,
                        std::string *error);
+
+
+// ---- broker exports, P&L by ticker, harvest by risk (12/18/2026) ----
+// realized.csv (<data>/tax/realized.csv): a broker's own realized gain / loss rows, for accounts whose trade
+// history OTT does not have in full (the buys were before the activity file starts). Header:
+// account,symbol,underlying,kind,qty,acquired,sold,proceeds,cost,wash_adj,term
+struct RealizedRow {
+  std::string account, symbol, underlying;
+  Kind kind = Kind::Stock;
+  double qty = 0, proceeds = 0, cost = 0, adjustment = 0;   // adjustment: a disallowed wash sale loss (positive)
+  Day acquired = 0, sold = 0;
+  bool long_term = false;
+  std::string source;
+};
+bool read_realized_csv(const std::string &path, std::vector<RealizedRow> &out, std::string *error);
+bool write_realized_csv(const std::string &path, const std::vector<RealizedRow> &rows, std::string *error);
+// The rows become sales; the sales built from trades in the same account and year are marked superseded (the
+// broker's file wins), so nothing is counted twice. Returns the number of trade sales superseded.
+int apply_realized(Book &b, const Settings &s, const std::vector<RealizedRow> &rows);
+
+// J.P. Morgan Self-Directed Investing (Chase) CSV exports. There is no public retail API: download the account's
+// activity (trade history) and its realized gain / loss from the web site, one file per account. The columns are
+// found by name (several spellings are read); rows that are not trades (dividends, interest, contributions,
+// transfers) are skipped and counted.
+struct ImportReport {
+  std::string format;            // activity, realized
+  int rows = 0, used = 0, skipped = 0;
+  std::map<std::string, int> skipped_types;   // the type -> count of rows that are not trades
+  std::vector<std::string> notes;             // rows that need a look (option rows not understood, assignments)
+};
+// "activity", "realized" or "" from the file's header
+std::string chase_file_kind(const std::string &path);
+bool read_chase_activity(const std::string &path, const std::string &account, std::vector<Trade> &out, ImportReport &rep,
+                         std::string *error);
+bool read_chase_realized(const std::string &path, const std::string &account, std::vector<RealizedRow> &out, ImportReport &rep,
+                         std::string *error);
+// An OCC symbol from its parts (AAPL, 2027-01-15, 'C', 200 -> AAPL270115C00200000)
+std::string occ_symbol(const std::string &underlying, Day expiry, char right, double strike);
+
+// Realized (this year) and unrealized (open lots at prices) by ticker; an option counts under its underlying
+struct PnlRow {
+  std::string ticker, account;   // account empty: every account together
+  double realized_st = 0, realized_lt = 0, realized_1256 = 0, wash_adj = 0;
+  double realized_options = 0;   // the part of the realized total from options
+  int sales = 0;
+  double open_shares = 0;        // shares (or coins) held; options are in open_contracts
+  double open_contracts = 0;
+  double cost = 0, value = 0, unrealized = 0;
+  int unpriced = 0;              // open lots with no price (their value and gain are left out)
+  double realized() const { return realized_st + realized_lt + realized_1256; }
+};
+// IRA accounts are left out unless include_ira (then their rows are their own, never in the taxable total)
+std::vector<PnlRow> pnl_by_ticker(const Book &b, const std::map<std::string, double> &prices, int year, bool by_account,
+                                  bool include_ira);
+std::string pnl_csv(const std::vector<PnlRow> &rows, int year);
+
+// Tax-loss harvest by risk: walk the open positions from the weakest earnings per share (EPS) to the strongest and
+// sell or trim the ones at a loss until the year's net realized gain (every taxable account together) reaches the
+// target (-3000: the most a net loss can take against ordinary income). The broker's lot method decides which lots
+// a trim closes. Wash sales: a buy of the same security in the last 30 days that the sale does not close (in any
+// account; an IRA buy makes the loss permanently disallowed) keeps the position out until its window closes.
+struct RiskOptions {
+  double target_net = -3000;
+  std::map<std::string, double> eps;   // ticker (an option: its underlying) -> EPS
+  bool missing_first = false;          // positions with no EPS first (default: last)
+  bool include_gains = false;          // sell positions at a gain too, in the same order (their gain adds to the loss needed)
+};
+struct RiskPick {
+  int rank = 0;
+  std::string account, symbol, ticker;
+  Kind kind = Kind::Stock;
+  bool is_short = false, full = false, has_eps = false;
+  double eps = 0;
+  double qty = 0, position_qty = 0, price = 0, mult = 1;
+  double gain = 0;          // what the sale books (below 0: a loss)
+  double cash = 0;          // what the sale brings in (a cover spends)
+  double st = 0, lt = 0;    // the gain split by term
+  std::vector<std::pair<int, double>> lots;   // lot id, qty closed
+  Day safe_rebuy = 0;       // the first day a buy back is not a wash sale (0: none needed)
+  std::vector<std::string> replacements, notes;
+};
+struct RiskSkip {
+  std::string account, symbol, ticker, why;
+  bool has_eps = false;
+  double eps = 0, gain = 0, value = 0;
+  Day free_day = 0;         // a wash sale window that closes (0: none)
+};
+struct RiskPlan {
+  int year = 0;
+  Day today = 0, deadline = 0;      // deadline: the year's last weekday (the trade date counts)
+  std::string method;
+  double realized_st = 0, realized_lt = 0, realized_1256 = 0, realized_net = 0;
+  double target_net = 0, need = 0;  // need: the loss wanted (realized_net - target_net)
+  double booked = 0, cash = 0, net_after = 0;
+  std::vector<RiskPick> picks;
+  std::vector<RiskSkip> skipped;    // blocked by a wash sale, at a gain, no price, an IRA, Section 1256
+  std::vector<RiskSkip> not_needed; // positions at a loss left after the target was reached
+  std::vector<std::string> warnings;
+};
+RiskPlan harvest_by_risk(const Book &b, const Settings &s, const std::map<std::string, double> &prices, Day today, int year,
+                         const RiskOptions &o, const std::map<std::string, std::vector<std::string>> &replacements);
+// The last weekday of a year (holidays aside: Dec 31 is never a market holiday)
+Day last_weekday(int year);
 
 }  // namespace tax
 }  // namespace ott

@@ -497,6 +497,253 @@ TEST(form_8949_and_files) {
   std::filesystem::remove_all(dir);
 }
 
+// ---- 12/18/2026: IRA accounts, broker exports, P&L by ticker, the harvest by risk ----
+
+TEST(ira_sales_not_taxable_and_not_washed) {
+  Settings s;
+  s.ira_accounts.insert("ira");
+  // a loss inside the IRA, with a buy back inside the IRA: no deduction, no wash sale
+  Book b = book({T("2026-01-05", "BUY", "XYZ", 10, 50, "ira"), T("2026-03-01", "SELL", "XYZ", 10, 40, "ira"),
+                 T("2026-03-10", "BUY", "XYZ", 10, 41, "ira"), T("2026-02-01", "BUY", "ABC", 10, 10, "brk"),
+                 T("2026-04-01", "SELL", "ABC", 10, 15, "brk")},
+                s);
+  CHECK(b.washes.empty());
+  Totals t = year_totals(b, 2026);
+  CHECK_NEAR(t.st, 50);   // only the taxable account's sale
+  CHECK(t.sales == 1);
+  // a taxable loss with an IRA buy: permanently disallowed (as before)
+  Book c = book({T("2026-01-05", "BUY", "XYZ", 10, 50, "brk"), T("2026-03-01", "SELL", "XYZ", 10, 40, "brk"),
+                 T("2026-03-10", "BUY", "XYZ", 10, 41, "ira")},
+                s);
+  CHECK(c.washes.size() == 1 && c.washes[0].permanent);
+  CHECK_NEAR(year_totals(c, 2026).st, 0);
+}
+
+TEST(chase_activity_and_realized) {
+  const std::string dir = (std::filesystem::temp_directory_path() / "ott_test_tax_chase").u8string();
+  std::filesystem::create_directories(dir);
+  {
+    std::ofstream f(dir + "/act.csv");
+    f << "J.P. Morgan Self-Directed Investing\nAccount,...1234\n"
+         "Trade Date,Post Date,Type,Description,Ticker,Security Type,Quantity,Price USD,Amount USD,Commission\n"
+         "01/12/2026,01/12/2026,Buy,SNAP INC CL A,SNAP,Equity,400,14.25,-5700.00,0\n"
+         "02/03/2026,02/03/2026,Dividend,COCA COLA CO,KO,Equity,,,12.40,\n"
+         "3/9/2026,3/9/2026,Buy,COFFEE HOLDING CO,JVA,Equity,100,,\"-$501.00\",1.00\n"
+         "09/15/2026,09/15/2026,Sell,SNAP INC CL A,SNAP,Equity,-100,10.00,1000.00,0\n"
+         "10/01/2026,10/01/2026,Buy to Open,CALL TSLA 01/15/2027 400.00,,Option,1,25.00,-2500.65,0.65\n"
+         "10/02/2026,10/02/2026,Sell to Open,AAPL Jan 15 2027 250 Put,AAPL,Option,2,5.10,1019.00,1.00\n"
+         "10/03/2026,10/03/2026,Assigned,PUT MSFT 10/02/2026 400.00,MSFT,Option,1,,,\n"
+         "Total,,,,,,,,,\n";
+  }
+  CHECK(chase_file_kind(dir + "/act.csv") == "activity");
+  std::vector<Trade> tr;
+  ImportReport rep;
+  std::string err;
+  CHECK(read_chase_activity(dir + "/act.csv", "chase", tr, rep, &err));
+  CHECK(tr.size() == 5 && rep.rows == 7 && rep.skipped == 2 && rep.skipped_types["Dividend"] == 1);
+  if(tr.size() == 5) {
+    CHECK(tr[0].symbol == "SNAP" && tr[0].action == "BUY" && near(tr[0].qty, 400) && near(tr[0].price, 14.25) && tr[0].date == D("2026-01-12"));
+    CHECK(tr[1].symbol == "JVA" && tr[1].action == "BUY" && near(tr[1].price, 5.00) && near(tr[1].fees, 1));   // the price from the amount
+    CHECK(tr[2].action == "SELL" && near(tr[2].qty, 100));
+    CHECK(tr[3].symbol == "TSLA270115C00400000" && tr[3].kind == Kind::Option && near(tr[3].multiplier, 100) && tr[3].action == "BUY");
+    CHECK(tr[4].symbol == "AAPL270115P00250000" && tr[4].action == "SELL");
+  }
+  {
+    std::ofstream f(dir + "/gl.csv");
+    f << "Realized Gain/Loss\n"
+         "Description,Ticker,Quantity,Date Acquired,Date Sold,Proceeds,Cost Basis,Wash Sale Loss Disallowed,Gain/Loss,Term\n"
+         "INTEL CORP,INTC,200,03/09/2026,09/15/2026,\"$4,000.00\",\"$6,000.00\",,\"($2,000.00)\",Short Term\n"
+         "APPLE INC,AAPL,10,01/05/2024,06/01/2026,2000.00,1500.00,,500.00,Long Term\n"
+         "NIO INC,NIO,100,02/01/2026,04/01/2026,400.00,600.00,50.00,-150.00,Short\n"
+         "Total,,,,,6400.00,8100.00,50.00,-1650.00,\n";
+  }
+  CHECK(chase_file_kind(dir + "/gl.csv") == "realized");
+  std::vector<RealizedRow> rr;
+  CHECK(read_chase_realized(dir + "/gl.csv", "chase", rr, rep, &err));
+  CHECK(rr.size() == 3 && rep.notes.empty());
+  CHECK(write_realized_csv(dir + "/realized.csv", rr, &err));
+  std::vector<RealizedRow> back;
+  CHECK(read_realized_csv(dir + "/realized.csv", back, &err) && back.size() == 3);
+  // the trades' own chase sales of 2026 are superseded by the file; another account's stay
+  Book b = book({T("2026-03-09", "BUY", "INTC", 200, 30, "chase"), T("2026-09-15", "SELL", "INTC", 200, 20, "chase"),
+                 T("2026-02-01", "BUY", "F", 10, 10, "webull"), T("2026-05-01", "SELL", "F", 10, 12, "webull")});
+  CHECK(apply_realized(b, Settings(), back) == 1);
+  Totals t = year_totals(b, 2026);
+  CHECK_NEAR(t.st, -2000 - 150 + 20);
+  CHECK_NEAR(t.lt, 500);
+  CHECK_NEAR(t.wash_disallowed, 50);
+  std::filesystem::remove_all(dir);
+}
+
+TEST(occ_and_last_weekday) {
+  CHECK(occ_symbol("BRK.B", D("2027-01-15"), 'C', 450.5) == "BRKB270115C00450500");
+  CHECK(last_weekday(2026) == D("2026-12-31"));   // a Thursday
+  CHECK(last_weekday(2027) == D("2027-12-31"));   // a Friday
+  CHECK(last_weekday(2028) == D("2028-12-29"));   // Dec 31 2028 is a Sunday
+}
+
+TEST(pnl_by_ticker_groups_options) {
+  Book b = book({T("2026-03-02", "BUY", "AAPL270115C00200000", 2, 10, "webull", Kind::Option),
+                 T("2026-05-05", "SELL", "AAPL270115C00200000", 2, 22, "webull", Kind::Option), T("2026-02-10", "BUY", "AAPL", 10, 100, "chase"),
+                 T("2026-06-10", "SELL", "AAPL", 5, 90, "chase"), T("2026-01-10", "BUY", "F", 100, 12, "webull")});
+  auto rows = pnl_by_ticker(b, {{"AAPL", 110}, {"F", 10}}, 2026, false, false);
+  CHECK(rows.size() == 2);
+  if(rows.size() == 2) {
+    CHECK(rows[0].ticker == "AAPL" && near(rows[0].realized(), 2400 - 50) && near(rows[0].realized_options, 2400));
+    CHECK(near(rows[0].open_shares, 5) && near(rows[0].unrealized, 50));
+    CHECK(rows[1].ticker == "F" && near(rows[1].unrealized, -200) && near(rows[1].realized(), 0));
+  }
+  auto by = pnl_by_ticker(b, {}, 2026, true, false);
+  CHECK(by.size() == 3);   // AAPL chase, AAPL webull, F webull
+  CHECK(pnl_csv(rows, 2026).find("AAPL,,2350.00") != std::string::npos);
+}
+
+TEST(harvest_by_risk_order_trim_and_wash) {
+  Settings s;
+  s.ira_accounts.insert("chase_ira");
+  // realized +5,000 (NVDA); open losers: LOSS1 (EPS -2), LOSS2 (EPS -1, two lots), BLOCK (an IRA buy 10 days ago), WIN (a gain)
+  Book b = book({T("2026-02-10", "BUY", "NVDA", 100, 100, "webull"), T("2026-07-15", "SELL", "NVDA", 100, 150, "webull"),
+                 T("2026-03-01", "BUY", "LOSS1", 100, 50, "webull"), T("2026-03-02", "BUY", "LOSS2", 100, 40, "chase"),
+                 T("2026-04-02", "BUY", "LOSS2", 100, 30, "chase"), T("2026-03-03", "BUY", "BLOCK", 100, 20, "webull"),
+                 T("2026-12-08", "BUY", "BLOCK", 10, 9, "chase_ira"), T("2026-03-04", "BUY", "WIN", 10, 10, "chase")},
+                s);
+  std::map<std::string, double> px = {{"LOSS1", 20}, {"LOSS2", 10}, {"BLOCK", 10}, {"WIN", 30}};
+  RiskOptions o;
+  o.target_net = -2500;
+  o.eps = {{"LOSS1", -2}, {"LOSS2", -1}, {"BLOCK", -5}, {"WIN", 3}};
+  RiskPlan p = harvest_by_risk(b, s, px, D("2026-12-18"), 2026, o, {});
+  CHECK_NEAR(p.realized_net, 5000);
+  CHECK_NEAR(p.need, 7500);
+  CHECK(p.deadline == D("2026-12-31"));
+  CHECK(p.picks.size() == 2);
+  if(p.picks.size() == 2) {
+    // LOSS1 first (EPS -2): all of it, -3,000
+    CHECK(p.picks[0].symbol == "LOSS1" && p.picks[0].full && near(p.picks[0].gain, -3000) && near(p.picks[0].cash, 2000));
+    // LOSS2 (EPS -1) is trimmed by FIFO to the 4,500 still needed: 100 x -30 (the 40 lot) + 75 x -20 (the 30 lot)
+    CHECK(p.picks[1].symbol == "LOSS2" && !p.picks[1].full && near(p.picks[1].qty, 175) && near(p.picks[1].gain, -4500));
+    CHECK(p.picks[1].safe_rebuy == D("2027-01-18"));
+  }
+  CHECK_NEAR(p.net_after, -2500);
+  // BLOCK is held back by the IRA buy (permanent), WIN by its gain
+  bool block = false, win = false;
+  for(const auto &k : p.skipped) {
+    if(k.symbol == "BLOCK" && k.why.find("PERMANENTLY") != std::string::npos && k.free_day == D("2027-01-08")) block = true;
+    if(k.symbol == "WIN" && k.why.find("gain") != std::string::npos) win = true;
+  }
+  CHECK(block && win);
+  // the IRA's own lot is never a pick
+  for(const auto &k : p.picks) CHECK(k.account != "chase_ira");
+  // the target already met: nothing to sell
+  o.target_net = 6000;
+  CHECK(harvest_by_risk(b, s, px, D("2026-12-18"), 2026, o, {}).picks.empty());
+}
+
+TEST(harvest_by_risk_same_position_recent_buy) {
+  // a buy 5 days ago in the same position: selling all of it is fine, a trim would wash
+  Book b = book({T("2026-02-10", "BUY", "NVDA", 100, 100), T("2026-07-15", "SELL", "NVDA", 100, 120), T("2026-03-01", "BUY", "P", 100, 10),
+                 T("2026-12-13", "BUY", "P", 100, 6)});
+  RiskOptions o;
+  o.target_net = 0;   // need 2,000: P all -> -1,000 + -100 = -1,100 (a full sale, no wash)
+  RiskPlan p = harvest_by_risk(b, Settings(), {{"P", 5}}, D("2026-12-18"), 2026, o, {});
+  CHECK(p.picks.size() == 1 && p.picks[0].full && near(p.picks[0].gain, -600));
+  o.target_net = 1900;   // need 100: a trim of the older lot would leave the new one: held back
+  p = harvest_by_risk(b, Settings(), {{"P", 5}}, D("2026-12-18"), 2026, o, {});
+  CHECK(p.picks.empty() && p.skipped.size() == 1 && p.skipped[0].why.find("whole position") != std::string::npos);
+}
+
+TEST(chase_transactions_export_layout) {
+  // the layout of J.P. Morgan Self-Directed Investing's "account transactions" CSV (December 2026), made-up rows
+  const std::string dir = (std::filesystem::temp_directory_path() / "ott_test_tax_chase2").u8string();
+  std::filesystem::create_directories(dir);
+  {
+    std::ofstream f(dir + "/tx.csv", std::ios::binary);
+    f << "\xEF\xBB\xBF" "Trade Date,Post Date,Settlement Date,Account Name,Account Number,Account Type,Type,Description,Cusip,Ticker,"
+         "Security Type,Local Currency,Price USD,Price Local,Quantity,G/L Short USD,G/L Short Local,G/L Long USDs,G/L Long Local,"
+         "Amount USD,Amount Local,Income USD,Income Local,Balance,Commissions USD,Commissions Local,Tran Code,Tran Code Description,"
+         "Broker,Check Number,Tax Withheld\n"
+         "\"12/11/2026\",\"12/11/2026\",\"12/11/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"BNK\",\"BANKLINK ACH PUSH 0000\",\"\",\"\","
+         "\"Other\",\"USD\",\"0\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"-15000\",\"-15000\",\"\",\"\",\"\",\"\",\"\",\"0\",\"BNK\",\"\",\"\",\"\"\n"
+         "\"12/7/2026\",\"12/7/2026\",\"12/7/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"WDL\",\"J P MORGAN DEPOSIT SWEEP INTRA-DAY WITHDRWAL\","
+         "\"\",\"QAJDS\",\"Money Market\",\"USD\",\"0\",\"0\",\"-5640\",\"\",\"\",\"\",\"\",\"5640\",\"5640\",\"\",\"\",\"\",\"\",\"\",\"0\",\"WDL\",\"\",\"\",\"\"\n"
+         "\"12/4/2026\",\"12/4/2026\",\"12/7/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Buy\",\"MARA HOLDINGS INC COMMON STOCK UNSOLICITED\","
+         "\"565788106\",\"MARA\",\"Stock\",\"USD\",\"5.64\",\"5.64\",\"1000\",\"\",\"\",\"\",\"\",\"-5640\",\"-5640\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Buy\",\"\",\"\",\"\"\n"
+         "\"11/30/2026\",\"11/30/2026\",\"12/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Sell\",\"SOME CO COMMON STOCK\","
+         "\"000000000\",\"ANT\",\"Stock\",\"USD\",\"99.74\",\"99.74\",\"-100\",\"\",\"\",\"\",\"\",\"9973.83\",\"9973.83\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Sell\",\"\",\"\",\"\"\n"
+         "\"11/17/2026\",\"11/17/2026\",\"11/17/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"STK SPLT\",\"SELECTQUOTE REVERSE SPLIT\","
+         "\"\",\"SLQT\",\"Stock\",\"USD\",\"0\",\"0\",\"-950\",\"\",\"\",\"\",\"\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"\",\"0\",\"STK SPLT\",\"\",\"\",\"\"\n"
+         "\"10/1/2026\",\"10/1/2026\",\"10/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Reinvest\",\"DEPOSIT SWEEP REINVEST\","
+         "\"\",\"QAJDS\",\"Money Market\",\"USD\",\"1\",\"1\",\"3.2\",\"\",\"\",\"\",\"\",\"-3.2\",\"-3.2\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Reinvest\",\"\",\"\",\"\"\n"
+         "\"9/1/2026\",\"9/1/2026\",\"9/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Dividend\",\"MICRON DIVIDEND\","
+         "\"\",\"MU\",\"Stock\",\"USD\",\"0\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"1.5\",\"1.5\",\"1.5\",\"\",\"\",\"\",\"\",\"0\",\"Dividend\",\"\",\"\",\"\"\n"
+         "\"8/3/2026\",\"8/3/2026\",\"8/4/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Buy\",\"SOME CITY GO BOND 4% 2030\","
+         "\"111111111\",\"\",\"Municipal Bond\",\"USD\",\"101.2\",\"101.2\",\"10000\",\"\",\"\",\"\",\"\",\"-10120\",\"-10120\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Buy\",\"\",\"\",\"\"\n";
+  }
+  CHECK(chase_file_kind(dir + "/tx.csv") == "activity");
+  std::vector<Trade> tr;
+  ImportReport rep;
+  std::string err;
+  CHECK(read_chase_activity(dir + "/tx.csv", "chase", tr, rep, &err));
+  CHECK(tr.size() == 2 && rep.rows == 8);
+  if(tr.size() == 2) {   // newest first in the file: read oldest first
+    CHECK(tr[1].symbol == "MARA" && tr[1].action == "BUY" && near(tr[1].qty, 1000) && near(tr[1].price, 5.64) && near(tr[1].fees, 0));
+    CHECK(tr[0].symbol == "ANT" && tr[0].action == "SELL" && near(tr[0].qty, 100) && near(tr[0].fees, 0.17));   // the fee is in the amount
+  }
+  bool split = false, bond = false;
+  for(const auto &n : rep.notes) {
+    if(n.find("SLQT") != std::string::npos && n.find("split") != std::string::npos) split = true;
+    if(n.find("bond") != std::string::npos) bond = true;
+  }
+  CHECK(split && bond);
+  CHECK(rep.skipped_types["Dividend"] == 1 && rep.skipped_types["WDL (money market)"] == 1 && rep.skipped_types["Reinvest (money market)"] == 1);
+  std::filesystem::remove_all(dir);
+}
+
+TEST(sale_before_the_history_then_a_buy) {
+  // shares bought before the trades start are sold, then bought again: the new buy is an open lot, not a cover of a
+  // short that never was, and the unmatched sale is flagged once
+  Book b = book({T("2026-01-02", "SELL", "RIOT", 1000, 12), T("2026-03-01", "BUY", "RIOT", 500, 10)});
+  double open = 0;
+  for(const Lot &l : b.lots)
+    if(l.qty > 0 && !l.is_short) open += l.qty;
+  CHECK_NEAR(open, 500);
+  CHECK(b.sales.empty() && b.flags.size() == 1);
+}
+
+TEST(chase_same_day_round_trip) {
+  // newest first, no time of day: a buy and a sell of the same shares on one day are a round trip, buy first
+  const std::string dir = (std::filesystem::temp_directory_path() / "ott_test_tax_chase3").u8string();
+  std::filesystem::create_directories(dir);
+  {
+    std::ofstream f(dir + "/tx.csv");
+    f << "Trade Date,Type,Description,Ticker,Security Type,Price USD,Quantity,Amount USD\n"
+         "6/2/2026,Sell,PALANTIR,PLTR,Stock,165,-500,82500\n"
+         "6/1/2026,Buy,PALANTIR,PLTR,Stock,159.79,1000,-159790\n"
+         "6/1/2026,Sell,PALANTIR,PLTR,Stock,161,-1000,161000\n"
+         "5/1/2026,Buy,PALANTIR,PLTR,Stock,150,1000,-150000\n";
+  }
+  std::vector<Trade> tr;
+  ImportReport rep;
+  std::string err;
+  CHECK(read_chase_activity(dir + "/tx.csv", "chase", tr, rep, &err) && tr.size() == 4);
+  if(tr.size() == 4) CHECK(tr[0].action == "BUY" && tr[1].action == "SELL" && tr[2].action == "BUY" && tr[3].action == "SELL");
+  // the 6/1 sell closes the 5/1 lot (FIFO; it held 1000), so the 6/1 buy stays the order the file gave (bottom row first)
+  Book b = book(tr);
+  CHECK(b.flags.empty());
+  // a same-day round trip on shares not held before: the buy is moved ahead of the sell
+  {
+    std::ofstream f(dir + "/tx2.csv");
+    f << "Trade Date,Type,Description,Ticker,Security Type,Price USD,Quantity,Amount USD\n"
+         "5/11/2026,Buy,JOBY,JOBY,Stock,11,10000,-110000\n"
+         "5/11/2026,Sell,JOBY,JOBY,Stock,11.5,-9000,103500\n";
+  }
+  tr.clear();
+  CHECK(read_chase_activity(dir + "/tx2.csv", "chase", tr, rep, &err) && tr.size() == 2);
+  if(tr.size() == 2) CHECK(tr[0].action == "BUY" && tr[1].action == "SELL");
+  Book c = book(tr);
+  CHECK(c.flags.empty() && c.sales.size() == 1 && near(year_totals(c, 2026).st, 4500));
+  std::filesystem::remove_all(dir);
+}
+
 int main(int argc, char **argv) {
   g_data = argc > 1 ? argv[1] : "../../data";
   return ooa_test::run_all();

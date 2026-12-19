@@ -553,11 +553,14 @@ class Builder {
         if(rest > kEps) {
           if(t.kind == Kind::Option || t.kind == Kind::Sec1256 || upper(t.symbol).find("PERP") != std::string::npos) {
             push(rest, true, true, 1);   // sell to open
+            p -= rest;
           } else {
-            push(rest, false, false, 1);   // more than held: reported as unmatched by close()
+            // more than held (bought before the trades start): reported as unmatched by close(). The position does
+            // not go short, so a later buy opens a lot instead of covering a short that never was
+            push(rest, false, false, 1);
           }
         }
-        p -= t.qty;
+        p -= c;
       } else if(t.action == "EXPIRE") {
         if(p > kEps) push(std::min(t.qty, p), false, false, 0), p -= std::min(t.qty, p);
         else if(p < -kEps) push(std::min(t.qty, -p), false, true, 0), p += std::min(t.qty, -p);
@@ -683,7 +686,8 @@ class Builder {
     for(std::size_t si : sale_ix) {
       if(b_.sales[si].gain() < -0.005) {
         loss_checks(si, st);
-        if(!wash_exempt(s_, b_.sales[si].kind)) wash(si, closed_seqs, st);
+        // a loss inside an IRA is not deductible: no wash sale to apply
+        if(!wash_exempt(s_, b_.sales[si].kind) && !s_.ira_accounts.count(b_.sales[si].account)) wash(si, closed_seqs, st);
       }
     }
   }
@@ -827,14 +831,17 @@ class Builder {
 bool build_book(std::vector<Trade> trades, const Settings &s, Book &out, std::string *error) {
   out = Book();
   Builder b(s, out);
-  return b.run(std::move(trades), error);
+  if(!b.run(std::move(trades), error)) return false;
+  for(Lot &l : out.lots) l.ira = s.ira_accounts.count(l.account) > 0;
+  for(Sale &x : out.sales) x.ira = s.ira_accounts.count(x.account) > 0;
+  return true;
 }
 
 Totals year_totals(const Book &b, int year, const std::string &account) {
   Totals t;
   for(std::size_t i = 0; i < b.sales.size(); i++) {
     const Sale &s = b.sales[i];
-    if(year_of(s.sold) != year || (!account.empty() && s.account != account)) continue;
+    if(year_of(s.sold) != year || (!account.empty() && s.account != account) || s.ira || s.superseded) continue;
     t.sales++;
     if(s.kind == Kind::Sec1256) {
       t.s1256 += s.gain();
@@ -1167,7 +1174,7 @@ HarvestPlan harvest(const Book &b, const Tables &t, const Profile &p, const std:
   std::vector<Cand> cands;
   for(const OpenView &o : open_lots(b, prices, today)) {
     const Lot &l = *o.lot;
-    if(!o.priced || o.gain >= -0.005 || l.kind == Kind::Sec1256) continue;
+    if(!o.priced || o.gain >= -0.005 || l.kind == Kind::Sec1256 || l.ira) continue;   // an IRA sale books no loss
     const bool exempt = wash_exempt(p.settings, l.kind);
     if(!exempt) {
       // a buy of the same security in the last 30 days (not this lot): selling this lot at a loss now washes into it

@@ -712,6 +712,57 @@ static void test_order_classes() {
   CHECK(!check_gate(in, s, r).closing);
 }
 
+// The order history as fills (12/18/2026): a week a request, paged by pagination_key; single-leg options as OCC
+// symbols; a multi-leg order is a note
+static void test_webull_fills() {
+  RecordedTransport t;
+  J stock = {{"order_id", "O1"}, {"symbol", "NVDA"}, {"side", "BUY"}, {"status", "FILLED"}, {"instrument_type", "EQUITY"},
+             {"filled_quantity", "10"}, {"filled_price", "120.5"}, {"filled_time_at", "2026-01-02T15:01:00.000Z"}};
+  J opt = {{"order_id", "O2"}, {"symbol", "AAPL"}, {"side", "SELL"}, {"status", "PARTIAL_FILLED"}, {"instrument_type", "OPTION"},
+           {"filled_quantity", "1"}, {"filled_price", "2.35"}, {"filled_time_at", "2026-01-03T01:30:00.000Z"},
+           {"legs", J::array({{{"symbol", "AAPL"}, {"side", "SELL"}, {"option_type", "PUT"}, {"strike_price", "190.0"},
+                               {"option_expire_date", "2026-01-16"}, {"option_contract_multiplier", "100"}}})}};
+  J none = {{"order_id", "O3"}, {"symbol", "F"}, {"side", "BUY"}, {"status", "CANCELLED"}, {"filled_quantity", "0"}};
+  J combo = {{"order_id", "O4"}, {"symbol", "SPY"}, {"side", "BUY"}, {"status", "FILLED"}, {"instrument_type", "OPTION"},
+             {"filled_quantity", "1"}, {"filled_price", "1.10"}, {"filled_time_at", "2026-01-09T16:00:00.000Z"},
+             {"legs", J::array({{{"symbol", "SPY"}, {"option_type", "CALL"}, {"strike_price", "600"}, {"option_expire_date", "2026-01-16"}},
+                                {{"symbol", "SPY"}, {"option_type", "CALL"}, {"strike_price", "605"}, {"option_expire_date", "2026-01-16"}}})}};
+  CHECK(Load(t, J::array({
+                    {{"path", "/trading/accounts/list"}, {"body", J::array({{{"account_id", "ACC1"}, {"account_type", "CASH"}}})}},
+                    {{"path", "/trading/orders/historical-orders/list"},
+                     {"body", {{"data", J::array({{{"combo_type", "NORMAL"}, {"orders", J::array({stock, none})}}})}, {"pagination_key", "k1"}}}},
+                    {{"path", "/trading/orders/historical-orders/list"},
+                     {"body", {{"data", J::array({{{"orders", J::array({opt, stock})}}})}, {"pagination_key", "k2"}}}},
+                    {{"path", "/trading/orders/historical-orders/list"}, {"body", {{"data", J::array()}, {"pagination_key", ""}}}},
+                    {{"path", "/trading/orders/historical-orders/list"}, {"body", {{"data", J::array({{{"orders", J::array({combo})}}})}}}},
+                })));
+  auto b = Make("webull", "live", t, Keys({}));
+  if(!b) return;
+  b->recorded(true);
+  std::vector<Fill> f;
+  std::vector<std::string> notes;
+  CHECK(b->fills("2026-01-01T00:00:00.000Z", "2026-01-11T00:00:00.000Z", f, notes).ok);
+  CHECK(f.size() == 2 && notes.size() == 1);
+  if(f.size() == 2) {
+    CHECK(f[0].symbol == "NVDA" && f[0].side == "buy" && Near(f[0].qty, 10) && Near(f[0].price, 120.5) && f[0].asset == "stock");
+    CHECK(f[1].symbol == "AAPL260116P00190000" && f[1].asset == "option" && f[1].underlying == "AAPL" && f[1].side == "sell" &&
+          Near(f[1].multiplier, 100) && Near(f[1].price, 2.35));
+  }
+  CHECK(!notes.empty() && notes[0].find("2-leg") != std::string::npos);
+  // the requests: the list, then the first week's 3 pages, then the second week (from 2026-01-08)
+  CHECK(t.sent().size() == 5);
+  if(t.sent().size() == 5) {
+    CHECK(t.sent()[1].url.find("start_time=2026-01-01T00%3A00%3A00.000Z") != std::string::npos &&
+          t.sent()[1].url.find("end_time=2026-01-08T00%3A00%3A00.000Z") != std::string::npos);
+    CHECK(t.sent()[2].url.find("pagination_key=k1") != std::string::npos);
+    CHECK(t.sent()[4].url.find("start_time=2026-01-08") != std::string::npos && t.sent()[4].url.find("end_time=2026-01-12") != std::string::npos);
+  }
+  // a broker without a fill history says so
+  RecordedTransport t2;
+  auto a = Make("alpaca", "paper", t2, Keys({}));
+  if(a) CHECK(!a->fills("2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z", f, notes).ok);
+}
+
 int main() {
   std::string kerr;
   if(!ott::platform::generate_es256_pem(kTestPem, &kerr)) {
@@ -724,6 +775,7 @@ int main() {
   test_live_refused();
   test_schwab();
   test_webull();
+  test_webull_fills();
   test_coinbase();
   test_order_classes();
   namespace fs = std::filesystem;

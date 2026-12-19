@@ -134,6 +134,18 @@ struct OrderState {
   double qty = 0, filled_qty = 0, avg_price = 0, limit = 0, stop = 0;
 };
 
+// One filled order (or the filled part of one), for the tax tools: `ott broker fills|pnl` (12/18/2026)
+struct Fill {
+  std::string time;               // the fill time as the broker gives it (UTC ISO 8601)
+  std::string order_id, symbol;   // symbol: the stock, or the option's OCC symbol
+  std::string asset = "stock";    // stock, option
+  std::string underlying;         // an option's stock
+  std::string side;               // buy, sell, short
+  std::string intent;             // the broker's position intent when it gives one (BUY_TO_CLOSE ...)
+  double qty = 0, price = 0;      // price: per share (an option's per share of the contract)
+  double multiplier = 1, fees = 0;
+};
+
 struct Account {
   std::string id, type, currency = "USD", status;   // type: cash, margin
   double cash = 0, equity = 0, buying_power = 0;
@@ -196,6 +208,12 @@ public:
   virtual Result place(const Order &o, OrderState &out) = 0;
   virtual Result cancel(const std::string &order_id) = 0;
   virtual Result replace(const std::string &order_id, double qty, double limit, double stop, OrderState &out) = 0;
+  // The filled orders between two UTC times (YYYY-MM-DDTHH:MM:SS.000Z), oldest first; notes: orders that need a look
+  // (multi-leg option fills with no per-leg price). A read: never sends an order.
+  virtual Result fills(const std::string &from_utc, const std::string &to_utc, std::vector<Fill> &out, std::vector<std::string> &notes) {
+    (void)from_utc, (void)to_utc, (void)out, (void)notes;
+    return Result::fail(name() + ": the fill history is not built for this broker yet (export its trades as CSV: ott tax import)", "config");
+  }
 
   // Every request sent (for the report; never with a key)
   int requests() const { return requests_; }

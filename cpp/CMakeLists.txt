@@ -222,7 +222,7 @@ target_link_libraries(ott_news PUBLIC ott_third_party ott_pcre2)
 target_compile_options(ott_news PRIVATE ${OTT_WARN})
 
 # ---- ott_tax: the tax tools (lots, wash sales, the estimate, harvesting, Form 8949; no DataReel) ----
-add_library(ott_tax STATIC ott_tax/tax.cpp)
+add_library(ott_tax STATIC ott_tax/tax.cpp ott_tax/broker_exports.cpp ott_tax/harvest_risk.cpp)
 target_include_directories(ott_tax PUBLIC ott_tax)
 target_link_libraries(ott_tax PUBLIC ott_third_party)
 target_compile_options(ott_tax PRIVATE ${OTT_WARN})
@@ -276,9 +276,9 @@ if(WIN32)
 endif()
 
 # ---- ott_cli: the command line (cpp/bin/ott) ----
-add_executable(ott ott_cli/ott_cli.cpp ott_cli/manager_cmd.cpp ott_cli/settings_cmd.cpp ott_cli/review_cmd.cpp ott_cli/broker_cmd.cpp ott_cli/feed_cmd.cpp ${OTT_RC})
+add_executable(ott ott_cli/ott_cli.cpp ott_cli/manager_cmd.cpp ott_cli/settings_cmd.cpp ott_cli/review_cmd.cpp ott_cli/broker_cmd.cpp ott_cli/tax_more_cmd.cpp ott_cli/feed_cmd.cpp ${OTT_RC})
 target_link_libraries(ott PRIVATE ott_tools ott_utils ott_keys ott_data ott_scans ott_options ott_news ott_tax ott_manager ott_review ott_broker)
-target_compile_definitions(ott PRIVATE OTT_VERSION="${OTT_VERSION}")
+target_compile_definitions(ott PRIVATE OTT_VERSION="${OTT_VERSION}" OTT_SOURCE_DATA="${CMAKE_CURRENT_SOURCE_DIR}/../data")
 target_compile_options(ott PRIVATE ${OTT_WARN})
 
 # ---- ott_monitor: the process manager's window (C++ wxWidgets 3.3; docs/manager.md) ----

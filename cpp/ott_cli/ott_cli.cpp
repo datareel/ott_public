@@ -80,6 +80,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include "settings_cmd.h"
 #include "review_cmd.h"
 #include "broker_cmd.h"
+#include "tax_more_cmd.h"
 #include "feed_cmd.h"
 #include "market_clock.h"
 #include "alert_router.h"
@@ -144,7 +145,7 @@ struct Args {
 
 // Flags that never take a value (so "--yes SPY" keeps SPY as a word)
 bool is_switch(const std::string &k) {
-  static const char *s[] = {"yes", "reset", "locate", "rsa-key", "refresh", "no-cache", "1m", "5m", "15m", "30m", "1h", "4h", "1d", "help", "no-book", "save", "virtual", "fetch", "replace", "all", "crypto", "json", "force", "general-rules", "no-daily", "chain", "hot", "preview", "quotes", "cache-only", "rerun", "record", "extended", "print", "no-store", "path", "smartcard", "no-kms"};
+  static const char *s[] = {"yes", "reset", "locate", "rsa-key", "refresh", "no-cache", "1m", "5m", "15m", "30m", "1h", "4h", "1d", "help", "no-book", "save", "virtual", "fetch", "replace", "all", "crypto", "json", "force", "general-rules", "no-daily", "chain", "hot", "preview", "quotes", "cache-only", "rerun", "record", "extended", "print", "no-store", "path", "smartcard", "no-kms", "by-account", "include-gains", "missing-first", "fetch-eps", "no-positions"};
   for(const char *x : s)
     if(k == x) return true;
   return false;
@@ -4380,6 +4381,11 @@ std::string repo_data_dir(const char *argv0) {
   std::filesystem::path bin = std::filesystem::absolute(std::filesystem::u8path(self), ec).parent_path();
   for(const auto &c : {bin / ".." / ".." / "data", bin / ".." / "data", bin / ".." / "share" / "ott" / "data"})
     if(std::filesystem::exists(c / "tax" / "replacements.json", ec)) return std::filesystem::weakly_canonical(c, ec).u8string();
+#ifdef OTT_SOURCE_DATA
+  // a build whose programs went elsewhere (-DOTT_BIN_DIR): the source tree's data folder
+  if(std::filesystem::exists(std::filesystem::u8path(OTT_SOURCE_DATA) / "tax" / "replacements.json", ec))
+    return std::filesystem::weakly_canonical(std::filesystem::u8path(OTT_SOURCE_DATA), ec).u8string();
+#endif
   return "";
 }
 
@@ -4501,6 +4507,8 @@ int tax_load(const Args &a, const char *argv0, TaxCtx &t, bool need_tables) {
     }
   }
   if(!tax::build_book(t.trades, t.profile.settings, t.book, &err)) return fail(err);
+  // a broker's own realized gain / loss rows (ott tax import-chase ... realized): they replace that account's sales
+  if(!cli::tax_apply_realized(t.dir, t.profile.settings, t.book, err)) return fail(err);
   // today
   t.today = 0;
   if(a.has("date") && !tax::parse_date(a.get("date"), t.today)) return fail("bad --date (YYYY-MM-DD)");
@@ -4552,6 +4560,10 @@ int cmd_tax(const Args &a, const char *argv0) {
         "       ott tax methods SYMBOL QTY --price P    the lots a sale closes under FIFO / LIFO / HIFO / LOFO\n"
         "       ott tax 8949 [--year Y] [--out FILE]    Form 8949 / 6781 rows as CSV (wash sale code W)\n"
         "       ott tax profile [--status S --other-income N --state-rate R ...]  the filing profile\n"
+        "       ott tax import-chase FILE.csv --account chase|chase_ira [--ira]  a Chase activity or realized gain / loss CSV\n"
+        "       ott tax pnl [--by-account] [--csv FILE]  realized this year and unrealized now, by ticker\n"
+        "       ott tax harvest --rank eps [--target-net -3000] [--eps FILE | --eps-value SYM=X,.. | --fetch-eps]\n"
+        "                                               sell or trim from the weakest EPS to a net realized target\n"
         "options: --virtual (add the virtual trader's fills)  --trades FILE  --tables FILE  --date YYYY-MM-DD\n"
         "         --prices FILE (symbol,price)  --price SYM=P,SYM=P  --fetch (last close from the data sources)\n"
         "         --method fifo|lifo|hifo|lofo  --status single|mfj|mfs|hoh  --data-dir DIR\n"
@@ -4649,9 +4661,32 @@ int cmd_tax(const Args &a, const char *argv0) {
               << (p.settings.crypto_wash ? "on" : "off (2026 law)") << "\n";
     return 0;
   }
+  if(sub == "import-chase") {   // J.P. Morgan Self-Directed Investing exports (tax_more_cmd.h)
+    cli::CmdArgs m;
+    m.pos = a.pos;
+    m.opt = a.opt;
+    return cli::tax_import_chase(m, resolve_data_dir(a.get("data-dir")));
+  }
   TaxCtx t;
   const bool need_tables = sub == "estimate" || sub == "harvest" || sub == "report" || sub == "methods";
   if(int rc = tax_load(a, argv0, t, need_tables)) return rc;
+  if(sub == "pnl" || (sub == "harvest" && (a.has("rank") || a.has("target-net")))) {   // year end (tax_more_cmd.h)
+    cli::CmdArgs m;
+    m.pos = a.pos;
+    m.opt = a.opt;
+    cli::TaxView v;
+    v.data_dir = t.root;
+    v.tax_dir = t.dir;
+    v.sources_dir = sources_dir(a);
+    v.keys = key_reader(a);
+    v.book = &t.book;
+    v.profile = &t.profile;
+    v.prices = &t.prices;
+    v.replacements = &t.replacements;
+    v.today = t.today;
+    if(sub == "harvest" && a.has("rank") && a.get("rank") != "eps") return fail("--rank eps");
+    return sub == "pnl" ? cli::tax_pnl(m, v) : cli::tax_harvest_risk(m, v);
+  }
   const int year = t.profile.year;
   using ojs = nlohmann::ordered_json;
   if(sub == "lots") {
@@ -4747,9 +4782,11 @@ int cmd_tax(const Args &a, const char *argv0) {
     // by account
     std::map<std::string, double> acct;
     for(const auto &s : t.book.sales)
-      if(tax::year_of(s.sold) == year) acct[s.account] += s.gain();
+      if(tax::year_of(s.sold) == year && !s.superseded) acct[s.account] += s.gain();
     if(acct.size() > 1)
-      for(const auto &kv : acct) std::cout << "    " << kv.first << ": " << money0(kv.second) << "\n";
+      for(const auto &kv : acct)
+        std::cout << "    " << kv.first << ": " << money0(kv.second)
+                  << (t.profile.settings.ira_accounts.count(kv.first) ? "  (IRA: not taxable, not in the net)" : "") << "\n";
     bool head = false;
     for(const auto &w : t.book.washes) {
       const tax::Sale &s = t.book.sales[w.sale];
@@ -4938,7 +4975,7 @@ int cmd_tax(const Args &a, const char *argv0) {
     }
     return 0;
   }
-  return fail("tax import|lots|report|estimate|harvest|wash|methods|8949|profile (ott tax help)");
+  return fail("tax import|import-chase|lots|report|pnl|estimate|harvest|wash|methods|8949|profile (ott tax help)");
 }
 
 // data ------------------------------------------------------------------------------------------------------------

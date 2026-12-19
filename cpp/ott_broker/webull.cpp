@@ -38,7 +38,10 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
+#include <set>
+#include <thread>
 
 #include "broker.h"
 #include "calendar.h"
@@ -395,6 +398,84 @@ public:
     return r;
   }
 
+  // The order history (GET /trading/orders/historical-orders/list, developer.webull.com: List Order History): asked a
+  // week at a time (the list's default span) and paged by pagination_key; filled and partly filled orders become fills
+  Result fills(const std::string &from_utc, const std::string &to_utc, std::vector<Fill> &out, std::vector<std::string> &notes) override {
+    Result r = need_account();
+    if(!r.ok) return r;
+    ooa::Date fd, td;
+    if(!ooa::parse_date(from_utc.substr(0, 10), fd) || !ooa::parse_date(to_utc.substr(0, 10), td))
+      return Result::fail("fills: the dates are YYYY-MM-DD", "config");
+    std::int64_t day = ooa::days_from_civil(fd), last = ooa::days_from_civil(td);
+    std::set<std::string> seen;
+    while(day <= last) {
+      const std::int64_t end = std::min(day + 7, last + 1);
+      const std::string a = ooa::date_text(ooa::civil_from_days(day)) + "T00:00:00.000Z";
+      const std::string b = ooa::date_text(ooa::civil_from_days(end)) + "T00:00:00.000Z";
+      std::string key, prev;
+      for(int page = 0; page < 100; page++) {
+        Pairs q = {{"account_id", account_}, {"start_time", a}, {"end_time", b}};
+        if(!key.empty()) q.push_back({"pagination_key", key});
+        J j;
+        if(!recorded_ && requests_ > 0) std::this_thread::sleep_for(std::chrono::milliseconds(550));   // 2 calls a second
+        if(!(r = get("/trading/orders/historical-orders/list", q, j, "order history")).ok) return r;
+        const J &groups = items(j);
+        for(const auto &g : groups) {
+          const J &orders = g.is_object() && g.contains("orders") && g["orders"].is_array() ? g["orders"] : J::array({g});
+          for(const auto &o : orders) {
+            const double fq = num(o, "filled_quantity");
+            if(fq <= 0) continue;
+            const std::string id = str(o, "order_id").empty() ? str(o, "client_order_id") : str(o, "order_id");
+            if(!id.empty() && !seen.insert(id).second) continue;   // a week's edge: the same order twice
+            Fill f;
+            f.order_id = id;
+            f.time = str(o, "filled_time_at").empty() ? str(o, "place_time_at") : str(o, "filled_time_at");
+            f.side = lower(str(o, "side"));
+            f.intent = str(o, "position_intent");
+            f.qty = fq;
+            f.price = num(o, "filled_price");
+            const J legs = o.contains("legs") && o["legs"].is_array() ? o["legs"] : J::array();
+            const bool option = str(o, "instrument_type") == "OPTION" || !legs.empty();
+            if(option) {
+              if(legs.size() != 1) {
+                notes.push_back(f.time.substr(0, 10) + " " + str(o, "symbol") + ": a " + std::to_string(legs.size()) +
+                                "-leg option order filled at a net " + dec(f.price) + " (order " + id +
+                                "): Webull's history has no price per leg; enter the legs by hand");
+                continue;
+              }
+              const J &l = legs[0];
+              const std::string under = str(l, "symbol").empty() ? str(o, "symbol") : str(l, "symbol");
+              const std::string exp = str(l, "option_expire_date");
+              const double strike = num(l, "strike_price");
+              ooa::Date ed;
+              if(under.empty() || !ooa::parse_date(exp.substr(0, 10), ed) || strike <= 0) {
+                notes.push_back(f.time.substr(0, 10) + " " + under + ": an option fill with no expiry or strike (order " + id + "); enter it by hand");
+                continue;
+              }
+              char occ[64];
+              std::snprintf(occ, sizeof occ, "%02d%02d%02d%c%08lld", ed.year % 100, ed.month, ed.day, str(l, "option_type") == "PUT" ? 'P' : 'C',
+                            static_cast<long long>(std::llround(strike * 1000)));
+              f.asset = "option";
+              f.underlying = under;
+              f.symbol = under + occ;
+              f.multiplier = num(l, "option_contract_multiplier") > 0 ? num(l, "option_contract_multiplier") : 100;
+              if(!str(l, "side").empty()) f.side = lower(str(l, "side"));
+            } else {
+              f.symbol = str(o, "symbol");
+            }
+            out.push_back(f);
+          }
+        }
+        prev = key;
+        key = str(j, "pagination_key");
+        if(groups.empty() || key.empty() || key == prev) break;
+      }
+      day = end;
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Fill &x, const Fill &y) { return x.time < y.time; });
+    return Result::good();
+  }
+
 protected:
   Result sign(Request &r) override {
     const std::string rec = mode_ == "live" ? "webull_live" : "webull_paper";
@@ -447,7 +528,18 @@ private:
     std::string p = s == std::string::npos ? url : url.substr(url.find('/', s + 3));
     return p.substr(0, p.find('?'));
   }
-  static Pairs query_of(const std::string &url) {   // our own queries: plain values, no escapes
+  static std::string unquote(const std::string &v) {   // %XX back to the byte (get() quotes each value)
+    std::string o;
+    for(std::size_t i = 0; i < v.size(); i++)
+      if(v[i] == '%' && i + 2 < v.size() && std::isxdigit(static_cast<unsigned char>(v[i + 1])) && std::isxdigit(static_cast<unsigned char>(v[i + 2]))) {
+        o += static_cast<char>(std::stoi(v.substr(i + 1, 2), nullptr, 16));
+        i += 2;
+      } else {
+        o += v[i];
+      }
+    return o;
+  }
+  static Pairs query_of(const std::string &url) {   // our own queries: the values as given to get()
     Pairs out;
     auto q = url.find('?');
     if(q == std::string::npos) return out;
@@ -457,7 +549,7 @@ private:
       std::size_t amp = rest.find('&', at);
       std::string kv = rest.substr(at, amp == std::string::npos ? std::string::npos : amp - at);
       auto eq = kv.find('=');
-      if(!kv.empty()) out.push_back({kv.substr(0, eq), eq == std::string::npos ? "" : kv.substr(eq + 1)});
+      if(!kv.empty()) out.push_back({kv.substr(0, eq), eq == std::string::npos ? "" : unquote(kv.substr(eq + 1))});
       if(amp == std::string::npos) break;
       at = amp + 1;
     }

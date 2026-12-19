@@ -162,6 +162,26 @@ $ ott tax harvest --fetch
 $ ott tax lots --fetch
 ```
 
+### Year end: harvesting by risk to a target
+
+To end the year at a chosen net realized gain or loss (for example -$3,000, the most a net loss takes against
+ordinary income) across every taxable account, selling the riskiest positions first:
+
+```console
+$ ott broker fills webull --mode live --out webull_trades.csv     # Webull's filled orders (OpenAPI)
+$ ott tax import webull_trades.csv
+$ ott tax import-chase chase_activity.csv --account chase          # J.P. Morgan Self-Directed (Chase) CSV
+$ ott tax import-chase chase_ira_activity.csv --account chase_ira --ira
+$ ott tax pnl --fetch --csv pnl.csv                                # realized and unrealized by ticker
+$ ott tax harvest --rank eps --target-net -3000 --fetch --fetch-eps
+```
+
+The positions go from the lowest earnings per share (EPS) to the highest; each one at a loss is sold whole or trimmed
+to the loss still needed, with the cash it raises. A position with a buy in the last 30 days that the sale would not
+close is held back (an IRA buy would make the loss **permanently** disallowed), with the day its window closes.
+Sales must trade by the year's last trading day. `ott broker pnl webull` gives Webull's own P&L by ticker. The full
+guide is the "Year end" section of docs/tax.md.
+
 ### The estimate
 
 `ott tax estimate` nets short against long term after the carryforwards, takes up to $3,000 of a net loss ($1,500
