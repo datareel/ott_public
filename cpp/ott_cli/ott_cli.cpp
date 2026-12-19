@@ -4381,6 +4381,11 @@ std::string repo_data_dir(const char *argv0) {
   std::filesystem::path bin = std::filesystem::absolute(std::filesystem::u8path(self), ec).parent_path();
   for(const auto &c : {bin / ".." / ".." / "data", bin / ".." / "data", bin / ".." / "share" / "ott" / "data"})
     if(std::filesystem::exists(c / "tax" / "replacements.json", ec)) return std::filesystem::weakly_canonical(c, ec).u8string();
+#ifdef OTT_SOURCE_DATA
+  // a build whose programs went elsewhere (-DOTT_BIN_DIR): the source tree's data folder
+  if(std::filesystem::exists(std::filesystem::u8path(OTT_SOURCE_DATA) / "tax" / "replacements.json", ec))
+    return std::filesystem::weakly_canonical(std::filesystem::u8path(OTT_SOURCE_DATA), ec).u8string();
+#endif
   return "";
 }
 
@@ -4777,9 +4782,11 @@ int cmd_tax(const Args &a, const char *argv0) {
     // by account
     std::map<std::string, double> acct;
     for(const auto &s : t.book.sales)
-      if(tax::year_of(s.sold) == year) acct[s.account] += s.gain();
+      if(tax::year_of(s.sold) == year && !s.superseded) acct[s.account] += s.gain();
     if(acct.size() > 1)
-      for(const auto &kv : acct) std::cout << "    " << kv.first << ": " << money0(kv.second) << "\n";
+      for(const auto &kv : acct)
+        std::cout << "    " << kv.first << ": " << money0(kv.second)
+                  << (t.profile.settings.ira_accounts.count(kv.first) ? "  (IRA: not taxable, not in the net)" : "") << "\n";
     bool head = false;
     for(const auto &w : t.book.washes) {
       const tax::Sale &s = t.book.sales[w.sale];

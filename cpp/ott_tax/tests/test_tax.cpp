@@ -698,6 +698,17 @@ TEST(chase_transactions_export_layout) {
   std::filesystem::remove_all(dir);
 }
 
+TEST(sale_before_the_history_then_a_buy) {
+  // shares bought before the trades start are sold, then bought again: the new buy is an open lot, not a cover of a
+  // short that never was, and the unmatched sale is flagged once
+  Book b = book({T("2026-01-02", "SELL", "RIOT", 1000, 12), T("2026-03-01", "BUY", "RIOT", 500, 10)});
+  double open = 0;
+  for(const Lot &l : b.lots)
+    if(l.qty > 0 && !l.is_short) open += l.qty;
+  CHECK_NEAR(open, 500);
+  CHECK(b.sales.empty() && b.flags.size() == 1);
+}
+
 int main(int argc, char **argv) {
   g_data = argc > 1 ? argv[1] : "../../data";
   return ooa_test::run_all();

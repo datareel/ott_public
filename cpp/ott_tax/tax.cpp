@@ -553,11 +553,14 @@ class Builder {
         if(rest > kEps) {
           if(t.kind == Kind::Option || t.kind == Kind::Sec1256 || upper(t.symbol).find("PERP") != std::string::npos) {
             push(rest, true, true, 1);   // sell to open
+            p -= rest;
           } else {
-            push(rest, false, false, 1);   // more than held: reported as unmatched by close()
+            // more than held (bought before the trades start): reported as unmatched by close(). The position does
+            // not go short, so a later buy opens a lot instead of covering a short that never was
+            push(rest, false, false, 1);
           }
         }
-        p -= t.qty;
+        p -= c;
       } else if(t.action == "EXPIRE") {
         if(p > kEps) push(std::min(t.qty, p), false, false, 0), p -= std::min(t.qty, p);
         else if(p < -kEps) push(std::min(t.qty, -p), false, true, 0), p += std::min(t.qty, -p);
