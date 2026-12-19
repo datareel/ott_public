@@ -651,6 +651,53 @@ TEST(harvest_by_risk_same_position_recent_buy) {
   CHECK(p.picks.empty() && p.skipped.size() == 1 && p.skipped[0].why.find("whole position") != std::string::npos);
 }
 
+TEST(chase_transactions_export_layout) {
+  // the layout of J.P. Morgan Self-Directed Investing's "account transactions" CSV (December 2026), made-up rows
+  const std::string dir = (std::filesystem::temp_directory_path() / "ott_test_tax_chase2").u8string();
+  std::filesystem::create_directories(dir);
+  {
+    std::ofstream f(dir + "/tx.csv", std::ios::binary);
+    f << "\xEF\xBB\xBF" "Trade Date,Post Date,Settlement Date,Account Name,Account Number,Account Type,Type,Description,Cusip,Ticker,"
+         "Security Type,Local Currency,Price USD,Price Local,Quantity,G/L Short USD,G/L Short Local,G/L Long USDs,G/L Long Local,"
+         "Amount USD,Amount Local,Income USD,Income Local,Balance,Commissions USD,Commissions Local,Tran Code,Tran Code Description,"
+         "Broker,Check Number,Tax Withheld\n"
+         "\"12/11/2026\",\"12/11/2026\",\"12/11/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"BNK\",\"BANKLINK ACH PUSH 0000\",\"\",\"\","
+         "\"Other\",\"USD\",\"0\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"-15000\",\"-15000\",\"\",\"\",\"\",\"\",\"\",\"0\",\"BNK\",\"\",\"\",\"\"\n"
+         "\"12/7/2026\",\"12/7/2026\",\"12/7/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"WDL\",\"J P MORGAN DEPOSIT SWEEP INTRA-DAY WITHDRWAL\","
+         "\"\",\"QAJDS\",\"Money Market\",\"USD\",\"0\",\"0\",\"-5640\",\"\",\"\",\"\",\"\",\"5640\",\"5640\",\"\",\"\",\"\",\"\",\"\",\"0\",\"WDL\",\"\",\"\",\"\"\n"
+         "\"12/4/2026\",\"12/4/2026\",\"12/7/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Buy\",\"MARA HOLDINGS INC COMMON STOCK UNSOLICITED\","
+         "\"565788106\",\"MARA\",\"Stock\",\"USD\",\"5.64\",\"5.64\",\"1000\",\"\",\"\",\"\",\"\",\"-5640\",\"-5640\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Buy\",\"\",\"\",\"\"\n"
+         "\"11/30/2026\",\"11/30/2026\",\"12/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Sell\",\"SOME CO COMMON STOCK\","
+         "\"000000000\",\"ANT\",\"Stock\",\"USD\",\"99.74\",\"99.74\",\"-100\",\"\",\"\",\"\",\"\",\"9973.83\",\"9973.83\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Sell\",\"\",\"\",\"\"\n"
+         "\"11/17/2026\",\"11/17/2026\",\"11/17/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"STK SPLT\",\"SELECTQUOTE REVERSE SPLIT\","
+         "\"\",\"SLQT\",\"Stock\",\"USD\",\"0\",\"0\",\"-950\",\"\",\"\",\"\",\"\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"\",\"0\",\"STK SPLT\",\"\",\"\",\"\"\n"
+         "\"10/1/2026\",\"10/1/2026\",\"10/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Reinvest\",\"DEPOSIT SWEEP REINVEST\","
+         "\"\",\"QAJDS\",\"Money Market\",\"USD\",\"1\",\"1\",\"3.2\",\"\",\"\",\"\",\"\",\"-3.2\",\"-3.2\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Reinvest\",\"\",\"\",\"\"\n"
+         "\"9/1/2026\",\"9/1/2026\",\"9/1/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Dividend\",\"MICRON DIVIDEND\","
+         "\"\",\"MU\",\"Stock\",\"USD\",\"0\",\"0\",\"0\",\"\",\"\",\"\",\"\",\"1.5\",\"1.5\",\"1.5\",\"\",\"\",\"\",\"\",\"0\",\"Dividend\",\"\",\"\",\"\"\n"
+         "\"8/3/2026\",\"8/3/2026\",\"8/4/2026\",\"X Brokerage\",\"...0000\",\"Brokerage\",\"Buy\",\"SOME CITY GO BOND 4% 2030\","
+         "\"111111111\",\"\",\"Municipal Bond\",\"USD\",\"101.2\",\"101.2\",\"10000\",\"\",\"\",\"\",\"\",\"-10120\",\"-10120\",\"\",\"\",\"\",\"\",\"\",\"0\",\"Buy\",\"\",\"\",\"\"\n";
+  }
+  CHECK(chase_file_kind(dir + "/tx.csv") == "activity");
+  std::vector<Trade> tr;
+  ImportReport rep;
+  std::string err;
+  CHECK(read_chase_activity(dir + "/tx.csv", "chase", tr, rep, &err));
+  CHECK(tr.size() == 2 && rep.rows == 8);
+  if(tr.size() == 2) {
+    CHECK(tr[0].symbol == "MARA" && tr[0].action == "BUY" && near(tr[0].qty, 1000) && near(tr[0].price, 5.64) && near(tr[0].fees, 0));
+    CHECK(tr[1].symbol == "ANT" && tr[1].action == "SELL" && near(tr[1].qty, 100) && near(tr[1].fees, 0.17));   // the fee is in the amount
+  }
+  bool split = false, bond = false;
+  for(const auto &n : rep.notes) {
+    if(n.find("SLQT") != std::string::npos && n.find("split") != std::string::npos) split = true;
+    if(n.find("bond") != std::string::npos) bond = true;
+  }
+  CHECK(split && bond);
+  CHECK(rep.skipped_types["Dividend"] == 1 && rep.skipped_types["WDL (money market)"] == 1 && rep.skipped_types["Reinvest (money market)"] == 1);
+  std::filesystem::remove_all(dir);
+}
+
 int main(int argc, char **argv) {
   g_data = argc > 1 ? argv[1] : "../../data";
   return ooa_test::run_all();

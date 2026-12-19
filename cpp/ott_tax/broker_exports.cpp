@@ -197,7 +197,7 @@ const std::initializer_list<const char *> kSym = {"ticker", "symbol", "tickersym
 const std::initializer_list<const char *> kQty = {"quantity", "shares", "qty", "units", "sharesquantity"};
 const std::initializer_list<const char *> kPrice = {"price", "priceusd", "executionprice", "shareprice", "pricepershare", "unitprice"};
 const std::initializer_list<const char *> kAmount = {"amount", "amountusd", "netamount", "totalamount", "value", "principal"};
-const std::initializer_list<const char *> kComm = {"commission", "commissions", "commissionusd", "commissionsandfees"};
+const std::initializer_list<const char *> kComm = {"commission", "commissions", "commissionusd", "commissionsusd", "commissionsandfees"};
 const std::initializer_list<const char *> kFees = {"fees", "fee", "feesusd", "otherfees", "secfee", "regulatoryfees"};
 const std::initializer_list<const char *> kSecType = {"securitytype", "assettype", "assetclass", "producttype", "type2"};
 const std::initializer_list<const char *> kAcq = {"dateacquired", "acquireddate", "acquired", "opendate", "dateopened", "purchasedate",
@@ -319,6 +319,10 @@ std::string chase_action(const std::string &type, const std::string &desc, std::
     };
     if(has("ASSIGN") || has("EXERCISE")) {
       special = "assignment";
+      return "";
+    }
+    if(has("SPLT") || has("SPLIT") || s == "EXCHANGE" || has("MERGER") || has("SPINOFF") || has("SPIN-OFF")) {
+      special = "corporate";
       return "";
     }
     if(has("BUY TO COVER") || has("BOUGHT TO COVER") || has("COVER SHORT")) return "COVER";
@@ -493,9 +497,26 @@ bool read_chase_activity(const std::string &path, const std::string &account, st
     if(!any_date(cell(v, cd), day)) continue;   // totals, notes and the disclaimer at the end
     rep.rows++;
     const std::string type = cell(v, ct), desc = cell(v, cdesc);
+    {
+      // the cash sweep (Money Market), bank transfers and the like are not trades
+      const std::string st = upper(cell(v, cst));
+      if(st.find("MONEY MARKET") != std::string::npos || st == "CASH" || st.find("SWEEP") != std::string::npos) {
+        rep.skipped++;
+        rep.skipped_types[(trim(type).empty() ? "(no type)" : trim(type)) + " (money market)"]++;
+        continue;
+      }
+    }
     std::string special;
     std::string action = chase_action(type, desc, special);
     const std::string where = path + ":" + std::to_string(n);
+    if(special == "corporate") {
+      rep.notes.push_back(where + ": " + trim(type) + " " + cell(v, cs) + " (" + trim(desc) +
+                          "): a split, reverse split or exchange changes the shares and the cost per share: adjust that "
+                          "ticker's lots by hand");
+      rep.skipped++;
+      rep.skipped_types[trim(type)]++;
+      continue;
+    }
     if(special == "assignment") {
       rep.notes.push_back(where + ": an assignment or exercise (" + trim(type + " " + desc) +
                           "): enter the stock side by hand (its basis includes the premium)");
@@ -528,6 +549,12 @@ bool read_chase_activity(const std::string &path, const std::string &account, st
     t.source = where;
     const std::string sym = upper(trim(cell(v, cs)));
     const std::string sectype = upper(cell(v, cst));
+    if(sectype.find("BOND") != std::string::npos || sectype.find("TREASUR") != std::string::npos || sectype.find("CD") == 0) {
+      rep.skipped++;
+      rep.notes.push_back(where + ": a bond (" + trim(desc) + "): priced per 100 of face value; enter its sale by hand if it was sold at a "
+                          "gain or loss");
+      continue;
+    }
     std::string occ;
     const bool option_hint = sectype.find("OPTION") != std::string::npos || upper(desc).find(" CALL") != std::string::npos ||
                              upper(desc).find(" PUT") != std::string::npos || upper(desc).rfind("CALL", 0) == 0 ||
@@ -564,6 +591,12 @@ bool read_chase_activity(const std::string &path, const std::string &account, st
       }
     }
     t.price = std::fabs(price);
+    // regulatory fees often show only in the amount: a sale's amount is the gross less fees, a buy's the gross plus
+    if(have_price && have_amount && action != "EXPIRE") {
+      const double gross = t.price * qty * t.multiplier, net = std::fabs(amount);
+      const double diff = (action == "BUY" || action == "COVER") ? net - gross : gross - net;
+      if(diff > t.fees + 0.004 && diff < 0.05 * gross + 50) t.fees = std::round(diff * 100) / 100;
+    }
     if(special == "reinvest")
       rep.notes.push_back(where + ": a dividend reinvestment in " + t.symbol + " (a buy: it can be a wash sale replacement)");
     out.push_back(t);
