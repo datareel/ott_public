@@ -763,6 +763,32 @@ static void test_webull_fills() {
   if(a) CHECK(!a->fills("2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z", f, notes).ok);
 }
 
+static void test_webull_watchlist() {
+  RecordedTransport t;
+  CHECK(Load(t, J::array({
+                    {{"path", "/market-data/watchlists/list"}, {"body", J::array({{{"watchlist_id", "W1"}, {"name", "Other"}}})}},
+                    {{"method", "POST"}, {"path", "/market-data/watchlists/create"}, {"body", {{"watchlist_id", "W2"}}}},
+                    {{"method", "POST"}, {"path", "/market-data/watchlists/instruments/add"}, {"body", {{"success", true}}}},
+                })));
+  auto b = Make("webull", "live", t, Keys({}));
+  if(!b) return;
+  b->recorded(true);
+  std::string id;
+  bool made = false;
+  CHECK(!b->watchlist("Wash List", {"WOLF", "MARA"}, id, made).ok);   // live and not allowed: refused, nothing sent
+  CHECK(t.sent().empty());
+  b->allow_live_writes(true);
+  CHECK(b->watchlist("Wash List", {"WOLF", "MARA"}, id, made).ok);
+  CHECK(id == "W2" && made);
+  CHECK(t.sent().size() == 3);
+  if(t.sent().size() == 3) {
+    CHECK(t.sent()[1].body.find("\"name\":\"Wash List\"") != std::string::npos);
+    CHECK(t.sent()[2].body.find("\"watchlist_id\":\"W2\"") != std::string::npos &&
+          t.sent()[2].body.find("\"symbol\":\"MARA\"") != std::string::npos &&
+          t.sent()[2].body.find("US_STOCK") != std::string::npos);
+  }
+}
+
 // A read that fails once is signed again: a new nonce, not a resent copy (Webull refuses a repeated nonce)
 struct FlakyTransport : Transport {
   std::vector<Request> seen;
@@ -807,6 +833,7 @@ int main() {
   test_webull();
   test_webull_fills();
   test_read_retry_signs_again();
+  test_webull_watchlist();
   test_coinbase();
   test_order_classes();
   namespace fs = std::filesystem;

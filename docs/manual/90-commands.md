@@ -783,6 +783,7 @@ ott broker account|positions BROKER [--mode paper|live] [--json]
 ott broker orders BROKER [--all] [--mode paper|live] [--json]
 ott broker fills BROKER [--mode paper|live] [--from D] [--to D] [--out FILE] [--account NAME] [--no-positions]
 ott broker pnl BROKER [--mode paper|live] [--year Y] [--from D] [--csv FILE] [--json]
+ott broker watchlist BROKER --name NAME --symbols A,B,... [--mode paper|live] [--yes]
 ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--preview|--yes] [--json]
 ott broker cancel BROKER ID --yes
 ott broker replace BROKER ID [--qty N] [--limit P] [--stop P] --yes

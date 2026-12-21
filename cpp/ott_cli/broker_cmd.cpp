@@ -31,6 +31,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 //   ott broker list                                   the brokers, their switches, the keys they read
 //   ott broker account|positions|orders BROKER        read the account (--mode paper|live; orders: --all)
 //   ott broker fills|pnl BROKER                       the filled orders as trades.csv rows; P&L by ticker (tax_more_cmd.h)
+//   ott broker watchlist BROKER --name N --symbols A,B [--yes]   a watch list in the broker's app (Webull; no order)
 //   ott broker order BROKER --symbol S --side buy|sell --qty N [--type limit --limit P] [--stop P] [--asset A]
 //                    [--intent open|close] [--risk-stop P] [--price P] [--tif day] [--extended]
 //                    [--legs SYM:buy:open,SYM:sell:open] [--preview | --yes]
@@ -406,8 +407,8 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
     return 0;
   }
   if(sub != "account" && sub != "positions" && sub != "orders" && sub != "order" && sub != "cancel" && sub != "replace" &&
-     sub != "fills" && sub != "pnl")
-    return fail("ott broker list|account|positions|orders|fills|pnl|order|cancel|replace|enable|disable|risk|log|halt", 2);
+     sub != "fills" && sub != "pnl" && sub != "watchlist")
+    return fail("ott broker list|account|positions|orders|fills|pnl|watchlist|order|cancel|replace|enable|disable|risk|log|halt", 2);
   if(a.pos.size() < 2) return fail("ott broker " + sub + " BROKER (alpaca, schwab, webull, coinbase)", 2);
   const std::string broker = a.pos[1];
   const bk::BrokerInfo *info = bk::broker_info(broker);
@@ -469,6 +470,47 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
     return refuse("the key " + key_record(broker, mode) + " comes from the drsecrets copy (OSA's accounts): OTT only reads it. "
                   "Store OTT's own key (ott keys set " + key_record(broker, mode) + ") to trade",
                   3);
+  if(sub == "watchlist") {
+    // a watch list in the broker's app: a write to the account, never an order (the switch and --yes; no risk gate)
+    std::vector<std::string> syms;
+    {
+      std::stringstream ss(a.get("symbols"));
+      std::string t;
+      while(std::getline(ss, t, ',')) {
+        while(!t.empty() && std::isspace(static_cast<unsigned char>(t.front()))) t.erase(t.begin());
+        while(!t.empty() && std::isspace(static_cast<unsigned char>(t.back()))) t.pop_back();
+        for(char &ch : t) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        if(!t.empty() && std::find(syms.begin(), syms.end(), t) == syms.end()) syms.push_back(t);
+      }
+    }
+    const std::string name = a.get("name");
+    if(name.empty() || syms.empty()) return fail("ott broker watchlist BROKER --name NAME --symbols A,B,... [--yes]", 2);
+    std::string list;
+    for(const auto &x : syms) list += (list.empty() ? "" : ", ") + x;
+    entry["watchlist"] = name;
+    entry["symbols"] = syms;
+    if(!a.has("yes")) {
+      std::printf("would make (or add to) the %s %s watch list \"%s\": %s\nadd --yes to send it (no order is placed)\n", broker.c_str(),
+                  mode.c_str(), name.c_str(), list.c_str());
+      return 0;
+    }
+    if(!s.any_on(broker, mode)) return refuse(mode + " " + broker + " is off (ott broker enable)", 3);
+    std::string why;
+    if(!log_writable(data, why)) return refuse(why, 1);
+    if(mode == "live") b.allow_live_writes(true);   // the switch is on; a watch list holds no order
+    std::string id;
+    bool made = false;
+    bk::Result r = b.watchlist(name, syms, id, made);
+    b.allow_live_writes(false);
+    entry["result"] = r.ok ? "sent" : "failed";
+    if(!r.ok) entry["detail"] = r.error;
+    if(!id.empty()) entry["watchlist_id"] = id;
+    if(!log_write(data, entry)) std::fprintf(stderr, "warning: the watch list was sent but could not be written to %s\n", log_path(data).c_str());
+    if(!r.ok) return fail(r.error, 1);
+    std::printf("%s watch list \"%s\" (%s): %zu symbol%s added: %s\n", made ? "made the" : "added to the", name.c_str(), id.c_str(),
+                syms.size(), syms.size() == 1 ? "" : "s", list.c_str());
+    return 0;
+  }
   if(sub == "cancel" || sub == "replace") {
     if(a.pos.size() < 3) return fail("ott broker " + sub + " BROKER ORDER_ID --yes", 2);
     const std::string id = a.pos[2];

@@ -215,6 +215,13 @@ public:
     return Result::fail(name() + ": the fill history is not built for this broker yet (export its trades as CSV: ott tax import)", "config");
   }
 
+  // A watch list named name with these stock symbols: made when the account has none by that name, else the symbols
+  // are added to it. id: its id; added: the symbols sent. A write to the account (not an order): writable() first.
+  virtual Result watchlist(const std::string &name, const std::vector<std::string> &symbols, std::string &id, bool &made) {
+    (void)name, (void)symbols, (void)id, (void)made;
+    return Result::fail(this->name() + ": watch lists are not built for this broker", "config");
+  }
+
   // Every request sent (for the report; never with a key)
   int requests() const { return requests_; }
 

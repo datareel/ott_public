@@ -476,6 +476,34 @@ public:
     return Result::good();
   }
 
+  // Webull's market-data watch lists (GET /market-data/watchlists/list, POST .../create {name} -> watchlist_id,
+  // POST .../instruments/add {watchlist_id, instruments [{symbol, category US_STOCK}]}): up to 20 lists and 1,000
+  // symbols in all; no options
+  Result watchlist(const std::string &name, const std::vector<std::string> &symbols, std::string &id, bool &made) override {
+    id.clear();
+    made = false;
+    if(!writable()) return refuse_write("a watch list");
+    if(name.empty() || name.size() > 64) return Result::fail("a watch list name is 1 to 64 characters", "config");
+    if(symbols.empty()) return Result::fail("no symbols for the watch list", "config");
+    J lists;
+    Result r = get("/market-data/watchlists/list", {}, lists, "watch lists");
+    if(!r.ok) return r;
+    for(const auto &w : items(lists))
+      if(str(w, "name") == name) id = str(w, "watchlist_id");
+    if(id.empty()) {
+      J out;
+      if(!(r = post_json("/market-data/watchlists/create", J{{"name", name}}, out, "watch list create")).ok) return r;
+      id = str(out, "watchlist_id");
+      if(id.empty() && out.contains("data") && out["data"].is_object()) id = str(out["data"], "watchlist_id");
+      if(id.empty()) return Result::fail("watch list create: no watchlist_id in the answer", "infra");
+      made = true;
+    }
+    J ins = J::array();
+    for(const auto &sym : symbols) ins.push_back({{"symbol", sym}, {"category", "US_STOCK"}});
+    J out;
+    return post_json("/market-data/watchlists/instruments/add", J{{"watchlist_id", id}, {"instruments", ins}}, out, "watch list add");
+  }
+
 protected:
   Result sign(Request &r) override {
     const std::string rec = mode_ == "live" ? "webull_live" : "webull_paper";
@@ -576,6 +604,19 @@ private:
     q.body = body.dump();
     q.content_type = "application/json";
     return from(send(q, false), what);
+  }
+  Result post_json(const std::string &path, const J &body, J &out, const std::string &what) {
+    Request q;
+    q.method = "POST";
+    q.url = "https://" + host_ + path;
+    q.body = body.dump();
+    q.content_type = "application/json";
+    Response x = send(q, false);
+    Result r = from(x, what);
+    if(!r.ok) return r;
+    out = J::parse(x.body, nullptr, false);
+    if(out.is_discarded()) out = J::object();
+    return r;
   }
   Result need_account() {
     if(!account_.empty()) return Result::good();
