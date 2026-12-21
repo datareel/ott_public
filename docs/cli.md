@@ -189,6 +189,7 @@ that a flat file should be encrypted if at all possible).
 |---|---|
 | `ott keys init` | make the database (`<data>/keys/ott_keys.ehd`, the folder mode 700; `--keys-db FILE` or `$OTT_KEYS_DB` for another) |
 | `ott keys set NAME [--fields username,password,...]` | add a key or change its fields: asked one at a time with no echo (an empty answer keeps a field); with no terminal, `field=value` lines on standard input |
+| `ott keys set NAME --from-cdp FILE` | a Coinbase CDP API key file as Coinbase downloads it (JSON `name`, `privateKey`): the key name as the username, the PEM private key as the password, never shown; delete the file afterwards (`ott keys set coinbase_trade --from-cdp cdp_api_key.json`) |
 | `ott keys list` | the key names |
 | `ott keys check [NAME...]` | each key and whether its username and password are set (never the values); exit 3 when one is missing |
 | `ott keys rm NAME [--yes]` | remove a key (after a confirmation) |

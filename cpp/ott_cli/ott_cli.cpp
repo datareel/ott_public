@@ -1641,14 +1641,22 @@ int cmd_keys_records(const Args &a, const std::string &what, keys::KeyStore &ks)
     return 0;
   }
   if(what == "set") {
-    if(a.pos.size() != 2) return fail("keys set NAME [--fields username,password,...]");
+    if(a.pos.size() != 2) return fail("keys set NAME [--fields username,password,...] [--from-cdp FILE]");
     const std::string name = a.pos[1];
     if(!keys::valid_name(name)) return fail("a key name is 1 to 64 letters, digits, '_', '-', '.' or '/'");
     std::vector<std::pair<std::string, std::string>> fields;
     auto clear_fields = [&]() {
       for(auto &f : fields) platform::wipe(f.second);
     };
-    if(tty) {
+    if(a.has("from-cdp")) {
+      // a Coinbase CDP key file: the key name as username, the PEM private key as password (never shown)
+      std::string kn, pem, err;
+      if(!keys::read_cdp_key_file(a.get("from-cdp"), kn, pem, err)) return fail(err);
+      fields.emplace_back("username", kn);
+      fields.emplace_back("password", pem);
+      platform::wipe(kn);
+      platform::wipe(pem);
+    } else if(tty) {
       // asked one at a time, no echo; an empty answer leaves the field as it is
       std::string list = a.get("fields", "username,password");
       std::stringstream ls(list);

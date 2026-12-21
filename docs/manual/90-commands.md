@@ -840,6 +840,7 @@ ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop
 ```
 ott keys init | list | info | path
 ott keys set NAME [--fields username,password,...]
+ott keys set NAME --from-cdp FILE
 ott keys check [NAME...]
 ott keys rm NAME [--yes]
 ott keys drsecrets [status|list]
@@ -856,6 +857,7 @@ See [Keys](keys.html).
 |---|---|
 | `init` | make the database (the folder mode 700) |
 | `set NAME` | add a key or change its fields, asked with no echo |
+| `set NAME --from-cdp FILE` | a Coinbase CDP key file (JSON `name`, `privateKey`): the key name as the username and the multi-line PEM as the password; delete the file afterwards |
 | `list` | the key names |
 | `check [NAME...]` | whether each key's username and password are set (exit 3 when one is missing) |
 | `rm NAME` | remove a key, after a confirmation |

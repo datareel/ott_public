@@ -1822,6 +1822,7 @@ Full details: <a href="brokers.html">Brokers</a>. Not financial advice.</p>
 <h3 id="ott-keys">ott keys<a class="anchor" href="#ott-keys" title="Permanent link">#</a></h3>
 <div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott keys init | list | info | path
 ott keys set NAME [--fields username,password,...]
+ott keys set NAME --from-cdp FILE
 ott keys check [NAME...]
 ott keys rm NAME [--yes]
 ott keys drsecrets [status|list]
@@ -1846,6 +1847,10 @@ See <a href="keys.html">Keys</a>.</p>
 <tr>
 <td><code>set NAME</code></td>
 <td>add a key or change its fields, asked with no echo</td>
+</tr>
+<tr>
+<td><code>set NAME --from-cdp FILE</code></td>
+<td>a Coinbase CDP key file (JSON <code>name</code>, <code>privateKey</code>): the key name as the username and the multi-line PEM as the password; delete the file afterwards</td>
 </tr>
 <tr>
 <td><code>list</code></td>

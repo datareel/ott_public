@@ -255,6 +255,27 @@ TEST(unlock_settings) {
   fs::remove_all(fs::u8path(dir));
 }
 
+TEST(cdp_key_file) {
+  // a made-up key in the layout Coinbase downloads (never a real key)
+  const std::string dir = (fs::temp_directory_path() / "ott_test_keys_cdp").u8string();
+  fs::create_directories(fs::u8path(dir));
+  {
+    std::ofstream f(fs::u8path(dir + "/k.json"), std::ios::binary);
+    f << "{\n  \"name\": \"organizations/test-org/apiKeys/test-key\",\n"
+         "  \"privateKey\": \"-----BEGIN EC PRIVATE KEY-----\\nAAAA\\nBBBB\\n-----END EC PRIVATE KEY-----\\n\"\n}\n";
+    std::ofstream g(fs::u8path(dir + "/bad.json"), std::ios::binary);
+    g << "{\"name\": \"x\"}";
+  }
+  std::string name, key, err;
+  CHECK(keys::read_cdp_key_file(dir + "/k.json", name, key, err));
+  CHECK(name == "organizations/test-org/apiKeys/test-key");
+  CHECK(key == "-----BEGIN EC PRIVATE KEY-----\nAAAA\nBBBB\n-----END EC PRIVATE KEY-----\n");
+  CHECK(!keys::read_cdp_key_file(dir + "/bad.json", name, key, err) && name.empty() && key.empty());
+  CHECK(err.find("privateKey") != std::string::npos);
+  CHECK(!keys::read_cdp_key_file(dir + "/none.json", name, key, err));
+  fs::remove_all(fs::u8path(dir));
+}
+
 int main() {
   if(!have_epdb())
     std::printf("skip: the EPDB tests (epdb_auth_tool not found: %s)\n", keys::KeyStore("", keys::Auth()).tool().c_str());

@@ -12,7 +12,7 @@ manual/22-brokers.md, "A manual trading platform"). Not financial advice.
 | Alpaca | stock, short, option (single and multi-leg) | yes (paper-api.alpaca.markets) | alpaca_paper, alpaca_live: the key id as the username, the secret as the password | osa_prod broker_alpaca, ooa_prod |
 | Schwab | stock, short, option (single and multi-leg) | no | schwab: the app key (username), app secret (password), refresh token (notes) | osa_prod broker_schwab |
 | Webull | stock, short, option | yes (api.sandbox.webull.com) | webull_paper, webull_live: the app key (username), app secret (password), 2FA token (notes, when set) | osa_prod broker_webull (the SDK's signature in C++) |
-| Coinbase | crypto_spot, crypto_future (CFM) | no | coinbase_trade: the CDP key name (username), its PEM EC private key (password) | oca_prod coinbase_api / cdp_auth |
+| Coinbase | crypto_spot, crypto_future (CFM) | no | coinbase_trade: the CDP key name (username), its PEM EC private key (password); `ott keys set coinbase_trade --from-cdp FILE` reads the JSON key file Coinbase downloads | oca_prod coinbase_api / cdp_auth |
 
 Keys come only through `ott keys` (the keys database, or the drsecrets copy for reading). A key is read when a
 request is signed and wiped after it; no key is ever written to a file, an argument, the environment or a log.
