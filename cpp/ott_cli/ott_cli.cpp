@@ -1849,9 +1849,9 @@ data::KeyReader key_reader(const Args &a, std::shared_ptr<std::map<std::string, 
     }
     if(st->own) {
       keys::Result r = st->own->get(record, field, value);
-      if(r.ok && !value.empty()) {
-        if(origin) (*origin)[record] = false;
-        return true;
+      if(r.ok) {   // OTT's own record: it answers for all its fields (an empty one is empty, not looked up elsewhere)
+        if(origin && !value.empty()) (*origin)[record] = false;
+        return !value.empty();
       }
       platform::wipe(value);
       value.clear();

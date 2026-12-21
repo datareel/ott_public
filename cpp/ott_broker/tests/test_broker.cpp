@@ -763,6 +763,36 @@ static void test_webull_fills() {
   if(a) CHECK(!a->fills("2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z", f, notes).ok);
 }
 
+// A read that fails once is signed again: a new nonce, not a resent copy (Webull refuses a repeated nonce)
+struct FlakyTransport : Transport {
+  std::vector<Request> seen;
+  Response send(const Request &r) override {
+    seen.push_back(r);
+    Response x;
+    if(seen.size() == 1) {
+      x.status = 403;
+      x.body = "{\"message\":\"A request with the same parameters has already been submitted.\"}";
+    } else {
+      x.status = 200;
+      x.body = "[{\"account_id\":\"ACC1\",\"account_type\":\"CASH\"}]";
+    }
+    return x;
+  }
+};
+
+static void test_read_retry_signs_again() {
+  FlakyTransport t;
+  auto b = Make("webull", "live", t, Keys({{"webull_live.username", "APP"}, {"webull_live.password", "SECRET"}}));
+  if(!b) return;
+  Account a;
+  b->account(a);
+  CHECK(t.seen.size() >= 2);
+  if(t.seen.size() >= 2) {
+    CHECK(!Header(t.seen[0], "x-signature-nonce").empty());
+    CHECK(Header(t.seen[0], "x-signature-nonce") != Header(t.seen[1], "x-signature-nonce"));
+  }
+}
+
 int main() {
   std::string kerr;
   if(!ott::platform::generate_es256_pem(kTestPem, &kerr)) {
@@ -776,6 +806,7 @@ int main() {
   test_schwab();
   test_webull();
   test_webull_fills();
+  test_read_retry_signs_again();
   test_coinbase();
   test_order_classes();
   namespace fs = std::filesystem;
