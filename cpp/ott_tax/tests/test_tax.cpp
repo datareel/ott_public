@@ -638,6 +638,25 @@ TEST(harvest_by_risk_order_trim_and_wash) {
   CHECK(harvest_by_risk(b, s, px, D("2026-12-18"), 2026, o, {}).picks.empty());
 }
 
+TEST(harvest_by_risk_ira_buy_sold_since_still_holds) {
+  // the IRA bought 10 days ago and sold since: the buy is in the window, so the loss sale is still held back
+  Settings s;
+  s.ira_accounts.insert("chase_ira");
+  Book b = book({T("2026-02-10", "BUY", "NVDA", 100, 100, "chase"), T("2026-07-15", "SELL", "NVDA", 100, 150, "chase"),
+                 T("2026-10-05", "BUY", "WUL", 600, 13, "chase"), T("2026-12-10", "BUY", "WUL", 500, 12, "chase_ira"),
+                 T("2026-12-18", "SELL", "WUL", 500, 11, "chase_ira")},
+                s);
+  RiskOptions o;
+  o.target_net = 0;
+  RiskPlan p = harvest_by_risk(b, s, {{"WUL", 10}}, D("2026-12-21"), 2026, o, {});
+  CHECK(p.picks.empty());
+  CHECK(p.skipped.size() == 1 && p.skipped[0].why.find("PERMANENTLY") != std::string::npos &&
+        p.skipped[0].why.find("sold since") != std::string::npos && p.skipped[0].free_day == D("2027-01-10"));
+  // 31 days after the IRA buy it can be sold
+  p = harvest_by_risk(b, s, {{"WUL", 10}}, D("2027-01-10"), 2026, o, {});
+  CHECK(p.picks.size() == 1);
+}
+
 TEST(harvest_by_risk_same_position_recent_buy) {
   // a buy 5 days ago in the same position: selling all of it is fine, a trim would wash
   Book b = book({T("2026-02-10", "BUY", "NVDA", 100, 100), T("2026-07-15", "SELL", "NVDA", 100, 120), T("2026-03-01", "BUY", "P", 100, 10),

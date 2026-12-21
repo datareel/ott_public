@@ -318,18 +318,24 @@ RiskPlan harvest_by_risk(const Book &b, const Settings &s, const std::map<std::s
     }
     pk.qty = q_take;
     pk.full = full;
-    // wash sales: a buy of the same security in the last 30 days that this sale leaves open
+    // wash sales: a buy of the same security in the last 30 days that this sale leaves open, or a buy in another
+    // account (the IRA) in the last 30 days even when those shares are sold since: the rule looks at the buy
     if(pk.gain < -0.005 && p.kind != Kind::Crypto) {
       const std::string group = wash_group(s, p.symbol);
       const Lot *recent = nullptr;
-      for(const Lot &m : b.lots)
-        if(m.qty > kEps && !closing.count(m.id) && m.is_short == p.is_short && wash_group(s, m.symbol) == group &&
-           m.opened <= today && m.opened >= today - 30 && (!recent || m.opened > recent->opened))
+      for(const Lot &m : b.lots) {
+        const bool open_left = m.qty > kEps && !closing.count(m.id);
+        const bool sold_elsewhere = m.qty <= kEps && m.orig_qty > kEps && (m.ira || m.account != p.account);
+        if((open_left || sold_elsewhere) && m.is_short == p.is_short && wash_group(s, m.symbol) == group && m.opened <= today &&
+           m.opened >= today - 30 && (!recent || m.opened > recent->opened))
           recent = &m;
+      }
       if(recent) {
         const Day free_day = recent->opened + 31;
+        const bool sold = recent->qty <= kEps;
         std::string why = recent->ira ? "IRA buy " : "buy ";
-        why += "of " + qty_str(recent->qty) + " " + recent->symbol + " on " + date_text(recent->opened) + " in " + recent->account +
+        why += "of " + qty_str(sold ? recent->orig_qty : recent->qty) + " " + recent->symbol + " on " + date_text(recent->opened) +
+               (sold ? " (sold since: the buy still counts)" : "") + " in " + recent->account +
                " (lot #" + std::to_string(recent->id) + "): a loss sale before " + date_text(free_day) +
                (recent->ira ? " is a wash sale whose loss is PERMANENTLY disallowed (IRA)" : " is a wash sale (the loss moves into that lot)");
         if(recent->account == p.account && !recent->ira) why += "; selling the whole position avoids it";
