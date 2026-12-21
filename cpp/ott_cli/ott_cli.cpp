@@ -1797,58 +1797,78 @@ std::string keys_dir(const Args &a) {
   return platform::path_join(resolve_data_dir(a.get("data-dir")), "keys");
 }
 
-// The data sources' keys: from OTT's own keys database, or from the drsecrets copy when <data>/keys/drsecrets.json
-// (or $OTT_DRSECRETS) is there (keys/drsecrets.h: view and data keys only, through drsecrets' record titles).
-// Opened on the first request; a value stays in the caller's memory only.
-data::KeyReader key_reader(const Args &a) {
+// The keys: OTT's own keys database first, then the drsecrets copy, when <data>/keys/drsecrets.json (or
+// $OTT_DRSECRETS) is there, for a key OTT's own database does not hold (keys/drsecrets.h: view and data keys only,
+// through drsecrets' record titles). Each is opened on its first request; a value stays in the caller's memory only.
+// origin, when given, records for each record served whether it came from the drsecrets copy.
+data::KeyReader key_reader(const Args &a, std::shared_ptr<std::map<std::string, bool>> origin = nullptr) {
   struct State {
-    bool tried = false, drs = false;
+    bool tried_own = false, tried_drs = false, drs = false;
     keys::DrsSettings ds;
-    std::unique_ptr<keys::KeyStore> ks;
+    std::unique_ptr<keys::KeyStore> own, shared;
   };
   auto st = std::make_shared<State>();
-  return [a, st](const std::string &record, const std::string &field, std::string &value) {
-    if(!st->tried) {
-      st->tried = true;
+  // Opens one database: drs picks the drsecrets copy (its master key file when set) or OTT's own (the saved unlock,
+  // else the password prompt)
+  auto open_db = [a](const std::string &db, bool drs, const keys::DrsSettings &ds) -> std::unique_ptr<keys::KeyStore> {
+    if(db.empty() || !std::filesystem::exists(std::filesystem::u8path(db))) return nullptr;
+    keys::Auth auth;
+    if(auth_from_flags(a, auth) == 0) {
+      if(drs && !ds.master_key.empty()) {   // drsecrets' master mode: epdb_auth_tool --key
+        auth.method = keys::Auth::Method::KeyFile;
+        auth.file = ds.master_key;
+      } else {
+        std::string err;
+        int x = external_unlock(a, auth, !drs, std::filesystem::u8path(db).parent_path().u8string(), err);
+        if(x < 0) {
+          std::cerr << "ott: " << err << "\n";
+          return nullptr;
+        }
+        if(x == 0) {
+          std::string pw;
+          const std::string prompt = drs ? "drsecrets database password: " : "keys database password: ";
+          bool got = platform::stdin_is_terminal() ? platform::read_hidden(prompt, pw) : stdin_line(pw);
+          if(!got || pw.empty()) return nullptr;
+          auth.password = pw;
+          platform::wipe(pw);
+        }
+      }
+    }
+    std::unique_ptr<keys::KeyStore> ks(new keys::KeyStore(db, auth, a.get("epdb-auth-tool")));
+    auth.wipe();
+    return ks;
+  };
+  return [a, st, open_db, origin](const std::string &record, const std::string &field, std::string &value) {
+    value.clear();
+    if(!st->tried_own) {
+      st->tried_own = true;
       std::string err;
       st->drs = keys::drsecrets_settings(keys_dir(a), st->ds, err);
       if(!err.empty()) std::cerr << "ott: " << err << "\n";
-      const std::string db = st->drs ? st->ds.database : keys_db_path(a);
-      if(!std::filesystem::exists(std::filesystem::u8path(db))) return false;
-      keys::Auth auth;
-      if(auth_from_flags(a, auth) == 0) {
-        if(st->drs && !st->ds.master_key.empty()) {   // drsecrets' master mode: epdb_auth_tool --key
-          auth.method = keys::Auth::Method::KeyFile;
-          auth.file = st->ds.master_key;
-        } else {
-          std::string err;
-          int x = external_unlock(a, auth, !st->drs, std::filesystem::u8path(db).parent_path().u8string(), err);
-          if(x < 0) {
-            std::cerr << "ott: " << err << "\n";
-            return false;
-          }
-          if(x == 0) {
-            std::string pw;
-            bool got = platform::stdin_is_terminal() ? platform::read_hidden("keys database password: ", pw) : stdin_line(pw);
-            if(!got || pw.empty()) return false;
-            auth.password = pw;
-            platform::wipe(pw);
-          }
-        }
-      }
-      st->ks.reset(new keys::KeyStore(db, auth, a.get("epdb-auth-tool")));
-      auth.wipe();
+      st->own = open_db(keys_db_path(a), false, st->ds);
     }
-    if(!st->ks) return false;
-    std::string rec = record, fld = field;
-    if(st->drs) {
-      std::string why;
-      if(!keys::drsecrets_lookup(st->ds, record, field, rec, fld, why)) {
-        std::cerr << "ott: drsecrets: " << why << "\n";
-        return false;
+    if(st->own) {
+      keys::Result r = st->own->get(record, field, value);
+      if(r.ok && !value.empty()) {
+        if(origin) (*origin)[record] = false;
+        return true;
       }
+      platform::wipe(value);
+      value.clear();
     }
-    keys::Result r = st->ks->get(rec, fld, value);
+    if(!st->drs) return false;
+    if(!st->tried_drs) {
+      st->tried_drs = true;
+      st->shared = open_db(st->ds.database, true, st->ds);
+    }
+    if(!st->shared) return false;
+    std::string rec, fld, why;
+    if(!keys::drsecrets_lookup(st->ds, record, field, rec, fld, why)) {
+      std::cerr << "ott: drsecrets: " << why << "\n";
+      return false;
+    }
+    keys::Result r = st->shared->get(rec, fld, value);
+    if(r.ok && origin) (*origin)[record] = true;
     return r.ok;
   };
 }
@@ -5184,7 +5204,17 @@ int main(int argc, char **argv) {
     keys::DrsSettings ds;
     std::string derr;
     const bool shared = keys::drsecrets_settings(keys_dir(a), ds, derr);
-    return cli::broker_command(m, c.ws.root, key_reader(a), shared);
+    auto origin = std::make_shared<std::map<std::string, bool>>();
+    data::KeyReader keys = key_reader(a, origin);
+    // a write goes only with OTT's own key: true when the record's key would come from the drsecrets copy
+    auto from_drsecrets = [keys, origin](const std::string &record) {
+      std::string v;
+      const bool got = keys(record, "username", v);
+      platform::wipe(v);
+      auto it = origin->find(record);
+      return !got || it == origin->end() || it->second;
+    };
+    return cli::broker_command(m, c.ws.root, keys, shared, from_drsecrets);
   }
   if(a.cmd == "alert") return cmd_alert(a, c);
   if(a.cmd == "data") return cmd_data(a, c);

@@ -31,6 +31,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #ifndef OTT_CLI_BROKER_CMD_H
 #define OTT_CLI_BROKER_CMD_H
 
+#include <functional>
 #include <string>
 
 #include "manager_cmd.h"
@@ -40,7 +41,10 @@ namespace cli {
 
 // data: the data folder; keys: the key reader; shared_keys: the keys come from the drsecrets copy (OSA's accounts:
 // OTT reads them but never writes to them)
-int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys);
+// shared_keys: a drsecrets copy is set up; from_drsecrets(record): that key would come from it (a write is then
+// refused; OTT's own key for the record, from ott keys set, is used first and lets the write through the switches)
+int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys,
+                   std::function<bool(const std::string &record)> from_drsecrets = {});
 
 }  // namespace cli
 }  // namespace ott

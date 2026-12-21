@@ -468,7 +468,7 @@ grep -q '"order_class": "bracket"' "$T/bp" && grep -q '"stop_price": "11.40"' "$
   fail "order sent (recorded)"
 printf '{"database": "%s/none.ehd"}\n' "$T" > "$T/drs.json"   # a drsecrets copy (no database: no key, no request)
 OTT_DRSECRETS="$T/drs.json" "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --yes 2>&1 |
-  grep -q "drsecrets copy (OSA's accounts): OTT only reads them" || fail "no write with the drsecrets copy's keys"
+  grep -q "comes from the drsecrets copy (OSA's accounts): OTT only reads it" || fail "no write with the drsecrets copy's keys"
 "$OTT" broker cancel alpaca ord-2 --recorded "$BA" --yes | grep -q "cancel sent" || fail "cancel (recorded)"
 "$OTT" broker risk set max_order_value=10 --mode paper | grep -q "max_order_value *10" || fail "risk set"
 "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --yes 2>&1 | grep -q "over max_order_value" ||

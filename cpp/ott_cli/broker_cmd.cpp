@@ -228,7 +228,7 @@ int cmd_list(const CmdArgs &a, const bk::Switches &s, const bk::RiskSettings &r,
       std::printf("  %-7s %s\n", m, on.c_str());
     }
   }
-  if(shared_keys) std::printf("\nkeys: the drsecrets copy (OSA's accounts): reads only, every write refused\n");
+  if(shared_keys) std::printf("\nkeys: OTT's own keys first, then the drsecrets copy (OSA's accounts) for the rest: reads only, a write with a drsecrets key is refused\n");
   return 0;
 }
 
@@ -368,7 +368,15 @@ int cmd_log(const CmdArgs &a, const std::string &data) {
 
 }  // namespace
 
-int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys) {
+// The key record a broker's writes sign with in a mode
+std::string key_record(const std::string &broker, const std::string &mode) {
+  if(broker == "coinbase") return "coinbase_trade";
+  if(broker == "schwab") return "schwab";
+  return broker + "_" + mode;   // alpaca_paper, alpaca_live, webull_paper, webull_live
+}
+
+int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys,
+                   std::function<bool(const std::string &record)> from_drsecrets) {
   const std::string sub = a.pos.empty() ? "list" : a.pos[0];
   bk::Switches s;
   bk::RiskSettings risk;
@@ -457,9 +465,9 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
     if(!a.has("preview")) log_write(data, entry);
     return fail(why, rc);
   };
-  if(shared_keys && !c.recorded)
-    return refuse("the keys come from the drsecrets copy (OSA's accounts): OTT only reads them. Store OTT's own key (ott keys set) and "
-                  "remove keys/drsecrets.json to trade",
+  if(shared_keys && !c.recorded && (!from_drsecrets || from_drsecrets(key_record(broker, mode))))
+    return refuse("the key " + key_record(broker, mode) + " comes from the drsecrets copy (OSA's accounts): OTT only reads it. "
+                  "Store OTT's own key (ott keys set " + key_record(broker, mode) + ") to trade",
                   3);
   if(sub == "cancel" || sub == "replace") {
     if(a.pos.size() < 3) return fail("ott broker " + sub + " BROKER ORDER_ID --yes", 2);

@@ -17,7 +17,7 @@ manual/22-brokers.md, "A manual trading platform"). Not financial advice.
 Keys come only through `ott keys` (the keys database, or the drsecrets copy for reading). A key is read when a
 request is signed and wiped after it; no key is ever written to a file, an argument, the environment or a log.
 **The drsecrets copy is OSA's accounts: OTT reads them (account, positions, orders) but refuses every write to
-them.** To trade, store OTT's own key with `ott keys set` and remove keys/drsecrets.json. drsecrets never hands out
+them.** OTT's own keys are looked up first and the copy only for a key OTT does not hold; to trade, store OTT's own key with `ott keys set`. drsecrets never hands out
 coinbase/trade, alpaca/live, webull/* or schwab/live.
 
 **Paper trading uses Alpaca**: OSA's paper trading runs on the Webull API, so OTT's paper orders go to

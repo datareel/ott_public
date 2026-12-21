@@ -508,8 +508,10 @@ Copy-Item C:\path\of\drtrade_secrets.ehd, C:\path\of\drtrade_secrets.ehx &quot;$
 <code>webull/paper</code>, <code>webull/live</code>, <code>schwab/live</code>, <code>alerts/gmail</code>. A trade, live or mail key from drsecrets is not
 available to OTT at all.</p>
 <p>The broker accounts drsecrets can reach are the other programs' accounts: OTT reads them (account, positions,
-orders) but refuses every order to them. To trade through a broker, store OTT's own key with <code>ott keys set</code> and
-remove <code>keys/drsecrets.json</code>. The copy is read only: change its keys with the drsecrets tools, not <code>ott keys</code>.</p>
+orders) but refuses every order to them. OTT's own keys database is always looked at first, and the copy only for a
+key it does not hold: to trade through a broker, store OTT's own key with <code>ott keys set</code> (for example <code>ott keys set
+webull_live</code>, or <code>ott keys set coinbase_trade --from-cdp FILE</code>); the copy can stay. The copy is read only: change
+its keys with the drsecrets tools, not <code>ott keys</code>.</p>
 <h3 id="look-at-it">Look at it<a class="anchor" href="#look-at-it" title="Permanent link">#</a></h3>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott keys drsecrets
 $ ott keys drsecrets list</code></pre></div>
