@@ -468,7 +468,7 @@ grep -q '"order_class": "bracket"' "$T/bp" && grep -q '"stop_price": "11.40"' "$
   fail "order sent (recorded)"
 printf '{"database": "%s/none.ehd"}\n' "$T" > "$T/drs.json"   # a drsecrets copy (no database: no key, no request)
 OTT_DRSECRETS="$T/drs.json" "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --yes 2>&1 |
-  grep -q "drsecrets copy (OSA's accounts): OTT only reads them" || fail "no write with the drsecrets copy's keys"
+  grep -q "comes from the drsecrets copy (OSA's accounts): OTT only reads it" || fail "no write with the drsecrets copy's keys"
 "$OTT" broker cancel alpaca ord-2 --recorded "$BA" --yes | grep -q "cancel sent" || fail "cancel (recorded)"
 "$OTT" broker risk set max_order_value=10 --mode paper | grep -q "max_order_value *10" || fail "risk set"
 "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --yes 2>&1 | grep -q "over max_order_value" ||
@@ -478,6 +478,11 @@ OTT_DRSECRETS="$T/drs.json" "$OTT" broker order alpaca --symbol F --side buy --q
 "$OTT" broker risk set max_order_value=25000 max_orders_minute=1 --mode paper | grep -q "max_orders_minute *1" || fail "risk set throttle"
 "$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --yes 2>&1 |
   grep -q "orders sent in the last minute: max_orders_minute is 1" || fail "the gate's max_orders_minute"
+# --override-limits "REASON": the owner sends one order past the throttles (a preview is not logged); a bare flag is refused
+"$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --override-limits "year-end sells" --preview 2>&1 |
+  grep -q 'past the order-count limits: --override-limits "year-end sells"' || fail "--override-limits passes the throttle"
+"$OTT" broker order alpaca --symbol F --side buy --qty 2 --limit 11.80 --risk-stop 11.40 --recorded "$BA" --override-limits --preview 2>&1 |
+  grep -q "needs the reason in words" || fail "--override-limits needs a reason"
 "$OTT" broker replace alpaca ord-2 --qty 2 --limit 11.80 --recorded "$BA" --yes 2>&1 |
   grep -q "orders and replaces in the last minute: max_orders_minute is 1" || fail "a replace is throttled too"
 "$OTT" broker replace alpaca ord-2 --qty 5000 --limit 11.80 --recorded "$BA" --yes 2>&1 |

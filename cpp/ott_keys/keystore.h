@@ -75,6 +75,10 @@ struct Result {
 const std::vector<std::string> &field_names();
 // A record name: letters, digits, '_', '-', '.' and '/' (1 to 64 characters)
 bool valid_name(const std::string &name);
+// A Coinbase CDP API key file as Coinbase downloads it: {"name" (or "id"): the key name, "privateKey": the PEM}.
+// The key name goes in username and the PEM, line breaks kept, in password. The file's text is wiped after reading;
+// err never holds a value. False when the file is too big, not JSON, or lacks either string.
+bool read_cdp_key_file(const std::string &path, std::string &key_name, std::string &private_key, std::string &err);
 
 class KeyStore {
 public:

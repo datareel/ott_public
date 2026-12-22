@@ -289,8 +289,10 @@ These records are **never read**, refused by name before `epdb_auth_tool` runs: 
 available to OTT at all.
 
 The broker accounts drsecrets can reach are the other programs' accounts: OTT reads them (account, positions,
-orders) but refuses every order to them. To trade through a broker, store OTT's own key with `ott keys set` and
-remove `keys/drsecrets.json`. The copy is read only: change its keys with the drsecrets tools, not `ott keys`.
+orders) but refuses every order to them. OTT's own keys database is always looked at first, and the copy only for a
+key it does not hold: to trade through a broker, store OTT's own key with `ott keys set` (for example `ott keys set
+webull_live`, or `ott keys set coinbase_trade --from-cdp FILE`); the copy can stay. The copy is read only: change
+its keys with the drsecrets tools, not `ott keys`.
 
 ### Look at it
 

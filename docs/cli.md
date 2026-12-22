@@ -73,6 +73,11 @@ last record time.
 | `ott scan sip [TICKER ...] [--candidates N] [--gainers N] [--source NAME]`, `ott scan sip --inputs DIR` (`[--save] [--top N] [--json]`) | OSA's whole stocks in play run: on OSA's free Nasdaq screen (no tickers), on the named stocks (the inputs gathered from OTT's bars into `<data>/scans/sip/inputs/<stamp>/`), or on a run inputs folder (meta.json with the settings, universe.csv, gainers.csv, bars.jsonl, news_hot.json, picks.json, ...; the folder OSA's osa_sip_inputs writes): the day trade list, this session's list, the short day trade list, every scored stock best first; `--save`: OSA's stage and report files to `<data>/scans/sip/<day>_<phase>/` (docs/scans.md) |
 | `ott fetch products [--quote USD]\|book PAIR\|fear-greed` | Coinbase's market snapshot, a pair's order book summary, the Fear & Greed index, as OCA's client reads them |
 | `ott tax import\|lots\|report\|estimate\|harvest\|wash\|methods\|8949\|profile` | the tax tools: lots and gains, wash sales, the year's estimate, the positions to sell or trim for a loss, the wash sale guard, Form 8949 rows (docs/tax.md) |
+| `ott tax import-chase FILE.csv --account chase\|chase_ira [--ira]` | a J.P. Morgan Self-Directed Investing (Chase) activity CSV into trades.csv, or its realized gain / loss CSV into realized.csv (that account's sales then come from the file) |
+| `ott tax pnl [--by-account] [--csv FILE]` | realized this year and unrealized now, by ticker (options under their stock), every taxable account together |
+| `ott tax harvest --rank eps [--target-net -3000] [--eps FILE\|--eps-value\|--fetch-eps]` | sell or trim from the weakest EPS until the year's net realized reaches the target; wash sale windows (IRA buys: permanent), the cash raised, the year-end trade date |
+| `ott broker watchlist BROKER --name NAME --symbols A,B,... [--yes]` | a watch list in the broker's app (Webull): made when none has the name, else the symbols are added; never an order; with no --yes it only shows what it would do; needs the broker's switch on, like every live call |
+| `ott broker fills\|pnl BROKER [--from D] [--out FILE\|--csv FILE]` | a broker's filled orders (Webull) as trades.csv rows, and P&L by ticker from them (FIFO, options under their stock, opening lots from the positions held) |
 | `ott manager start\|stop\|status\|ensure\|run\|run-now JOB\|pause JOB\|resume JOB\|reload\|test\|jobs\|init\|service` | the process manager: screener movers, price alerts, news, positions, earnings, wash sale windows and the scans on a schedule, alerts to the desktop, Pushover, ntfy, e-mail and text (docs/manager.md) |
 | `ott alerts list\|follow\|rules [--json]\|mute WHAT\|unmute WHAT\|test` | the manager's event log and alert rules (docs/manager.md) |
 | `ott alerts rule set NAME [--channels C1,C2] [--min-priority P] [--kinds K1,K2] [--symbols S1,S2] [--cooldown M\|default] [--enabled yes\|no]`, `rule enable\|disable\|rm NAME` | add or change a rule (a new one needs `--channels`; the options given change, the rest stay), turn it on or off, remove it; alerts.json is checked before it is saved and the running manager reads it again |
@@ -185,6 +190,7 @@ that a flat file should be encrypted if at all possible).
 |---|---|
 | `ott keys init` | make the database (`<data>/keys/ott_keys.ehd`, the folder mode 700; `--keys-db FILE` or `$OTT_KEYS_DB` for another) |
 | `ott keys set NAME [--fields username,password,...]` | add a key or change its fields: asked one at a time with no echo (an empty answer keeps a field); with no terminal, `field=value` lines on standard input |
+| `ott keys set NAME --from-cdp FILE` | a Coinbase CDP API key file as Coinbase downloads it (JSON `name`, `privateKey`): the key name as the username, the PEM private key as the password, never shown; delete the file afterwards (`ott keys set coinbase_trade --from-cdp cdp_api_key.json`) |
 | `ott keys list` | the key names |
 | `ott keys check [NAME...]` | each key and whether its username and password are set (never the values); exit 3 when one is missing |
 | `ott keys rm NAME [--yes]` | remove a key (after a confirmation) |
@@ -496,6 +502,6 @@ own keys: `daytrade`, `session`, `shorts`, `scored` best first), `ott_scan_swing
 then each stock's `row`, `plan`, `warnings` and class `cone`), `ott_plan/1` (`sip` and `swing`: the two scans' answers), `ott_scan_cip/1` (OCA's rows: `daytrade`, `ranked`, `gainers`),
 `ott_news`, `ott_settings/1`, `ott_setting/1`, `ott_setting_history/1`, `ott_setting_diff/1`, `ott_utils/1` and `ott_util/1` (`util --list --json`, `util NAME ... --json`), `ott_trades/1` (`trades --json`: `summary`, `trips`, `by_day` ... `by_tag`), `ott_watchlist/1` and `ott_watchlists/1`, `ott_price_alerts/1` (`alert list --json`), `ott_events/1`
 (`alerts list --json`: the manager's events as it logged them), `ott_alert_rules/1` (`alerts rules --json`: the settings, the channels a rule may name, their state in the running manager), the tax answers (`ott_tax_lots/1`, `ott_tax_report/1`,
-`ott_tax_estimate/1`, `ott_tax_harvest/1`, `ott_tax_wash/1`), and the cip, options, patterns and cone answers.
+`ott_tax_estimate/1`, `ott_tax_harvest/1`, `ott_tax_harvest_risk/1`, `ott_tax_pnl/1`, `ott_tax_wash/1`), and the cip, options, patterns and cone answers.
 `scan ... --json` does not save files or write events.
 

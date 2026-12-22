@@ -781,7 +781,10 @@ The manager's event log and alert rules.
 ott broker list [--json]
 ott broker account|positions BROKER [--mode paper|live] [--json]
 ott broker orders BROKER [--all] [--mode paper|live] [--json]
-ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--preview|--yes] [--json]
+ott broker fills BROKER [--mode paper|live] [--from D] [--to D] [--out FILE] [--account NAME] [--no-positions]
+ott broker pnl BROKER [--mode paper|live] [--year Y] [--from D] [--csv FILE] [--json]
+ott broker watchlist BROKER --name NAME --symbols A,B,... [--mode paper|live] [--yes]
+ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--override-limits "REASON"] [--preview|--yes] [--json]
 ott broker cancel BROKER ID --yes
 ott broker replace BROKER ID [--qty N] [--limit P] [--stop P] --yes
 ott broker enable|disable BROKER --mode paper|live --asset A [--confirm "LIVE BROKER ASSET"]
@@ -815,8 +818,13 @@ Full details: [Brokers](brokers.html). Not financial advice.
 | `--class bracket\|oco` | a bracket (entry plus exits) or an OCO exit pair |
 | `--take-profit P` `--stop-loss P` | the bracket's or OCO's exits |
 | `--trail-percent P` `--trail-price P` | a trailing stop |
+| `--override-limits "REASON"` | send this one order (or a replace) past `max_orders_minute` and `max_orders_day`; the reason is logged, every other rule still holds |
 | `--client-id ID` | your own order id (default: a new one) |
 | `--all` | orders: recent orders of every status |
+| `--from D` `--to D` | fills, pnl: the history to read (default from January 1 of the year before; Webull only for now) |
+| `--out FILE` `--account NAME` | fills: write trades.csv rows for `ott tax import` (account: the broker's name) |
+| `--no-positions` | fills: no opening lots for shares held from before --from |
+| `--year Y` `--csv FILE` | pnl: the year; write the P&L rows as CSV |
 | `--confirm "LIVE BROKER ASSET"` | enable a live switch: the typed confirmation |
 | `--recorded FILE` | answer every request from a recorded answers file (no network, no key; the tests) |
 | `--preview` | show the request and the gate's answer; send nothing |
@@ -834,6 +842,7 @@ ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop
 ```
 ott keys init | list | info | path
 ott keys set NAME [--fields username,password,...]
+ott keys set NAME --from-cdp FILE
 ott keys check [NAME...]
 ott keys rm NAME [--yes]
 ott keys drsecrets [status|list]
@@ -850,6 +859,7 @@ See [Keys](keys.html).
 |---|---|
 | `init` | make the database (the folder mode 700) |
 | `set NAME` | add a key or change its fields, asked with no echo |
+| `set NAME --from-cdp FILE` | a Coinbase CDP key file (JSON `name`, `privateKey`): the key name as the username and the multi-line PEM as the password; delete the file afterwards |
 | `list` | the key names |
 | `check [NAME...]` | whether each key's username and password are set (exit 3 when one is missing) |
 | `rm NAME` | remove a key, after a confirmation |
@@ -916,6 +926,9 @@ ott tax wash SYMBOL | wash --all [--events FILE]
 ott tax methods SYMBOL QTY --price P [--account A]
 ott tax 8949 [--year Y] [--out FILE]
 ott tax profile [--status S --other-income N --state-rate R ...]
+ott tax import-chase FILE.csv [--account chase|chase_ira] [--kind activity|realized] [--replace] [--ira]
+ott tax pnl [--year Y] [--by-account] [--ira] [--csv FILE] [--json]
+ott tax harvest --rank eps [--target-net -3000] [--eps FILE] [--eps-value SYM=X,...] [--fetch-eps] [--missing-first] [--include-gains] [--json]
 ```
 
 Lots and gains, wash sales, the year's estimate, loss harvesting, the wash sale guard and Form 8949 rows. Planning
@@ -943,6 +956,12 @@ estimates, not tax advice. See [Taxes](taxes.html).
 | `--investment-income N` | profile: for the NIIT |
 | `--itemized N` | profile: itemized deductions (-1: the standard deduction) |
 | `--state-rate R` | profile: the state rate (0.05) |
+| `--account NAME` `--kind activity\|realized` | import-chase: the account the file is for (chase, chase_ira), and the file's kind when its header is not recognized |
+| `--ira` | import-chase: mark the account as an IRA (put it last); pnl: show the IRA accounts' rows too, apart |
+| `--by-account` `--csv FILE` | pnl: one row per ticker and account; write the rows as CSV |
+| `--rank eps` `--target-net N` | harvest: sell or trim from the weakest EPS until the year's net realized is N (default -3000) |
+| `--eps FILE` `--eps-value SYM=X,...` `--fetch-eps` | harvest --rank eps: the EPS (`symbol,eps` lines; by hand; the latest fiscal year's from SEC EDGAR) |
+| `--missing-first` `--include-gains` | harvest --rank eps: positions with no EPS first; sell positions at a gain too |
 | `--ira roth,ira` | profile: accounts where a buy makes a loss permanent |
 | `--crypto-wash on\|off` | profile: apply the wash sale rule to spot crypto |
 | `--json` | the tax answers (`ott_tax_lots/1`, `ott_tax_report/1`, ...) |

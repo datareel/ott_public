@@ -191,20 +191,24 @@ bool Broker::key(const std::string &record, const std::string &field, std::strin
 }
 
 Response Broker::send(Request r, bool read) {
-  Result s = recorded_ ? Result::good() : sign(r);
-  if(!s.ok) {
-    Response x;
-    x.error = s.error;
-    return x;
-  }
+  // A read is tried twice. Each try is signed afresh: a resent copy repeats the signature's nonce and time, and a
+  // broker that refuses a repeated nonce (Webull: "the same parameters has already been submitted") refuses it.
   Response out;
   for(int attempt = 0; attempt < (read ? 2 : 1); attempt++) {
-    out = t_.send(r);
+    Request q = r;
+    Result s = recorded_ ? Result::good() : sign(q);
+    if(!s.ok) {
+      Response x;
+      x.error = s.error;
+      return x;
+    }
+    out = t_.send(q);
     requests_++;
-    if(out.status != 0 && out.status != 429 && out.status < 500) break;
-    if(read && attempt == 0) std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    for(auto &h : q.headers) platform::wipe(h.second);
+    const bool repeated = out.status == 403 && out.body.find("same parameters") != std::string::npos;
+    if(out.status != 0 && out.status != 429 && out.status < 500 && !repeated) break;
+    if(read && attempt == 0) std::this_thread::sleep_for(std::chrono::milliseconds(repeated ? 2000 : 1000));
   }
-  for(auto &h : r.headers) platform::wipe(h.second);
   return out;
 }
 

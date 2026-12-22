@@ -80,6 +80,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include "settings_cmd.h"
 #include "review_cmd.h"
 #include "broker_cmd.h"
+#include "tax_more_cmd.h"
 #include "feed_cmd.h"
 #include "market_clock.h"
 #include "alert_router.h"
@@ -144,7 +145,7 @@ struct Args {
 
 // Flags that never take a value (so "--yes SPY" keeps SPY as a word)
 bool is_switch(const std::string &k) {
-  static const char *s[] = {"yes", "reset", "locate", "rsa-key", "refresh", "no-cache", "1m", "5m", "15m", "30m", "1h", "4h", "1d", "help", "no-book", "save", "virtual", "fetch", "replace", "all", "crypto", "json", "force", "general-rules", "no-daily", "chain", "hot", "preview", "quotes", "cache-only", "rerun", "record", "extended", "print", "no-store", "path", "smartcard", "no-kms"};
+  static const char *s[] = {"yes", "reset", "locate", "rsa-key", "refresh", "no-cache", "1m", "5m", "15m", "30m", "1h", "4h", "1d", "help", "no-book", "save", "virtual", "fetch", "replace", "all", "crypto", "json", "force", "general-rules", "no-daily", "chain", "hot", "preview", "quotes", "cache-only", "rerun", "record", "extended", "print", "no-store", "path", "smartcard", "no-kms", "by-account", "include-gains", "missing-first", "fetch-eps", "no-positions"};
   for(const char *x : s)
     if(k == x) return true;
   return false;
@@ -1640,14 +1641,22 @@ int cmd_keys_records(const Args &a, const std::string &what, keys::KeyStore &ks)
     return 0;
   }
   if(what == "set") {
-    if(a.pos.size() != 2) return fail("keys set NAME [--fields username,password,...]");
+    if(a.pos.size() != 2) return fail("keys set NAME [--fields username,password,...] [--from-cdp FILE]");
     const std::string name = a.pos[1];
     if(!keys::valid_name(name)) return fail("a key name is 1 to 64 letters, digits, '_', '-', '.' or '/'");
     std::vector<std::pair<std::string, std::string>> fields;
     auto clear_fields = [&]() {
       for(auto &f : fields) platform::wipe(f.second);
     };
-    if(tty) {
+    if(a.has("from-cdp")) {
+      // a Coinbase CDP key file: the key name as username, the PEM private key as password (never shown)
+      std::string kn, pem, err;
+      if(!keys::read_cdp_key_file(a.get("from-cdp"), kn, pem, err)) return fail(err);
+      fields.emplace_back("username", kn);
+      fields.emplace_back("password", pem);
+      platform::wipe(kn);
+      platform::wipe(pem);
+    } else if(tty) {
       // asked one at a time, no echo; an empty answer leaves the field as it is
       std::string list = a.get("fields", "username,password");
       std::stringstream ls(list);
@@ -1788,58 +1797,78 @@ std::string keys_dir(const Args &a) {
   return platform::path_join(resolve_data_dir(a.get("data-dir")), "keys");
 }
 
-// The data sources' keys: from OTT's own keys database, or from the drsecrets copy when <data>/keys/drsecrets.json
-// (or $OTT_DRSECRETS) is there (keys/drsecrets.h: view and data keys only, through drsecrets' record titles).
-// Opened on the first request; a value stays in the caller's memory only.
-data::KeyReader key_reader(const Args &a) {
+// The keys: OTT's own keys database first, then the drsecrets copy, when <data>/keys/drsecrets.json (or
+// $OTT_DRSECRETS) is there, for a key OTT's own database does not hold (keys/drsecrets.h: view and data keys only,
+// through drsecrets' record titles). Each is opened on its first request; a value stays in the caller's memory only.
+// origin, when given, records for each record served whether it came from the drsecrets copy.
+data::KeyReader key_reader(const Args &a, std::shared_ptr<std::map<std::string, bool>> origin = nullptr) {
   struct State {
-    bool tried = false, drs = false;
+    bool tried_own = false, tried_drs = false, drs = false;
     keys::DrsSettings ds;
-    std::unique_ptr<keys::KeyStore> ks;
+    std::unique_ptr<keys::KeyStore> own, shared;
   };
   auto st = std::make_shared<State>();
-  return [a, st](const std::string &record, const std::string &field, std::string &value) {
-    if(!st->tried) {
-      st->tried = true;
+  // Opens one database: drs picks the drsecrets copy (its master key file when set) or OTT's own (the saved unlock,
+  // else the password prompt)
+  auto open_db = [a](const std::string &db, bool drs, const keys::DrsSettings &ds) -> std::unique_ptr<keys::KeyStore> {
+    if(db.empty() || !std::filesystem::exists(std::filesystem::u8path(db))) return nullptr;
+    keys::Auth auth;
+    if(auth_from_flags(a, auth) == 0) {
+      if(drs && !ds.master_key.empty()) {   // drsecrets' master mode: epdb_auth_tool --key
+        auth.method = keys::Auth::Method::KeyFile;
+        auth.file = ds.master_key;
+      } else {
+        std::string err;
+        int x = external_unlock(a, auth, !drs, std::filesystem::u8path(db).parent_path().u8string(), err);
+        if(x < 0) {
+          std::cerr << "ott: " << err << "\n";
+          return nullptr;
+        }
+        if(x == 0) {
+          std::string pw;
+          const std::string prompt = drs ? "drsecrets database password: " : "keys database password: ";
+          bool got = platform::stdin_is_terminal() ? platform::read_hidden(prompt, pw) : stdin_line(pw);
+          if(!got || pw.empty()) return nullptr;
+          auth.password = pw;
+          platform::wipe(pw);
+        }
+      }
+    }
+    std::unique_ptr<keys::KeyStore> ks(new keys::KeyStore(db, auth, a.get("epdb-auth-tool")));
+    auth.wipe();
+    return ks;
+  };
+  return [a, st, open_db, origin](const std::string &record, const std::string &field, std::string &value) {
+    value.clear();
+    if(!st->tried_own) {
+      st->tried_own = true;
       std::string err;
       st->drs = keys::drsecrets_settings(keys_dir(a), st->ds, err);
       if(!err.empty()) std::cerr << "ott: " << err << "\n";
-      const std::string db = st->drs ? st->ds.database : keys_db_path(a);
-      if(!std::filesystem::exists(std::filesystem::u8path(db))) return false;
-      keys::Auth auth;
-      if(auth_from_flags(a, auth) == 0) {
-        if(st->drs && !st->ds.master_key.empty()) {   // drsecrets' master mode: epdb_auth_tool --key
-          auth.method = keys::Auth::Method::KeyFile;
-          auth.file = st->ds.master_key;
-        } else {
-          std::string err;
-          int x = external_unlock(a, auth, !st->drs, std::filesystem::u8path(db).parent_path().u8string(), err);
-          if(x < 0) {
-            std::cerr << "ott: " << err << "\n";
-            return false;
-          }
-          if(x == 0) {
-            std::string pw;
-            bool got = platform::stdin_is_terminal() ? platform::read_hidden("keys database password: ", pw) : stdin_line(pw);
-            if(!got || pw.empty()) return false;
-            auth.password = pw;
-            platform::wipe(pw);
-          }
-        }
-      }
-      st->ks.reset(new keys::KeyStore(db, auth, a.get("epdb-auth-tool")));
-      auth.wipe();
+      st->own = open_db(keys_db_path(a), false, st->ds);
     }
-    if(!st->ks) return false;
-    std::string rec = record, fld = field;
-    if(st->drs) {
-      std::string why;
-      if(!keys::drsecrets_lookup(st->ds, record, field, rec, fld, why)) {
-        std::cerr << "ott: drsecrets: " << why << "\n";
-        return false;
+    if(st->own) {
+      keys::Result r = st->own->get(record, field, value);
+      if(r.ok) {   // OTT's own record: it answers for all its fields (an empty one is empty, not looked up elsewhere)
+        if(origin && !value.empty()) (*origin)[record] = false;
+        return !value.empty();
       }
+      platform::wipe(value);
+      value.clear();
     }
-    keys::Result r = st->ks->get(rec, fld, value);
+    if(!st->drs) return false;
+    if(!st->tried_drs) {
+      st->tried_drs = true;
+      st->shared = open_db(st->ds.database, true, st->ds);
+    }
+    if(!st->shared) return false;
+    std::string rec, fld, why;
+    if(!keys::drsecrets_lookup(st->ds, record, field, rec, fld, why)) {
+      std::cerr << "ott: drsecrets: " << why << "\n";
+      return false;
+    }
+    keys::Result r = st->shared->get(rec, fld, value);
+    if(r.ok && origin) (*origin)[record] = true;
     return r.ok;
   };
 }
@@ -4380,6 +4409,11 @@ std::string repo_data_dir(const char *argv0) {
   std::filesystem::path bin = std::filesystem::absolute(std::filesystem::u8path(self), ec).parent_path();
   for(const auto &c : {bin / ".." / ".." / "data", bin / ".." / "data", bin / ".." / "share" / "ott" / "data"})
     if(std::filesystem::exists(c / "tax" / "replacements.json", ec)) return std::filesystem::weakly_canonical(c, ec).u8string();
+#ifdef OTT_SOURCE_DATA
+  // a build whose programs went elsewhere (-DOTT_BIN_DIR): the source tree's data folder
+  if(std::filesystem::exists(std::filesystem::u8path(OTT_SOURCE_DATA) / "tax" / "replacements.json", ec))
+    return std::filesystem::weakly_canonical(std::filesystem::u8path(OTT_SOURCE_DATA), ec).u8string();
+#endif
   return "";
 }
 
@@ -4501,6 +4535,8 @@ int tax_load(const Args &a, const char *argv0, TaxCtx &t, bool need_tables) {
     }
   }
   if(!tax::build_book(t.trades, t.profile.settings, t.book, &err)) return fail(err);
+  // a broker's own realized gain / loss rows (ott tax import-chase ... realized): they replace that account's sales
+  if(!cli::tax_apply_realized(t.dir, t.profile.settings, t.book, err)) return fail(err);
   // today
   t.today = 0;
   if(a.has("date") && !tax::parse_date(a.get("date"), t.today)) return fail("bad --date (YYYY-MM-DD)");
@@ -4552,6 +4588,10 @@ int cmd_tax(const Args &a, const char *argv0) {
         "       ott tax methods SYMBOL QTY --price P    the lots a sale closes under FIFO / LIFO / HIFO / LOFO\n"
         "       ott tax 8949 [--year Y] [--out FILE]    Form 8949 / 6781 rows as CSV (wash sale code W)\n"
         "       ott tax profile [--status S --other-income N --state-rate R ...]  the filing profile\n"
+        "       ott tax import-chase FILE.csv --account chase|chase_ira [--ira]  a Chase activity or realized gain / loss CSV\n"
+        "       ott tax pnl [--by-account] [--csv FILE]  realized this year and unrealized now, by ticker\n"
+        "       ott tax harvest --rank eps [--target-net -3000] [--eps FILE | --eps-value SYM=X,.. | --fetch-eps]\n"
+        "                                               sell or trim from the weakest EPS to a net realized target\n"
         "options: --virtual (add the virtual trader's fills)  --trades FILE  --tables FILE  --date YYYY-MM-DD\n"
         "         --prices FILE (symbol,price)  --price SYM=P,SYM=P  --fetch (last close from the data sources)\n"
         "         --method fifo|lifo|hifo|lofo  --status single|mfj|mfs|hoh  --data-dir DIR\n"
@@ -4649,9 +4689,32 @@ int cmd_tax(const Args &a, const char *argv0) {
               << (p.settings.crypto_wash ? "on" : "off (2026 law)") << "\n";
     return 0;
   }
+  if(sub == "import-chase") {   // J.P. Morgan Self-Directed Investing exports (tax_more_cmd.h)
+    cli::CmdArgs m;
+    m.pos = a.pos;
+    m.opt = a.opt;
+    return cli::tax_import_chase(m, resolve_data_dir(a.get("data-dir")));
+  }
   TaxCtx t;
   const bool need_tables = sub == "estimate" || sub == "harvest" || sub == "report" || sub == "methods";
   if(int rc = tax_load(a, argv0, t, need_tables)) return rc;
+  if(sub == "pnl" || (sub == "harvest" && (a.has("rank") || a.has("target-net")))) {   // year end (tax_more_cmd.h)
+    cli::CmdArgs m;
+    m.pos = a.pos;
+    m.opt = a.opt;
+    cli::TaxView v;
+    v.data_dir = t.root;
+    v.tax_dir = t.dir;
+    v.sources_dir = sources_dir(a);
+    v.keys = key_reader(a);
+    v.book = &t.book;
+    v.profile = &t.profile;
+    v.prices = &t.prices;
+    v.replacements = &t.replacements;
+    v.today = t.today;
+    if(sub == "harvest" && a.has("rank") && a.get("rank") != "eps") return fail("--rank eps");
+    return sub == "pnl" ? cli::tax_pnl(m, v) : cli::tax_harvest_risk(m, v);
+  }
   const int year = t.profile.year;
   using ojs = nlohmann::ordered_json;
   if(sub == "lots") {
@@ -4747,9 +4810,11 @@ int cmd_tax(const Args &a, const char *argv0) {
     // by account
     std::map<std::string, double> acct;
     for(const auto &s : t.book.sales)
-      if(tax::year_of(s.sold) == year) acct[s.account] += s.gain();
+      if(tax::year_of(s.sold) == year && !s.superseded) acct[s.account] += s.gain();
     if(acct.size() > 1)
-      for(const auto &kv : acct) std::cout << "    " << kv.first << ": " << money0(kv.second) << "\n";
+      for(const auto &kv : acct)
+        std::cout << "    " << kv.first << ": " << money0(kv.second)
+                  << (t.profile.settings.ira_accounts.count(kv.first) ? "  (IRA: not taxable, not in the net)" : "") << "\n";
     bool head = false;
     for(const auto &w : t.book.washes) {
       const tax::Sale &s = t.book.sales[w.sale];
@@ -4938,7 +5003,7 @@ int cmd_tax(const Args &a, const char *argv0) {
     }
     return 0;
   }
-  return fail("tax import|lots|report|estimate|harvest|wash|methods|8949|profile (ott tax help)");
+  return fail("tax import|import-chase|lots|report|pnl|estimate|harvest|wash|methods|8949|profile (ott tax help)");
 }
 
 // data ------------------------------------------------------------------------------------------------------------
@@ -5139,7 +5204,17 @@ int main(int argc, char **argv) {
     keys::DrsSettings ds;
     std::string derr;
     const bool shared = keys::drsecrets_settings(keys_dir(a), ds, derr);
-    return cli::broker_command(m, c.ws.root, key_reader(a), shared);
+    auto origin = std::make_shared<std::map<std::string, bool>>();
+    data::KeyReader keys = key_reader(a, origin);
+    // a write goes only with OTT's own key: true when the record's key would come from the drsecrets copy
+    auto from_drsecrets = [keys, origin](const std::string &record) {
+      std::string v;
+      const bool got = keys(record, "username", v);
+      platform::wipe(v);
+      auto it = origin->find(record);
+      return !got || it == origin->end() || it->second;
+    };
+    return cli::broker_command(m, c.ws.root, keys, shared, from_drsecrets);
   }
   if(a.cmd == "alert") return cmd_alert(a, c);
   if(a.cmd == "data") return cmd_data(a, c);

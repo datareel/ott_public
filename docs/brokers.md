@@ -12,12 +12,12 @@ manual/22-brokers.md, "A manual trading platform"). Not financial advice.
 | Alpaca | stock, short, option (single and multi-leg) | yes (paper-api.alpaca.markets) | alpaca_paper, alpaca_live: the key id as the username, the secret as the password | osa_prod broker_alpaca, ooa_prod |
 | Schwab | stock, short, option (single and multi-leg) | no | schwab: the app key (username), app secret (password), refresh token (notes) | osa_prod broker_schwab |
 | Webull | stock, short, option | yes (api.sandbox.webull.com) | webull_paper, webull_live: the app key (username), app secret (password), 2FA token (notes, when set) | osa_prod broker_webull (the SDK's signature in C++) |
-| Coinbase | crypto_spot, crypto_future (CFM) | no | coinbase_trade: the CDP key name (username), its PEM EC private key (password) | oca_prod coinbase_api / cdp_auth |
+| Coinbase | crypto_spot, crypto_future (CFM) | no | coinbase_trade: the CDP key name (username), its PEM EC private key (password); `ott keys set coinbase_trade --from-cdp FILE` reads the JSON key file Coinbase downloads | oca_prod coinbase_api / cdp_auth |
 
 Keys come only through `ott keys` (the keys database, or the drsecrets copy for reading). A key is read when a
 request is signed and wiped after it; no key is ever written to a file, an argument, the environment or a log.
 **The drsecrets copy is OSA's accounts: OTT reads them (account, positions, orders) but refuses every write to
-them.** To trade, store OTT's own key with `ott keys set` and remove keys/drsecrets.json. drsecrets never hands out
+them.** OTT's own keys are looked up first and the copy only for a key OTT does not hold; to trade, store OTT's own key with `ott keys set`. drsecrets never hands out
 coinbase/trade, alpaca/live, webull/* or schwab/live.
 
 **Paper trading uses Alpaca**: OSA's paper trading runs on the Webull API, so OTT's paper orders go to
@@ -32,7 +32,7 @@ Webull code is there for a Webull account of your own (`webull_paper`, `webull_l
 | `ott broker account BROKER [--mode paper\|live] [--json]` | cash, equity, buying power, today's change, day trades |
 | `ott broker positions BROKER [--mode ...] [--json]` | the positions (a short is a negative quantity) |
 | `ott broker orders BROKER [--all] [--mode ...] [--json]` | the open orders (`--all`: recent orders of every status) |
-| `ott broker order BROKER --symbol S --side buy\|sell --qty N [--type market\|limit\|stop\|stop_limit] [--limit P] [--stop P] [--asset stock\|option\|crypto_spot\|crypto_future] [--intent open\|close] [--risk-stop P] [--price P] [--tif day\|gtc\|ioc\|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket\|oco --take-profit P --stop-loss P] [--trail-percent P\|--trail-price P] [--preview\|--yes] [--json]` | an order: `--preview` shows the request and the gate's answer and sends nothing; `--yes` sends it when the switch and the gate pass |
+| `ott broker order BROKER --symbol S --side buy\|sell --qty N [--type market\|limit\|stop\|stop_limit] [--limit P] [--stop P] [--asset stock\|option\|crypto_spot\|crypto_future] [--intent open\|close] [--risk-stop P] [--price P] [--tif day\|gtc\|ioc\|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket\|oco --take-profit P --stop-loss P] [--trail-percent P\|--trail-price P] [--override-limits "REASON"] [--preview\|--yes] [--json]` | an order: `--preview` shows the request and the gate's answer and sends nothing; `--yes` sends it when the switch and the gate pass |
 | `ott broker cancel BROKER ID --yes` / `ott broker replace BROKER ID [--qty] [--limit] [--stop] --yes` | a working order (the broker's switch for that mode must be on) |
 | `ott broker enable\|disable BROKER --mode paper\|live --asset A [--confirm "LIVE BROKER ASSET"]` | a switch; live on needs the typed confirmation |
 | `ott broker risk [--mode paper\|live] [--json]`, `ott broker risk set KEY=VALUE ... --mode paper\|live` | the risk limits |
@@ -72,7 +72,9 @@ Every order passes the gate before it is sent; `--preview` shows its answer. Lim
 
 The gate also refuses a stop on the wrong side of the price and an order above the buying power. A closing order
 (`--intent close`) passes the limits (it lowers the risk) but never a switch that is off, nor max_orders_minute. The
-counts come from the broker log (trading/broker_log.jsonl: the orders OTT sent).
+counts come from the broker log (trading/broker_log.jsonl: the orders OTT sent). `--override-limits "REASON"` on an
+order or a replace sends that one past max_orders_minute and max_orders_day (the owner's call, the reason logged with
+it; a bare flag is refused); every other rule still holds.
 
 ## The kill switch
 

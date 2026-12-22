@@ -17,6 +17,7 @@ OTT never sells anything: every sale it recommends is an order you place by hand
 |---|---|
 | `<data>/tax/trades.csv` | every trade, written by `ott tax import` (or give one with `--trades FILE`) |
 | `<data>/tax/profile.json` | filing status, other income, carryforwards, state rate, lot method, IRA accounts, Form 8949 boxes (`ott tax profile`) |
+| `<data>/tax/realized.csv` | a broker's own realized gain / loss rows (`ott tax import-chase ... realized`): they replace that account's sales for those years |
 | `<data>/tax/marks.csv` | `year,symbol,price`: Section 1256 contracts' year-end prices (optional) |
 | `<data>/tax/replacements.json` | your own wash sale groups and replacement ideas (optional; else the repo's data/tax/replacements.json) |
 | data/tax/<year>/federal.json | the year's federal tables, in the repo (a law change is a data change) |
@@ -57,6 +58,9 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
 | `ott tax methods SYMBOL QTY --price P [--account A]` | which lots a sale closes under FIFO, LIFO, HIFO and LOFO, and the gain and the tax each way |
 | `ott tax 8949 [--year Y] [--out FILE]` | Form 8949 rows as CSV: part I / II, box, description, dates, proceeds, cost, code W and the adjustment. Section 1256 rows go on Form 6781 |
 | `ott tax profile [...]` | show or set the profile (below) |
+| `ott tax import-chase FILE.csv --account A [--ira]` | a Chase activity or realized gain / loss CSV (see "Year end" below) |
+| `ott tax pnl [--by-account] [--csv FILE]` | realized this year and unrealized now, by ticker; options under their stock |
+| `ott tax harvest --rank eps [--target-net -3000]` | sell or trim from the weakest EPS to a net realized target (see "Year end" below) |
 
 **Options**
 - **Data:** `--date YYYY-MM-DD` (today by default) and `--virtual`.
@@ -77,6 +81,73 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
   - `--ira roth,ira` (accounts where a buy makes a loss permanent)
   - `--crypto-wash on|off`
 
+## Year end: P&L by ticker and the harvest by risk
+
+For bringing a year's net realized gain down to a target (the most a net loss can take against ordinary income is
+$3,000, $1,500 married filing separately) by selling the riskiest positions first, across every taxable account.
+
+### 1. Get each account's trades in
+
+**Webull** (the OpenAPI; the live switch must be on for any read, `ott broker enable webull --mode live ...`):
+
+    ott broker pnl webull --mode live --csv webull_pnl_2026.csv        # realized 2026 and unrealized now, by ticker
+    ott broker fills webull --mode live --out webull_trades.csv        # the filled orders as trades.csv rows
+    ott tax import webull_trades.csv
+
+- The history is read from January 1 of the year before (`--from` to go further back), a week a request, so FIFO has
+  the buys behind this year's sales. Shares held from before `--from` get an opening lot at the position's average
+  cost, dated the day before `--from` (check its real date when the term matters).
+- Options count under their stock. A multi-leg option order has no price per leg in Webull's history: it is listed
+  to enter by hand. Webull's history gives no fees.
+- Compare the total with Webull's own YTD figure: a difference is usually a sale whose buy is older than `--from`.
+
+**J.P. Morgan Self-Directed Investing (Chase)** has no public retail API: download each account's activity (trade
+history) CSV, and if the activity does not reach back to every lot's buy, its realized gain / loss CSV:
+
+    ott tax import-chase chase_activity.csv --account chase
+    ott tax import-chase chase_realized.csv --account chase            # optional: the broker's own realized rows
+    ott tax import-chase chase_ira_activity.csv --account chase_ira --ira
+
+- The columns are found by name (Trade Date, Type, Description, Ticker, Quantity, Price, Amount, Commission; Date
+  Acquired, Date Sold, Proceeds, Cost Basis, Wash Sale, Term; several spellings). Dividends, interest,
+  contributions and transfers are skipped and counted; reinvested dividends are buys (they can be wash sale
+  replacements). Option rows are read from an OCC symbol or a description such as `CALL TSLA 01/15/2027 400.00`;
+  anything else is listed to enter by hand.
+- A realized gain / loss file goes to `<data>/tax/realized.csv` and replaces that account's sales for its years, so
+  nothing is counted twice; the activity still gives the open lots and the wash sale buys.
+- `--ira` puts the account in the profile's IRA list: its sales are not taxable, and its buys within 30 days of a
+  loss sale elsewhere make that loss **permanently** disallowed. An IRA contribution is not a trade.
+- Use the account names `webull`, `chase` and `chase_ira`: the wash sale warnings on orders name accounts the same way.
+
+### 2. See the year
+
+    ott tax pnl --fetch --csv pnl_2026.csv          # every taxable account together; --by-account for one row each
+    ott tax report
+
+### 3. Plan the sales
+
+    ott tax harvest --rank eps --target-net -3000 --fetch --fetch-eps
+    ott tax harvest --rank eps --eps eps.csv --prices prices.csv     # your own EPS (symbol,eps) and prices
+
+- Losses needed = the year's net realized (short + long + Section 1256, every taxable account) minus the target.
+- The open positions are taken from the lowest EPS (the weakest earnings, the highest risk) to the highest; an
+  option ranks with its stock's EPS, before the stock. Positions with no EPS (funds, ETFs) come last
+  (`--missing-first` to put them first). `--fetch-eps` reads the latest fiscal year's diluted EPS from SEC EDGAR
+  (it needs a User-Agent, `ott sources show sec_edgar`); `--eps-value SYM=X` sets one by hand.
+- A position at a loss is sold whole, or trimmed to the loss still needed; the lot method (`--method`, FIFO by
+  default; use your broker's) decides which lots a trim closes. Positions at a gain are left out unless
+  `--include-gains` (their gain then adds to the loss needed). Each line shows the loss, the cash it raises and the
+  first day a buy back is safe.
+- **Wash sales.** A position with a buy in the last 30 days that the sale would not close is held back, with the
+  day its window closes: a buy in another taxable account moves the loss into that lot, and a buy in an IRA loses
+  it for good. Selling the whole position closes a recent buy in the same account. After a sale, do not buy the
+  same stock (or calls on it) in any account, the IRA included, for 30 days, and turn off dividend reinvestment.
+- **The deadline.** The trade date counts: every sale must trade by the year's last trading day (Thursday
+  2026-12-31); settlement in January is fine.
+
+Plans only: OTT never sends these orders. EPS is a rough measure of risk, the plan is an estimate, and your 1099-B
+and a tax professional have the final word.
+
 ## The rules it applies
 
 - **Holding period.** A lot is long term when sold more than one year after the purchase: the one-year anniversary is still short term. A short sale is short term.
@@ -86,6 +157,7 @@ expired worthless close at 0. Exercises and assignments are listed as notes to e
   - The replacement shares are matched in the order they were bought. A partial replacement splits the lot, and each share is a replacement only once.
   - Shares from the same purchase that are still held are not replacements.
   - A replacement bought in an IRA account makes the loss permanently disallowed.
+  - Sales inside an IRA account are not taxable: they are left out of the totals, and a loss there is not a wash sale.
   - Checked against IRS Publication 550's two examples (test_tax).
 - **Look-alikes (flagged, not adjusted).** Options on the same stock bought around a loss, funds on the same index (SPY / IVV / VOO, in the "similar" groups), and short sales against a long position (section 1259). Offsetting positions such as stock and a put are flagged too, because straddle rules (section 1092) may defer a loss.
 - **Crypto.** Spot crypto is property, not a security: no wash sale rule under 2026 law, so a loss can be harvested and bought back at once. `--crypto-wash on` applies the rule if the law changes. Crypto ETFs are securities and follow the stock rules.

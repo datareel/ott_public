@@ -467,6 +467,22 @@ static void test_switches_and_gate(const std::string &data) {
   CHECK(check_gate(in, s, r).ok);    // a close still goes past the day's count
   in.order.intent = "";
   CHECK(!check_gate(in, s, r).ok);   // a new opening order does not
+  // --override-limits: the owner's reason sends one order past both throttles, and nothing else
+  in.orders_minute = r.paper.max_orders_minute;   // (the day's count is at its limit too)
+  in.override_reason = "year-end sells";
+  g = check_gate(in, s, r);
+  CHECK(g.ok && g.throttle_overridden && gate_json(g).value("throttle_overridden", false));
+  in.orders_minute = 0;
+  in.orders_day = 0;
+  g = check_gate(in, s, r);
+  CHECK(g.ok && !g.throttle_overridden && !gate_json(g).contains("throttle_overridden"));   // no throttle hit: nothing to override
+  in.orders_minute = r.paper.max_orders_minute;
+  const double planned_stop = in.risk_stop;
+  in.risk_stop = 0;
+  CHECK(!check_gate(in, s, r).ok);   // the other limits still hold (the stop)
+  in.risk_stop = planned_stop;
+  in.override_reason.clear();
+  in.orders_minute = 0;
   in.orders_day = 0;
   CHECK(default_risk().live.max_orders_minute == 5 && default_risk().live.max_orders_day == 20);
   in.mode = "live";
@@ -712,6 +728,113 @@ static void test_order_classes() {
   CHECK(!check_gate(in, s, r).closing);
 }
 
+// The order history as fills (12/18/2026): a week a request, paged by pagination_key; single-leg options as OCC
+// symbols; a multi-leg order is a note
+static void test_webull_fills() {
+  RecordedTransport t;
+  J stock = {{"order_id", "O1"}, {"symbol", "NVDA"}, {"side", "BUY"}, {"status", "FILLED"}, {"instrument_type", "EQUITY"},
+             {"filled_quantity", "10"}, {"filled_price", "120.5"}, {"filled_time_at", "2026-01-02T15:01:00.000Z"}};
+  J opt = {{"order_id", "O2"}, {"symbol", "AAPL"}, {"side", "SELL"}, {"status", "PARTIAL_FILLED"}, {"instrument_type", "OPTION"},
+           {"filled_quantity", "1"}, {"filled_price", "2.35"}, {"filled_time_at", "2026-01-03T01:30:00.000Z"},
+           {"legs", J::array({{{"symbol", "AAPL"}, {"side", "SELL"}, {"option_type", "PUT"}, {"strike_price", "190.0"},
+                               {"option_expire_date", "2026-01-16"}, {"option_contract_multiplier", "100"}}})}};
+  J none = {{"order_id", "O3"}, {"symbol", "F"}, {"side", "BUY"}, {"status", "CANCELLED"}, {"filled_quantity", "0"}};
+  J combo = {{"order_id", "O4"}, {"symbol", "SPY"}, {"side", "BUY"}, {"status", "FILLED"}, {"instrument_type", "OPTION"},
+             {"filled_quantity", "1"}, {"filled_price", "1.10"}, {"filled_time_at", "2026-01-09T16:00:00.000Z"},
+             {"legs", J::array({{{"symbol", "SPY"}, {"option_type", "CALL"}, {"strike_price", "600"}, {"option_expire_date", "2026-01-16"}},
+                                {{"symbol", "SPY"}, {"option_type", "CALL"}, {"strike_price", "605"}, {"option_expire_date", "2026-01-16"}}})}};
+  CHECK(Load(t, J::array({
+                    {{"path", "/trading/accounts/list"}, {"body", J::array({{{"account_id", "ACC1"}, {"account_type", "CASH"}}})}},
+                    {{"path", "/trading/orders/historical-orders/list"},
+                     {"body", {{"data", J::array({{{"combo_type", "NORMAL"}, {"orders", J::array({stock, none})}}})}, {"pagination_key", "k1"}}}},
+                    {{"path", "/trading/orders/historical-orders/list"},
+                     {"body", {{"data", J::array({{{"orders", J::array({opt, stock})}}})}, {"pagination_key", "k2"}}}},
+                    {{"path", "/trading/orders/historical-orders/list"}, {"body", {{"data", J::array()}, {"pagination_key", ""}}}},
+                    {{"path", "/trading/orders/historical-orders/list"}, {"body", {{"data", J::array({{{"orders", J::array({combo})}}})}}}},
+                })));
+  auto b = Make("webull", "live", t, Keys({}));
+  if(!b) return;
+  b->recorded(true);
+  std::vector<Fill> f;
+  std::vector<std::string> notes;
+  CHECK(b->fills("2026-01-01T00:00:00.000Z", "2026-01-11T00:00:00.000Z", f, notes).ok);
+  CHECK(f.size() == 2 && notes.size() == 1);
+  if(f.size() == 2) {
+    CHECK(f[0].symbol == "NVDA" && f[0].side == "buy" && Near(f[0].qty, 10) && Near(f[0].price, 120.5) && f[0].asset == "stock");
+    CHECK(f[1].symbol == "AAPL260116P00190000" && f[1].asset == "option" && f[1].underlying == "AAPL" && f[1].side == "sell" &&
+          Near(f[1].multiplier, 100) && Near(f[1].price, 2.35));
+  }
+  CHECK(!notes.empty() && notes[0].find("2-leg") != std::string::npos);
+  // the requests: the list, then the first week's 3 pages, then the second week (from 2026-01-08)
+  CHECK(t.sent().size() == 5);
+  if(t.sent().size() == 5) {
+    CHECK(t.sent()[1].url.find("start_time=2026-01-01T00%3A00%3A00.000Z") != std::string::npos &&
+          t.sent()[1].url.find("end_time=2026-01-08T00%3A00%3A00.000Z") != std::string::npos);
+    CHECK(t.sent()[2].url.find("pagination_key=k1") != std::string::npos);
+    CHECK(t.sent()[4].url.find("start_time=2026-01-08") != std::string::npos && t.sent()[4].url.find("end_time=2026-01-12") != std::string::npos);
+  }
+  // a broker without a fill history says so
+  RecordedTransport t2;
+  auto a = Make("alpaca", "paper", t2, Keys({}));
+  if(a) CHECK(!a->fills("2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z", f, notes).ok);
+}
+
+static void test_webull_watchlist() {
+  RecordedTransport t;
+  CHECK(Load(t, J::array({
+                    {{"path", "/market-data/watchlists/list"}, {"body", J::array({{{"watchlist_id", "W1"}, {"name", "Other"}}})}},
+                    {{"method", "POST"}, {"path", "/market-data/watchlists/create"}, {"body", {{"watchlist_id", "W2"}}}},
+                    {{"method", "POST"}, {"path", "/market-data/watchlists/instruments/add"}, {"body", {{"success", true}}}},
+                })));
+  auto b = Make("webull", "live", t, Keys({}));
+  if(!b) return;
+  b->recorded(true);
+  std::string id;
+  bool made = false;
+  CHECK(!b->watchlist("Wash List", {"WOLF", "MARA"}, id, made).ok);   // live and not allowed: refused, nothing sent
+  CHECK(t.sent().empty());
+  b->allow_live_writes(true);
+  CHECK(b->watchlist("Wash List", {"WOLF", "MARA"}, id, made).ok);
+  CHECK(id == "W2" && made);
+  CHECK(t.sent().size() == 3);
+  if(t.sent().size() == 3) {
+    CHECK(t.sent()[1].body.find("\"name\":\"Wash List\"") != std::string::npos);
+    CHECK(t.sent()[2].body.find("\"watchlist_id\":\"W2\"") != std::string::npos &&
+          t.sent()[2].body.find("\"symbol\":\"MARA\"") != std::string::npos &&
+          t.sent()[2].body.find("US_STOCK") != std::string::npos);
+  }
+}
+
+// A read that fails once is signed again: a new nonce, not a resent copy (Webull refuses a repeated nonce)
+struct FlakyTransport : Transport {
+  std::vector<Request> seen;
+  Response send(const Request &r) override {
+    seen.push_back(r);
+    Response x;
+    if(seen.size() == 1) {
+      x.status = 403;
+      x.body = "{\"message\":\"A request with the same parameters has already been submitted.\"}";
+    } else {
+      x.status = 200;
+      x.body = "[{\"account_id\":\"ACC1\",\"account_type\":\"CASH\"}]";
+    }
+    return x;
+  }
+};
+
+static void test_read_retry_signs_again() {
+  FlakyTransport t;
+  auto b = Make("webull", "live", t, Keys({{"webull_live.username", "APP"}, {"webull_live.password", "SECRET"}}));
+  if(!b) return;
+  Account a;
+  b->account(a);
+  CHECK(t.seen.size() >= 2);
+  if(t.seen.size() >= 2) {
+    CHECK(!Header(t.seen[0], "x-signature-nonce").empty());
+    CHECK(Header(t.seen[0], "x-signature-nonce") != Header(t.seen[1], "x-signature-nonce"));
+  }
+}
+
 int main() {
   std::string kerr;
   if(!ott::platform::generate_es256_pem(kTestPem, &kerr)) {
@@ -724,6 +847,9 @@ int main() {
   test_live_refused();
   test_schwab();
   test_webull();
+  test_webull_fills();
+  test_read_retry_signs_again();
+  test_webull_watchlist();
   test_coinbase();
   test_order_classes();
   namespace fs = std::filesystem;

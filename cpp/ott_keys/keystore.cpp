@@ -33,9 +33,11 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 
 #include "platform.h"
+#include "nlohmann/json.hpp"
 
 namespace fs = std::filesystem;
 
@@ -194,6 +196,49 @@ Result KeyStore::list(std::vector<std::string> &names) {
     std::sort(names.begin(), names.end());
   }
   return r;
+}
+
+bool read_cdp_key_file(const std::string &path, std::string &key_name, std::string &private_key, std::string &err) {
+  key_name.clear();
+  private_key.clear();
+  std::error_code ec;
+  const auto size = fs::file_size(fs::u8path(path), ec);
+  if(ec) {
+    err = "cannot read " + path;
+    return false;
+  }
+  if(size > 65536) {
+    err = path + " is too big for a CDP key file";
+    return false;
+  }
+  std::ifstream f(fs::u8path(path), std::ios::binary);
+  std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  if(!f.good() && !f.eof()) {
+    platform::wipe(text);
+    err = "cannot read " + path;
+    return false;
+  }
+  nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+  platform::wipe(text);
+  auto str = [&](const char *k, std::string &out) {
+    auto it = j.find(k);
+    if(it == j.end() || !it->is_string()) return false;
+    out = it->get<std::string>();
+    return !out.empty();
+  };
+  bool ok = j.is_object() && (str("name", key_name) || str("id", key_name)) && str("privateKey", private_key);
+  if(j.is_object())
+    for(auto &v : j)
+      if(v.is_string()) {
+        std::string &s = v.get_ref<std::string &>();
+        platform::wipe(s);
+      }
+  if(!ok) {
+    platform::wipe(key_name);
+    platform::wipe(private_key);
+    err = path + ": not a Coinbase CDP key file (it needs \"name\" and \"privateKey\")";
+  }
+  return ok;
 }
 
 Result KeyStore::set(const std::string &name, const std::vector<std::pair<std::string, std::string>> &fields) {

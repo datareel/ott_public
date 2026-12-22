@@ -464,6 +464,20 @@ would be washed by the other. Under "Gains" it lists lots about to turn long ter
 <p>To price the lots from the data sources instead of <code>--price</code>:</p>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott tax harvest --fetch
 $ ott tax lots --fetch</code></pre></div>
+<h3 id="year-end-harvesting-by-risk-to-a-target">Year end: harvesting by risk to a target<a class="anchor" href="#year-end-harvesting-by-risk-to-a-target" title="Permanent link">#</a></h3>
+<p>To end the year at a chosen net realized gain or loss (for example -$3,000, the most a net loss takes against
+ordinary income) across every taxable account, selling the riskiest positions first:</p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>$ ott broker fills webull --mode live --out webull_trades.csv     # Webull&#x27;s filled orders (OpenAPI)
+$ ott tax import webull_trades.csv
+$ ott tax import-chase chase_activity.csv --account chase          # J.P. Morgan Self-Directed (Chase) CSV
+$ ott tax import-chase chase_ira_activity.csv --account chase_ira --ira
+$ ott tax pnl --fetch --csv pnl.csv                                # realized and unrealized by ticker
+$ ott tax harvest --rank eps --target-net -3000 --fetch --fetch-eps</code></pre></div>
+<p>The positions go from the lowest earnings per share (EPS) to the highest; each one at a loss is sold whole or trimmed
+to the loss still needed, with the cash it raises. A position with a buy in the last 30 days that the sale would not
+close is held back (an IRA buy would make the loss <strong>permanently</strong> disallowed), with the day its window closes.
+Sales must trade by the year's last trading day. <code>ott broker pnl webull</code> gives Webull's own P&amp;L by ticker. The full
+guide is the "Year end" section of docs/tax.md.</p>
 <h3 id="the-estimate">The estimate<a class="anchor" href="#the-estimate" title="Permanent link">#</a></h3>
 <p><code>ott tax estimate</code> nets short against long term after the carryforwards, takes up to $3,000 of a net loss ($1,500
 married filing separately) against ordinary income and carries the rest forward, stacks long-term gains and qualified
@@ -500,7 +514,7 @@ amounts, and constructive sale amounts.</p>
   <code>--year</code>.</li>
 <li><strong>A new tax year</strong> needs that year's federal tables in <code>data/tax/&lt;year&gt;/federal.json</code> (a law change is a data
   change).</li>
-</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="review.html"><small>Previous</small>Review</a><a class="next" href="utilities.html"><small>Next</small>Utilities</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#setting-up">Setting up</a><ul><li><a href="#the-trades-csv">The trades CSV</a></li><li><a href="#the-profile">The profile</a></li></ul></li><li><a href="#the-commands">The commands</a></li><li><a href="#a-year-in-a-few-commands">A year in a few commands</a><ul><li><a href="#reading-the-report">Reading the report</a></li><li><a href="#the-wash-sale-guard">The wash sale guard</a></li><li><a href="#harvesting-losses">Harvesting losses</a></li><li><a href="#the-estimate">The estimate</a></li></ul></li><li><a href="#the-rules-it-applies">The rules it applies</a></li><li><a href="#pitfalls">Pitfalls</a></li></ul></aside></div></section>
+</ul><nav class="prevnext" aria-label="Previous and next"><a class="prev" href="review.html"><small>Previous</small>Review</a><a class="next" href="utilities.html"><small>Next</small>Utilities</a></nav></article><aside class="docs-toc" aria-label="On this page"><div class="nav-title">On this page</div><ul><li><a href="#setting-up">Setting up</a><ul><li><a href="#the-trades-csv">The trades CSV</a></li><li><a href="#the-profile">The profile</a></li></ul></li><li><a href="#the-commands">The commands</a></li><li><a href="#a-year-in-a-few-commands">A year in a few commands</a><ul><li><a href="#reading-the-report">Reading the report</a></li><li><a href="#the-wash-sale-guard">The wash sale guard</a></li><li><a href="#harvesting-losses">Harvesting losses</a></li><li><a href="#year-end-harvesting-by-risk-to-a-target">Year end: harvesting by risk to a target</a></li><li><a href="#the-estimate">The estimate</a></li></ul></li><li><a href="#the-rules-it-applies">The rules it applies</a></li><li><a href="#pitfalls">Pitfalls</a></li></ul></aside></div></section>
 </main>
 <footer><div class="wrap"><div class="disclaimer"><b>Not financial advice.</b> OTT is software for data analysis and
 education. Trading carries risk of loss; paper trade first and do your own research. GPL-3.0-or-later with the

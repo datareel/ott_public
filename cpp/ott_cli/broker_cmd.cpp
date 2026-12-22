@@ -30,11 +30,15 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 //
 //   ott broker list                                   the brokers, their switches, the keys they read
 //   ott broker account|positions|orders BROKER        read the account (--mode paper|live; orders: --all)
+//   ott broker fills|pnl BROKER                       the filled orders as trades.csv rows; P&L by ticker (tax_more_cmd.h)
+//   ott broker watchlist BROKER --name N --symbols A,B [--yes]   a watch list in the broker's app (Webull; no order)
 //   ott broker order BROKER --symbol S --side buy|sell --qty N [--type limit --limit P] [--stop P] [--asset A]
 //                    [--intent open|close] [--risk-stop P] [--price P] [--tif day] [--extended]
 //                    [--legs SYM:buy:open,SYM:sell:open] [--preview | --yes]
 //                    [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P | --trail-price P]
-//   ott broker cancel BROKER ID --yes;  ott broker replace BROKER ID [--qty] [--limit] [--stop] --yes
+//                    [--override-limits "REASON"]   this one order goes past max_orders_minute and max_orders_day
+//                                                   (the reason is logged; every other rule still holds)
+//   ott broker cancel BROKER ID --yes;  ott broker replace BROKER ID [--qty] [--limit] [--stop] [--override-limits R] --yes
 //   ott broker enable|disable BROKER --mode paper|live --asset A [--confirm "LIVE BROKER ASSET"]
 //   ott broker risk [--mode paper|live];  ott broker risk set KEY=VALUE ... --mode paper|live
 //   ott broker log [DAY]                              the writes OTT sent (or refused), from trading/broker_log.jsonl
@@ -47,6 +51,7 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 // drsecrets copy (OSA's accounts) is always refused.
 // ----------------------------------------------------------- //
 #include "broker_cmd.h"
+#include "tax_more_cmd.h"
 
 #include <chrono>
 #include <cstdio>
@@ -226,7 +231,7 @@ int cmd_list(const CmdArgs &a, const bk::Switches &s, const bk::RiskSettings &r,
       std::printf("  %-7s %s\n", m, on.c_str());
     }
   }
-  if(shared_keys) std::printf("\nkeys: the drsecrets copy (OSA's accounts): reads only, every write refused\n");
+  if(shared_keys) std::printf("\nkeys: OTT's own keys first, then the drsecrets copy (OSA's accounts) for the rest: reads only, a write with a drsecrets key is refused\n");
   return 0;
 }
 
@@ -366,7 +371,15 @@ int cmd_log(const CmdArgs &a, const std::string &data) {
 
 }  // namespace
 
-int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys) {
+// The key record a broker's writes sign with in a mode
+std::string key_record(const std::string &broker, const std::string &mode) {
+  if(broker == "coinbase") return "coinbase_trade";
+  if(broker == "schwab") return "schwab";
+  return broker + "_" + mode;   // alpaca_paper, alpaca_live, webull_paper, webull_live
+}
+
+int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader keys, bool shared_keys,
+                   std::function<bool(const std::string &record)> from_drsecrets) {
   const std::string sub = a.pos.empty() ? "list" : a.pos[0];
   bk::Switches s;
   bk::RiskSettings risk;
@@ -395,8 +408,9 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
       std::printf("live trading is ON for this broker and asset: every order still passes the risk gate (ott broker risk --mode live)\n");
     return 0;
   }
-  if(sub != "account" && sub != "positions" && sub != "orders" && sub != "order" && sub != "cancel" && sub != "replace")
-    return fail("ott broker list|account|positions|orders|order|cancel|replace|enable|disable|risk|log|halt", 2);
+  if(sub != "account" && sub != "positions" && sub != "orders" && sub != "order" && sub != "cancel" && sub != "replace" &&
+     sub != "fills" && sub != "pnl" && sub != "watchlist")
+    return fail("ott broker list|account|positions|orders|fills|pnl|watchlist|order|cancel|replace|enable|disable|risk|log|halt", 2);
   if(a.pos.size() < 2) return fail("ott broker " + sub + " BROKER (alpaca, schwab, webull, coinbase)", 2);
   const std::string broker = a.pos[1];
   const bk::BrokerInfo *info = bk::broker_info(broker);
@@ -405,6 +419,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   if(int rc = open_broker(a, broker, mode, s, keys, c)) return rc;
   bk::Broker &b = *c.b;
   const bool json = a.has("json");
+  if(sub == "fills" || sub == "pnl") return broker_fills(a, broker, mode, b, data);   // reads only (tax_more_cmd.h)
 
   if(sub == "account") {
     bk::Account x;
@@ -453,10 +468,62 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
     if(!a.has("preview")) log_write(data, entry);
     return fail(why, rc);
   };
-  if(shared_keys && !c.recorded)
-    return refuse("the keys come from the drsecrets copy (OSA's accounts): OTT only reads them. Store OTT's own key (ott keys set) and "
-                  "remove keys/drsecrets.json to trade",
+  // --override-limits "REASON": the owner sends this one order (or replace) past the two throttles; the reason goes
+  // in the log. A bare flag (no reason) is refused, so a script cannot skip them by accident.
+  std::string override_reason;
+  if(a.has("override-limits")) {
+    override_reason = a.get("override-limits");
+    while(!override_reason.empty() && std::isspace(static_cast<unsigned char>(override_reason.back()))) override_reason.pop_back();
+    while(!override_reason.empty() && std::isspace(static_cast<unsigned char>(override_reason.front()))) override_reason.erase(override_reason.begin());
+    if(override_reason.empty() || override_reason == "1")
+      return fail("--override-limits needs the reason in words: --override-limits \"year-end sells\"", 2);
+    entry["override_limits"] = override_reason;
+  }
+  if(shared_keys && !c.recorded && (!from_drsecrets || from_drsecrets(key_record(broker, mode))))
+    return refuse("the key " + key_record(broker, mode) + " comes from the drsecrets copy (OSA's accounts): OTT only reads it. "
+                  "Store OTT's own key (ott keys set " + key_record(broker, mode) + ") to trade",
                   3);
+  if(sub == "watchlist") {
+    // a watch list in the broker's app: a write to the account, never an order (the switch and --yes; no risk gate)
+    std::vector<std::string> syms;
+    {
+      std::stringstream ss(a.get("symbols"));
+      std::string t;
+      while(std::getline(ss, t, ',')) {
+        while(!t.empty() && std::isspace(static_cast<unsigned char>(t.front()))) t.erase(t.begin());
+        while(!t.empty() && std::isspace(static_cast<unsigned char>(t.back()))) t.pop_back();
+        for(char &ch : t) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        if(!t.empty() && std::find(syms.begin(), syms.end(), t) == syms.end()) syms.push_back(t);
+      }
+    }
+    const std::string name = a.get("name");
+    if(name.empty() || syms.empty()) return fail("ott broker watchlist BROKER --name NAME --symbols A,B,... [--yes]", 2);
+    std::string list;
+    for(const auto &x : syms) list += (list.empty() ? "" : ", ") + x;
+    entry["watchlist"] = name;
+    entry["symbols"] = syms;
+    if(!a.has("yes")) {
+      std::printf("would make (or add to) the %s %s watch list \"%s\": %s\nadd --yes to send it (no order is placed)\n", broker.c_str(),
+                  mode.c_str(), name.c_str(), list.c_str());
+      return 0;
+    }
+    if(!s.any_on(broker, mode)) return refuse(mode + " " + broker + " is off (ott broker enable)", 3);
+    std::string why;
+    if(!log_writable(data, why)) return refuse(why, 1);
+    if(mode == "live") b.allow_live_writes(true);   // the switch is on; a watch list holds no order
+    std::string id;
+    bool made = false;
+    bk::Result r = b.watchlist(name, syms, id, made);
+    b.allow_live_writes(false);
+    entry["result"] = r.ok ? "sent" : "failed";
+    if(!r.ok) entry["detail"] = r.error;
+    if(!id.empty()) entry["watchlist_id"] = id;
+    if(!log_write(data, entry)) std::fprintf(stderr, "warning: the watch list was sent but could not be written to %s\n", log_path(data).c_str());
+    if(!r.ok) return fail(r.error, 1);
+    std::printf("%s watch list \"%s\" (%s): %zu symbol%s added: %s\n", made ? "made the" : "added to the", name.c_str(), id.c_str(),
+                syms.size(), syms.size() == 1 ? "" : "s", list.c_str());
+    return 0;
+  }
   if(sub == "cancel" || sub == "replace") {
     if(a.pos.size() < 3) return fail("ott broker " + sub + " BROKER ORDER_ID --yes", 2);
     const std::string id = a.pos[2];
@@ -477,7 +544,8 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
       if(!lock_writes(lock, data, why) || !log_writable(data, why)) return refuse(why, 1);
       int minute = 0, day = 0;
       if(!count_sends(data, broker, mode, c.recorded, minute, day)) return refuse("cannot read " + log_path(data) + " for the throttle", 1);
-      if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute)
+      if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute && !override_reason.empty()) entry["throttle_overridden"] = true;
+      else if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute)
         return refuse(std::to_string(minute) + " orders and replaces in the last minute: max_orders_minute is " +
                           std::to_string(lim.max_orders_minute),
                       3);
@@ -528,6 +596,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   in.order = o;
   in.price = price;
   in.risk_stop = risk_stop;
+  in.override_reason = override_reason;
   bk::Result r = b.account(in.account);
   if(r.ok) r = b.positions(in.positions);
   if(!r.ok) return refuse("the risk gate needs the account first: " + r.error, 1);
@@ -554,6 +623,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
         std::printf("  value %s, loss to the stop %s\n  %s %s\n  %s\n", money(g.value).c_str(), money(g.loss).c_str(), req.method.c_str(),
                     req.url.c_str(), req.body.c_str());
         std::printf("  gate: %s\n", g.ok ? "passes" : "refuses");
+        if(g.throttle_overridden) std::printf("    - past the order-count limits: --override-limits \"%s\"\n", override_reason.c_str());
         for(const auto &p : g.problems) std::printf("    - %s\n", p.c_str());
       }
       return g.ok ? 0 : 3;
