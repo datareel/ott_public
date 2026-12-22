@@ -36,7 +36,9 @@ NOT FINANCIAL ADVICE: for data analysis only; see NOTICE.
 //                    [--intent open|close] [--risk-stop P] [--price P] [--tif day] [--extended]
 //                    [--legs SYM:buy:open,SYM:sell:open] [--preview | --yes]
 //                    [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P | --trail-price P]
-//   ott broker cancel BROKER ID --yes;  ott broker replace BROKER ID [--qty] [--limit] [--stop] --yes
+//                    [--override-limits "REASON"]   this one order goes past max_orders_minute and max_orders_day
+//                                                   (the reason is logged; every other rule still holds)
+//   ott broker cancel BROKER ID --yes;  ott broker replace BROKER ID [--qty] [--limit] [--stop] [--override-limits R] --yes
 //   ott broker enable|disable BROKER --mode paper|live --asset A [--confirm "LIVE BROKER ASSET"]
 //   ott broker risk [--mode paper|live];  ott broker risk set KEY=VALUE ... --mode paper|live
 //   ott broker log [DAY]                              the writes OTT sent (or refused), from trading/broker_log.jsonl
@@ -466,6 +468,17 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
     if(!a.has("preview")) log_write(data, entry);
     return fail(why, rc);
   };
+  // --override-limits "REASON": the owner sends this one order (or replace) past the two throttles; the reason goes
+  // in the log. A bare flag (no reason) is refused, so a script cannot skip them by accident.
+  std::string override_reason;
+  if(a.has("override-limits")) {
+    override_reason = a.get("override-limits");
+    while(!override_reason.empty() && std::isspace(static_cast<unsigned char>(override_reason.back()))) override_reason.pop_back();
+    while(!override_reason.empty() && std::isspace(static_cast<unsigned char>(override_reason.front()))) override_reason.erase(override_reason.begin());
+    if(override_reason.empty() || override_reason == "1")
+      return fail("--override-limits needs the reason in words: --override-limits \"year-end sells\"", 2);
+    entry["override_limits"] = override_reason;
+  }
   if(shared_keys && !c.recorded && (!from_drsecrets || from_drsecrets(key_record(broker, mode))))
     return refuse("the key " + key_record(broker, mode) + " comes from the drsecrets copy (OSA's accounts): OTT only reads it. "
                   "Store OTT's own key (ott keys set " + key_record(broker, mode) + ") to trade",
@@ -531,7 +544,8 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
       if(!lock_writes(lock, data, why) || !log_writable(data, why)) return refuse(why, 1);
       int minute = 0, day = 0;
       if(!count_sends(data, broker, mode, c.recorded, minute, day)) return refuse("cannot read " + log_path(data) + " for the throttle", 1);
-      if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute)
+      if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute && !override_reason.empty()) entry["throttle_overridden"] = true;
+      else if(lim.max_orders_minute > 0 && minute >= lim.max_orders_minute)
         return refuse(std::to_string(minute) + " orders and replaces in the last minute: max_orders_minute is " +
                           std::to_string(lim.max_orders_minute),
                       3);
@@ -582,6 +596,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
   in.order = o;
   in.price = price;
   in.risk_stop = risk_stop;
+  in.override_reason = override_reason;
   bk::Result r = b.account(in.account);
   if(r.ok) r = b.positions(in.positions);
   if(!r.ok) return refuse("the risk gate needs the account first: " + r.error, 1);
@@ -608,6 +623,7 @@ int broker_command(const CmdArgs &a, const std::string &data, data::KeyReader ke
         std::printf("  value %s, loss to the stop %s\n  %s %s\n  %s\n", money(g.value).c_str(), money(g.loss).c_str(), req.method.c_str(),
                     req.url.c_str(), req.body.c_str());
         std::printf("  gate: %s\n", g.ok ? "passes" : "refuses");
+        if(g.throttle_overridden) std::printf("    - past the order-count limits: --override-limits \"%s\"\n", override_reason.c_str());
         for(const auto &p : g.problems) std::printf("    - %s\n", p.c_str());
       }
       return g.ok ? 0 : 3;

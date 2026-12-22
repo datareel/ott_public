@@ -101,7 +101,7 @@ ott broker order BROKER --symbol S --side buy|sell --qty N
     [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended]
     [--legs SYM:buy:open,SYM:sell:open] [--leverage X]
     [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P | --trail-price P]
-    [--preview | --yes] [--json]
+    [--override-limits "REASON"] [--preview | --yes] [--json]
 ```
 
 | Option | Meaning |
@@ -188,6 +188,9 @@ position) is held to every limit as an opening order, and counts toward `max_ord
 broker's answer was an error (it may have arrived), a refused one never does. One order is sent at a time per data folder,
 so scripts running side by side cannot all pass the count. An order is not sent when the log cannot be written or read.
 A replace counts toward `max_orders_minute` too, and a new size at a known price must stay within `max_order_value`.
+When you mean to send one order past the two counts (a burst of year-end sells, say), add `--override-limits "REASON"`
+to that order or replace: it goes past `max_orders_minute` and `max_orders_day` only, the reason is written to the
+broker log, and a bare `--override-limits` with no reason is refused. Every other rule still holds.
 
 ```
 ott broker risk --mode paper

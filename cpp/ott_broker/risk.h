@@ -113,6 +113,9 @@ struct GateInput {
   int orders_day = 0;     // opening orders sent to this broker and mode today
   std::vector<OrderState> open_orders;   // the account's open orders (closes already waiting count against a position)
   bool have_open_orders = false;         // false: the broker could not list them (each close is held to the position)
+  // The owner's typed reason to send this one order past the two throttles (max_orders_minute, max_orders_day):
+  // `--override-limits "REASON"`. Every other rule (the switch, the order value, the stop, the losses) still holds.
+  std::string override_reason;
 };
 
 // The order says it is an exit: --intent close, or an oco / trailing stop not named an opening order. The gate takes
@@ -128,6 +131,7 @@ struct GateResult {
   bool closing = false;                // taken as a close: closing_order() and close_reduces() (the limits pass it)
   std::vector<std::string> problems;   // each refused rule, in words
   double value = 0, loss = 0;          // the order's value and its loss to the risk stop
+  bool throttle_overridden = false;    // a throttle would have refused it; override_reason let it pass
 };
 
 // Every rule, in order: the switch, the keys' source (a shared paper account takes no orders), the limits. A cancel

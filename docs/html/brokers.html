@@ -175,7 +175,7 @@ ott broker order alpaca --symbol F --side buy --qty 10 --limit 11.80 --risk-stop
     [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended]
     [--legs SYM:buy:open,SYM:sell:open] [--leverage X]
     [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P | --trail-price P]
-    [--preview | --yes] [--json]</code></pre></div>
+    [--override-limits &quot;REASON&quot;] [--preview | --yes] [--json]</code></pre></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -372,7 +372,10 @@ orders already open on the same side. Anything else (no position, a buy that add
 position) is held to every limit as an opening order, and counts toward <code>max_orders_day</code>. The order counts come from the broker log: an order or a replace that was sent counts even when the
 broker's answer was an error (it may have arrived), a refused one never does. One order is sent at a time per data folder,
 so scripts running side by side cannot all pass the count. An order is not sent when the log cannot be written or read.
-A replace counts toward <code>max_orders_minute</code> too, and a new size at a known price must stay within <code>max_order_value</code>.</p>
+A replace counts toward <code>max_orders_minute</code> too, and a new size at a known price must stay within <code>max_order_value</code>.
+When you mean to send one order past the two counts (a burst of year-end sells, say), add <code>--override-limits "REASON"</code>
+to that order or replace: it goes past <code>max_orders_minute</code> and <code>max_orders_day</code> only, the reason is written to the
+broker log, and a bare <code>--override-limits</code> with no reason is refused. Every other rule still holds.</p>
 <div class="code "><div class="code-bar"><span>text</span><button class="copy" type="button" aria-label="Copy" title="Copy">Copy</button></div><pre><code>ott broker risk --mode paper
 ott broker risk set max_loss_trade=200 max_order_value=5000 --mode paper</code></pre></div>
 <h2 id="the-kill-switch">The kill switch<a class="anchor" href="#the-kill-switch" title="Permanent link">#</a></h2>

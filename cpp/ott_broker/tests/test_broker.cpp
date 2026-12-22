@@ -467,6 +467,22 @@ static void test_switches_and_gate(const std::string &data) {
   CHECK(check_gate(in, s, r).ok);    // a close still goes past the day's count
   in.order.intent = "";
   CHECK(!check_gate(in, s, r).ok);   // a new opening order does not
+  // --override-limits: the owner's reason sends one order past both throttles, and nothing else
+  in.orders_minute = r.paper.max_orders_minute;   // (the day's count is at its limit too)
+  in.override_reason = "year-end sells";
+  g = check_gate(in, s, r);
+  CHECK(g.ok && g.throttle_overridden && gate_json(g).value("throttle_overridden", false));
+  in.orders_minute = 0;
+  in.orders_day = 0;
+  g = check_gate(in, s, r);
+  CHECK(g.ok && !g.throttle_overridden && !gate_json(g).contains("throttle_overridden"));   // no throttle hit: nothing to override
+  in.orders_minute = r.paper.max_orders_minute;
+  const double planned_stop = in.risk_stop;
+  in.risk_stop = 0;
+  CHECK(!check_gate(in, s, r).ok);   // the other limits still hold (the stop)
+  in.risk_stop = planned_stop;
+  in.override_reason.clear();
+  in.orders_minute = 0;
   in.orders_day = 0;
   CHECK(default_risk().live.max_orders_minute == 5 && default_risk().live.max_orders_day == 20);
   in.mode = "live";

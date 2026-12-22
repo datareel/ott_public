@@ -784,7 +784,7 @@ ott broker orders BROKER [--all] [--mode paper|live] [--json]
 ott broker fills BROKER [--mode paper|live] [--from D] [--to D] [--out FILE] [--account NAME] [--no-positions]
 ott broker pnl BROKER [--mode paper|live] [--year Y] [--from D] [--csv FILE] [--json]
 ott broker watchlist BROKER --name NAME --symbols A,B,... [--mode paper|live] [--yes]
-ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--preview|--yes] [--json]
+ott broker order BROKER --symbol S --side buy|sell --qty N [--type market|limit|stop|stop_limit] [--limit P] [--stop P] [--asset stock|option|crypto_spot|crypto_future] [--intent open|close] [--risk-stop P] [--price P] [--tif day|gtc|ioc|fok] [--extended] [--legs SYM:buy:open,SYM:sell:open] [--leverage X] [--class bracket|oco --take-profit P --stop-loss P] [--trail-percent P|--trail-price P] [--client-id ID] [--override-limits "REASON"] [--preview|--yes] [--json]
 ott broker cancel BROKER ID --yes
 ott broker replace BROKER ID [--qty N] [--limit P] [--stop P] --yes
 ott broker enable|disable BROKER --mode paper|live --asset A [--confirm "LIVE BROKER ASSET"]
@@ -818,6 +818,7 @@ Full details: [Brokers](brokers.html). Not financial advice.
 | `--class bracket\|oco` | a bracket (entry plus exits) or an OCO exit pair |
 | `--take-profit P` `--stop-loss P` | the bracket's or OCO's exits |
 | `--trail-percent P` `--trail-price P` | a trailing stop |
+| `--override-limits "REASON"` | send this one order (or a replace) past `max_orders_minute` and `max_orders_day`; the reason is logged, every other rule still holds |
 | `--client-id ID` | your own order id (default: a new one) |
 | `--all` | orders: recent orders of every status |
 | `--from D` `--to D` | fills, pnl: the history to read (default from January 1 of the year before; Webull only for now) |

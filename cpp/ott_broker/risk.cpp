@@ -390,12 +390,21 @@ GateResult check_gate(const GateInput &in, const Switches &s, const RiskSettings
     if(!closing && wrong_side) no("the risk stop is on the wrong side of the price");
   }
   // the throttle holds every order back, closes too: a loop that sends orders without end is stopped either way
-  if(l.max_orders_minute > 0 && in.orders_minute >= l.max_orders_minute)
-    no(std::to_string(in.orders_minute) + " orders sent in the last minute: max_orders_minute is " + std::to_string(l.max_orders_minute) +
-       " (a runaway loop? ott broker halt stops everything)");
+  // (the owner's --override-limits lets one order past both throttles, and the log keeps the reason)
+  const bool override_throttle = !in.override_reason.empty();
+  if(l.max_orders_minute > 0 && in.orders_minute >= l.max_orders_minute) {
+    if(override_throttle) g.throttle_overridden = true;
+    else
+      no(std::to_string(in.orders_minute) + " orders sent in the last minute: max_orders_minute is " + std::to_string(l.max_orders_minute) +
+         " (a runaway loop? ott broker halt stops everything; --override-limits \"REASON\" sends this one order past it)");
+  }
   if(closing) return g;   // a close lowers the risk: the other limits do not hold it back
-  if(l.max_orders_day > 0 && in.orders_day >= l.max_orders_day)
-    no(std::to_string(in.orders_day) + " opening orders sent today: max_orders_day is " + std::to_string(l.max_orders_day));
+  if(l.max_orders_day > 0 && in.orders_day >= l.max_orders_day) {
+    if(override_throttle) g.throttle_overridden = true;
+    else
+      no(std::to_string(in.orders_day) + " opening orders sent today: max_orders_day is " + std::to_string(l.max_orders_day) +
+         " (--override-limits \"REASON\" sends this one order past it)");
+  }
   if(l.require_stop && risk_stop <= 0) no("name the planned stop (--risk-stop): every order's loss is known first");
   if(l.max_order_value > 0 && g.value > l.max_order_value) no("the order is " + money(g.value) + ", over max_order_value " + money(l.max_order_value));
   if(l.max_loss_trade > 0 && g.loss > l.max_loss_trade) no("the loss to the stop is " + money(g.loss) + ", over max_loss_trade " + money(l.max_loss_trade));
@@ -425,7 +434,9 @@ GateResult check_gate(const GateInput &in, const Switches &s, const RiskSettings
 OJ gate_json(const GateResult &g) {
   OJ p = OJ::array();
   for(const auto &x : g.problems) p.push_back(x);
-  return {{"ok", g.ok}, {"closing", g.closing}, {"value", g.value}, {"loss", g.loss}, {"problems", p}};
+  OJ j = {{"ok", g.ok}, {"closing", g.closing}, {"value", g.value}, {"loss", g.loss}, {"problems", p}};
+  if(g.throttle_overridden) j["throttle_overridden"] = true;
+  return j;
 }
 
 }  // namespace ott::broker
